@@ -54,6 +54,11 @@ and English. Do not add these before the 31 December submission.
 - **Motif:** Gemini, called from the backend only
 - **Hindi speech:** Sarvam, called from the backend only
 
+**Where to run things:**
+- Python: create `.venv` (Python 3.11) and run all Python commands in `backend/`
+- Node: run all npm commands in `frontend/`
+- Git: run from the repo root
+
 ## 4. Who owns what
 
 Edit only your own folders. Shared files need a message to the team first.
