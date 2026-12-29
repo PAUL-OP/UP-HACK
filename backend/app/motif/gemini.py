@@ -58,7 +58,11 @@ def _client():
         raise MotifAIError("GEMINI_API_KEY is not set")
     from google import genai  # imported here so tests never need the SDK to connect
 
-    return genai.Client(api_key=settings.gemini_api_key)
+    # Do not retry endlessly on 429/zero-quota errors; fail fast to the fallback.
+    return genai.Client(
+        api_key=settings.gemini_api_key,
+        http_options={"retry_options": {"attempts": 1}},
+    )
 
 
 def _image_part(data: bytes, mime: str) -> dict:
@@ -71,7 +75,9 @@ def _image_part(data: bytes, mime: str) -> dict:
 
 def _create_interaction(**body):
     """The one place that talks to Gemini. Tests replace this function."""
-    return _client().interactions.create(**body)
+    # Keep client in a local variable so it is not garbage-collected mid-call.
+    client = _client()
+    return client.interactions.create(**body)
 
 
 def find_motif(photo: bytes, mime: str) -> FoundMotif:

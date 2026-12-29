@@ -148,12 +148,16 @@ def test_clean_motif_rejects_missing_image(monkeypatch):
         gemini.clean_motif(b"png")
 
 
-def test_falls_back_when_clean_image_is_unreadable(monkeypatch):
+def test_falls_back_to_opencv_crop_when_clean_image_is_unreadable(monkeypatch):
     fake_gemini(monkeypatch, GOOD_JSON, clean_image=b"not an image")
-    assert post_photo(make_photo()).json()["source"] == "saved"
+    body = post_photo(make_photo()).json()
+    assert body["source"] == "live"
+    assert body["motif_name"] == "lotus rosette"
+    saved_motif = storage.load_motif(body["design_id"])
+    assert saved_motif is not None and saved_motif.shape[:2] == (165, 220)
 
 
-def test_falls_back_when_clean_step_is_too_slow(monkeypatch):
+def test_falls_back_to_opencv_crop_when_clean_step_is_too_slow(monkeypatch):
     fake_gemini(monkeypatch, GOOD_JSON)
     real_clean = gemini.clean_motif
 
@@ -162,7 +166,20 @@ def test_falls_back_when_clean_step_is_too_slow(monkeypatch):
         return real_clean(data)
     monkeypatch.setattr(gemini, "clean_motif", slow_clean)
     monkeypatch.setattr(motif_router, "CLEAN_LIMIT_S", 0.2)
-    assert post_photo(make_photo()).json()["source"] == "saved"
+    body = post_photo(make_photo()).json()
+    assert body["source"] == "live"
+    assert body["motif_name"] == "lotus rosette"
+    saved_motif = storage.load_motif(body["design_id"])
+    assert saved_motif is not None and saved_motif.shape[:2] == (165, 220)
+
+
+def test_flatten_motif_limits_size_and_colours():
+    rng = np.random.default_rng(0)
+    noisy = rng.integers(0, 256, (800, 600, 3), dtype=np.uint8)
+    out = crop.flatten_motif(noisy, num_colours=6)
+    assert max(out.shape[:2]) == crop.MAX_CLEAN_SIDE
+    unique_colours = len(np.unique(out.reshape(-1, 3), axis=0))
+    assert unique_colours <= 6
 
 
 def test_falls_back_to_saved_when_gemini_fails(monkeypatch):

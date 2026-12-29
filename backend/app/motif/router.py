@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse
 
 from app.config import settings
 from app.motif import gemini, saved, storage
-from app.motif.crop import CropError, crop_motif
+from app.motif.crop import CropError, crop_motif, flatten_motif
 from app.motif.validate import MAX_BYTES, UploadError, check_upload
 from app.schemas import MotifResponse
 
@@ -38,20 +38,33 @@ def _decode_clean_image(data: bytes) -> np.ndarray:
 
 
 async def _live_response(photo: bytes, image, mime: str) -> MotifResponse:
-    """The live path. Raises on any failure; the caller falls back."""
+    """The live path.
+
+    Gemini finds the motif and our code crops it. Then we try Gemini's image
+    model to redraw it clean and flat; if that fails (for example on Free Tier
+    where image generation quota is 0), we flatten the real crop with OpenCV.
+    """
     found = await asyncio.wait_for(
         asyncio.to_thread(gemini.find_motif, photo, mime), timeout=FIND_LIMIT_S
     )
     motif = crop_motif(image, found.box_2d)
 
+    clean = None
     ok, crop_png = cv2.imencode(".png", motif)
-    if not ok:
-        raise CropError("Could not encode the cropped motif")
-    clean_bytes = await asyncio.wait_for(
-        asyncio.to_thread(gemini.clean_motif, crop_png.tobytes()),
-        timeout=CLEAN_LIMIT_S,
-    )
-    clean = _decode_clean_image(clean_bytes)
+    if ok:
+        try:
+            clean_bytes = await asyncio.wait_for(
+                asyncio.to_thread(gemini.clean_motif, crop_png.tobytes()),
+                timeout=CLEAN_LIMIT_S,
+            )
+            clean = _decode_clean_image(clean_bytes)
+        except asyncio.TimeoutError:
+            logger.warning("motif: Gemini clean step timed out, using OpenCV cleanup")
+        except gemini.MotifAIError as error:
+            logger.warning("motif: Gemini clean step unavailable (%s), using OpenCV cleanup", error)
+
+    if clean is None:
+        clean = flatten_motif(motif)
 
     design_id = storage.new_design_id()
     storage.save_motif(design_id, clean)
