@@ -1,22 +1,47 @@
 """POST /api/motif: photo in, clean motif out.
 
-Steps: check the upload -> (live AI steps, added next) -> save -> respond.
-If anything in the live path fails, we return a saved result with
-source "saved".
+Steps: check the upload -> Gemini finds the motif -> our code crops it
+-> save -> respond.
+If anything in the live path fails or takes too long, we return a saved
+result with source "saved".
 """
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from app.motif import saved, storage
+from app.config import settings
+from app.motif import gemini, saved, storage
+from app.motif.crop import CropError, crop_motif
 from app.motif.validate import MAX_BYTES, UploadError, check_upload
 from app.schemas import MotifResponse
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["motif"])
+
+# Hard limit on each blocking step, in addition to the SDK's own timeout.
+FIND_LIMIT_S = gemini.FIND_TIMEOUT_S + 5
+
+
+async def _live_response(photo: bytes, image, mime: str) -> MotifResponse:
+    """The live path. Raises on any failure; the caller falls back."""
+    found = await asyncio.wait_for(
+        asyncio.to_thread(gemini.find_motif, photo, mime), timeout=FIND_LIMIT_S
+    )
+    motif = crop_motif(image, found.box_2d)
+
+    design_id = storage.new_design_id()
+    storage.save_motif(design_id, motif)
+    return MotifResponse(
+        design_id=design_id,
+        motif_name=found.motif_name,
+        motif_url=storage.motif_url(design_id),
+        confidence=round(max(0.0, min(1.0, found.confidence)), 2),
+        source="live",
+    )
 
 
 def _saved_response(photo: bytes) -> MotifResponse:
@@ -37,10 +62,23 @@ async def create_motif(image: UploadFile = File(...)) -> MotifResponse:
     # Read one byte more than the limit so we can tell if the file is too big.
     photo = await image.read(MAX_BYTES + 1)
     try:
-        check_upload(photo)
+        image, mime = check_upload(photo)
     except UploadError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
+    if not settings.gemini_api_key:
+        logger.warning("motif: GEMINI_API_KEY not set, using saved result")
+        return _saved_response(photo)
+
+    try:
+        return await _live_response(photo, image, mime)
+    except asyncio.TimeoutError:
+        logger.warning("motif: Gemini took too long, using saved result")
+    except (gemini.MotifAIError, CropError) as error:
+        logger.warning("motif: live path failed (%s), using saved result", error)
+    except Exception as error:
+        logger.exception("motif: unexpected error (%s), using saved result",
+                         type(error).__name__)
     return _saved_response(photo)
 
 
