@@ -1,0 +1,3 @@
+# Motif images created at runtime
+data/
+.pytest_cache/
