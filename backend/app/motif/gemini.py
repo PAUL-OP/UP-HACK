@@ -32,6 +32,14 @@ FIND_PROMPT = (
     "0-1000. If there is no clear decorative motif, set confidence to 0."
 )
 
+CLEAN_PROMPT = (
+    "Redraw this decorative motif as a clean, flat design for a hand-knotted "
+    "carpet. Keep the same shapes, symmetry and layout. Use a few solid flat "
+    "colours with no shading, texture, cracks, shadows or perspective. Centre "
+    "the motif on a plain single-colour background. Do not add text, borders "
+    "or new elements."
+)
+
 
 class MotifAIError(Exception):
     """A Gemini step failed. Safe to log; never contains the API key."""
@@ -92,3 +100,26 @@ def find_motif(photo: bytes, mime: str) -> FoundMotif:
     if found.confidence < MIN_CONFIDENCE:
         raise MotifAIError(f"No clear motif found (confidence {found.confidence:.2f})")
     return found
+
+
+def clean_motif(crop_png: bytes) -> bytes:
+    """Ask a Gemini image model for a clean, flat motif. Returns image bytes.
+
+    Blocking; run it in a thread. The caller decodes and checks the bytes.
+    """
+    try:
+        interaction = _create_interaction(
+            model=IMAGE_MODEL,
+            input=[{"type": "text", "text": CLEAN_PROMPT},
+                   _image_part(crop_png, "image/png")],
+            timeout=CLEAN_TIMEOUT_S,
+        )
+        output = interaction.output_image
+        data = getattr(output, "data", None) if output is not None else None
+        if not data:
+            raise MotifAIError("Gemini returned no image")
+        return base64.b64decode(data)
+    except MotifAIError:
+        raise
+    except Exception as error:  # network, auth, quota, timeout, bad base64...
+        raise MotifAIError(f"Gemini clean call failed: {type(error).__name__}")

@@ -1,13 +1,16 @@
 """POST /api/motif: photo in, clean motif out.
 
 Steps: check the upload -> Gemini finds the motif -> our code crops it
--> save -> respond.
+-> Gemini redraws it clean and flat -> save -> respond.
 If anything in the live path fails or takes too long, we return a saved
 result with source "saved".
 """
 
 import asyncio
 import logging
+
+import cv2
+import numpy as np
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -24,6 +27,14 @@ router = APIRouter(tags=["motif"])
 
 # Hard limit on each blocking step, in addition to the SDK's own timeout.
 FIND_LIMIT_S = gemini.FIND_TIMEOUT_S + 5
+CLEAN_LIMIT_S = gemini.CLEAN_TIMEOUT_S + 5
+
+
+def _decode_clean_image(data: bytes) -> np.ndarray:
+    image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None or min(image.shape[:2]) < 32:
+        raise gemini.MotifAIError("Gemini returned an image we cannot read")
+    return image
 
 
 async def _live_response(photo: bytes, image, mime: str) -> MotifResponse:
@@ -33,8 +44,17 @@ async def _live_response(photo: bytes, image, mime: str) -> MotifResponse:
     )
     motif = crop_motif(image, found.box_2d)
 
+    ok, crop_png = cv2.imencode(".png", motif)
+    if not ok:
+        raise CropError("Could not encode the cropped motif")
+    clean_bytes = await asyncio.wait_for(
+        asyncio.to_thread(gemini.clean_motif, crop_png.tobytes()),
+        timeout=CLEAN_LIMIT_S,
+    )
+    clean = _decode_clean_image(clean_bytes)
+
     design_id = storage.new_design_id()
-    storage.save_motif(design_id, motif)
+    storage.save_motif(design_id, clean)
     return MotifResponse(
         design_id=design_id,
         motif_name=found.motif_name,

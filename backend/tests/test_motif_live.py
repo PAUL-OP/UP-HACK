@@ -1,6 +1,7 @@
 """Tests for the live path, with Gemini faked. No API key or network needed."""
 
 import asyncio
+import base64
 import json
 import time
 from types import SimpleNamespace
@@ -34,11 +35,24 @@ def post_photo(data: bytes):
     return client.post("/api/motif", files={"image": ("p.jpg", data, "image/jpeg")})
 
 
-def fake_gemini(monkeypatch, output_text: str, calls: list | None = None):
+def fake_png(width: int = 256, height: int = 256) -> bytes:
+    image = np.full((height, width, 3), (220, 240, 250), dtype=np.uint8)
+    cv2.circle(image, (width // 2, height // 2), width // 4, (40, 30, 130), -1)
+    return cv2.imencode(".png", image)[1].tobytes()
+
+
+def fake_gemini(monkeypatch, output_text: str, calls: list | None = None,
+                clean_image: bytes | None = None):
+    """Fake both Gemini calls: JSON for the find step, an image for the clean step."""
+    clean_b64 = base64.b64encode(clean_image or fake_png()).decode("ascii")
+
     def fake_create(**body):
         if calls is not None:
             calls.append(body)
-        return SimpleNamespace(output_text=output_text)
+        if body["model"] == gemini.IMAGE_MODEL:
+            return SimpleNamespace(output_text=None,
+                                   output_image=SimpleNamespace(data=clean_b64))
+        return SimpleNamespace(output_text=output_text, output_image=None)
     monkeypatch.setattr(gemini, "_create_interaction", fake_create)
 
 
@@ -106,8 +120,9 @@ def test_find_motif_wraps_network_errors(monkeypatch):
 
 # ---------- the endpoint ----------
 
-def test_live_path_crops_the_motif(monkeypatch):
-    fake_gemini(monkeypatch, GOOD_JSON)
+def test_live_path_crops_then_cleans_the_motif(monkeypatch):
+    calls = []
+    fake_gemini(monkeypatch, GOOD_JSON, calls, clean_image=fake_png(300, 280))
     response = post_photo(make_photo())
     assert response.status_code == 200
     body = response.json()
@@ -115,9 +130,39 @@ def test_live_path_crops_the_motif(monkeypatch):
     assert body["motif_name"] == "lotus rosette"
     assert body["confidence"] == 0.92
 
+    # The second call gets our crop: 200 x 150 box plus a 5% margin per side.
+    assert [c["model"] for c in calls] == [gemini.VISION_MODEL, gemini.IMAGE_MODEL]
+    sent = base64.b64decode(calls[1]["input"][1]["data"])
+    sent_crop = cv2.imdecode(np.frombuffer(sent, np.uint8), cv2.IMREAD_COLOR)
+    assert sent_crop.shape[:2] == (165, 220)
+
+    # What we save is the clean image from Gemini.
     saved_motif = storage.load_motif(body["design_id"])
-    # 200 x 150 box plus a 5% margin on each side
-    assert saved_motif.shape[:2] == (165, 220)
+    assert saved_motif.shape[:2] == (280, 300)
+
+
+def test_clean_motif_rejects_missing_image(monkeypatch):
+    monkeypatch.setattr(gemini, "_create_interaction",
+                        lambda **b: SimpleNamespace(output_image=None))
+    with pytest.raises(gemini.MotifAIError):
+        gemini.clean_motif(b"png")
+
+
+def test_falls_back_when_clean_image_is_unreadable(monkeypatch):
+    fake_gemini(monkeypatch, GOOD_JSON, clean_image=b"not an image")
+    assert post_photo(make_photo()).json()["source"] == "saved"
+
+
+def test_falls_back_when_clean_step_is_too_slow(monkeypatch):
+    fake_gemini(monkeypatch, GOOD_JSON)
+    real_clean = gemini.clean_motif
+
+    def slow_clean(data):
+        time.sleep(2)
+        return real_clean(data)
+    monkeypatch.setattr(gemini, "clean_motif", slow_clean)
+    monkeypatch.setattr(motif_router, "CLEAN_LIMIT_S", 0.2)
+    assert post_photo(make_photo()).json()["source"] == "saved"
 
 
 def test_falls_back_to_saved_when_gemini_fails(monkeypatch):
