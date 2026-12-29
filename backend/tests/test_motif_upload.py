@@ -86,3 +86,14 @@ def test_load_motif_for_chart_code():
     design_id = response.json()["design_id"]
     image = storage.load_motif(design_id)
     assert image is not None and image.ndim == 3
+
+
+def test_saved_index_entries_exist_and_load():
+    from app.motif import saved
+    index = saved._load_index()
+    assert len(index) == 5
+    for entry in index.values():
+        path = saved.SAVED_DIR / entry["file"]
+        assert path.exists(), f"missing saved motif file: {path}"
+        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        assert image is not None and image.ndim == 3
