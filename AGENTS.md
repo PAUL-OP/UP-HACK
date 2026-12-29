@@ -1,0 +1,196 @@
+# KALASetu: instructions for every teammate and AI agent
+
+Read this whole file before changing anything. It is the source of truth for
+what we are building, who owns what, and how to continue.
+
+**First step for any agent:** find out which teammate you are working for
+(Lakshya, Pranjal, Arihant or Shivam). If you don't know, ask. Then read that
+person's section below and their file in `docs/status/`.
+
+## 1. What we are building
+
+KALASetu turns a photo of a motif, such as a temple carving, into a carpet that
+an artisan can weave. This version covers carpets only.
+
+**Event:** Hack Uttar Pradesh 2026, ODOP + Cultural Heritage track.
+
+**The one flow that must work:**
+
+1. The customer uploads a photo.
+2. The app finds the main motif by itself and cleans it.
+3. The customer sees "Is this the design you want?" and taps Yes or Try another.
+4. Our code makes the carpet layout, knot chart and wool weight per colour.
+5. The customer sends a request with size, budget and deadline.
+6. The artisan hears the request in Hindi.
+7. The artisan speaks a price and a number of days, sees them on screen, and
+   taps हाँ to confirm.
+8. The customer accepts.
+9. The order gets a QR page.
+
+**What matters most:** the knot chart and wool weights. Our own code computes
+them. Never replace them with an AI-generated picture.
+
+**Not in this version:** wool pooling, government schemes, courses, payments,
+artisan ranking, model training, SAM 2, DINOv2, any language other than Hindi
+and English. Do not add these before the 31 December submission.
+
+## 2. Deadlines (IST)
+
+| When | What |
+|---|---|
+| 30 Dec, 6 pm | All parts merged and the full flow works once |
+| 31 Dec, 10 am | Feature freeze: bug fixes only |
+| 31 Dec, 3 pm | We submit |
+| 31 Dec, 6:28 pm | Unstop form closes |
+| 1 to 8 Jan | Improve and keep committing |
+| 9 Jan | Finalists announced, according to the event site |
+| 17 Jan | Final, in person |
+
+## 3. Tech stack
+
+- **Frontend:** Next.js (App Router), TypeScript, Tailwind, mobile-first, on Vercel
+- **Backend:** Python 3.11, FastAPI, Pydantic, OpenCV (headless), NumPy, on Render
+- **Database and images:** Supabase (Postgres and Storage)
+- **Motif:** Gemini, called from the backend only
+- **Hindi speech:** Sarvam, called from the backend only
+
+## 4. Who owns what
+
+Edit only your own folders. Shared files need a message to the team first.
+
+### Lakshya: carpet layout, knot chart, wool weights
+- **Folders:** `backend/app/chart/`, `frontend/components/chart/`
+- **Branch:** `lakshya/chart`
+- **Build in this order:**
+  1. `layout.py`: repeat and mirror the motif to fill the carpet, add a border
+  2. `knots.py`: reduce to a few colours, then a grid where 1 cell = 1 knot
+  3. `wool.py`: count knots per colour and work out kg per colour
+  4. `KnotChart` and `WoolTable` components
+  5. A printable chart
+- **Start without waiting:** use any saved motif image.
+- **Done when:** colour counts add up exactly to the total number of knots, and
+  the tests pass.
+- **For submission:** video, README
+
+### Pranjal: motif AI, orders and database
+- **Folders:** `backend/app/motif/`, `backend/app/orders/`, `database/`
+- **Branch:** `pranjal/motif`
+- **Build in this order:**
+  1. Gemini finds the main motif and returns its position
+  2. Our code crops it automatically
+  3. A Gemini image model turns it into a clean, flat motif
+  4. Orders API and Supabase tables
+  5. Saved results for five tested photos, returned with `source: "saved"`
+     when the live call fails
+- **Done when:** five different photos work with no manual cropping.
+- **For submission:** slides
+
+### Arihant: frontend lead, customer screens, deployment
+- **Folders:** everything in `frontend/` except the folders owned by Lakshya
+  and Shivam
+- **Branch:** `arihant/frontend`
+- **Build in this order:**
+  1. Shared look: colours, fonts, `components/ui/`
+  2. Customer screens: upload, design, request, order status
+  3. Deploy early, even with sample data
+  4. QR page at `/passport/[id]`
+  5. Connect the screens to the real backend
+- **Start without waiting:** set `NEXT_PUBLIC_USE_MOCKS=true`.
+- **Also:** reviews and merges pull requests.
+- **Done when:** a new visitor can finish the customer flow on a phone.
+- **For submission:** live link
+
+### Shivam: Hindi voice and artisan screens
+- **Folders:** `backend/app/voice/`, `frontend/app/artisan/`,
+  `frontend/components/voice/`, `frontend/messages/`
+- **Branch:** `shivam/voice`
+- **Build in this order:**
+  1. Artisan screens: request list, request detail, quote
+  2. `ListenButton`: reads the request aloud in Hindi
+  3. `MicButton`: records speech and returns the price and number of days
+  4. Confirmation screen with large numbers and हाँ / नहीं buttons
+  5. A typed way to do every voice step
+- **Done when:** an artisan can send a quote without typing.
+- **For submission:** 2 to 3 page abstract
+
+### Shared files: tell the team before changing
+`backend/app/main.py`, `backend/app/config.py`, `backend/app/schemas.py`,
+`frontend/lib/api.ts`, `shared/fixtures/`, `docs/API.md`, `AGENTS.md`
+
+## 5. API contract
+
+Do not rename or remove fields without telling everyone.
+
+```text
+POST /api/motif   image file ->
+  {design_id, motif_name, motif_url, confidence, source: "live"|"saved"}
+
+POST /api/chart   {design_id, width_ft, length_ft, knots_per_inch, max_colours} ->
+  {chart_id, preview_url, chart_url, grid_width, grid_height, total_knots,
+   colours: [{hex, name, knots, percent, wool_kg}], wool_kg_per_sqm, is_estimate}
+
+POST /api/orders               {chart_id, budget_inr, deadline_days} -> Order
+GET  /api/orders               -> Order[]
+GET  /api/orders/{id}          -> Order
+POST /api/orders/{id}/quote    {price_inr, days} -> Order
+POST /api/orders/{id}/accept   -> Order
+
+POST /api/voice/speak   {text, language} -> audio
+POST /api/voice/quote   audio file -> {transcript, price_inr, days}
+
+Order = {id, chart_id, chart, budget_inr, deadline_days,
+         status: "requested"|"quoted"|"accepted",
+         quote: {price_inr, days} | null, created_at}
+```
+
+**Check for the chart:** a 5 x 7 ft carpet at 8 knots per inch each way is a
+480 x 672 grid, which is 322,560 knots.
+
+**Wool:** `wool_kg_per_sqm = 4.0` is our assumption. No artisan has confirmed it.
+Keep `is_estimate: true` and show "estimate" on screen until one does.
+
+## 6. Rules for AI agents
+
+1. Work only in your teammate's folders. If another folder needs a change, say
+   so and stop.
+2. Do not add features from the "Not in this version" list.
+3. Never put API keys in code, commits, logs or the frontend. Use `.env`.
+4. Never present sample data as real. Label sample artisans, orders and prices.
+5. Never say something works unless you ran it. Say what you tested.
+6. Give every AI or network call a timeout, an error message and a fallback.
+7. Put all visible text in `frontend/messages/en.json` and `hi.json`.
+8. Prefer simple code that your teammate can explain to a judge.
+9. Do not commit or push unless your teammate asks.
+
+## 7. Git rules
+
+- Never commit directly to `main`. Use your branch and open a pull request.
+- Commit small, real pieces of work every 1 to 2 hours, from your own GitHub
+  account. The event rules say repos with one bulk commit at the end will not
+  be evaluated.
+- Pull the latest `main` into your branch before you start and before each pull
+  request.
+- Write clear messages, for example `chart: count knots per colour`.
+- Credit every library and API in the README.
+
+## 8. How to continue someone's work
+
+1. Pull the latest `main`.
+2. Read your file in `docs/status/`: `lakshya.md`, `pranjal.md`, `arihant.md`
+   or `shivam.md`. Create it if it is missing.
+3. Check the code and recent commits. If they disagree with the status file,
+   trust the code and correct the file.
+4. Do the next unfinished item from your list in section 4.
+5. Before stopping, update your status file in this format:
+
+```markdown
+# Status: <name>
+Updated: <date and time>
+
+## Done and tested
+## In progress
+## Next step
+## Blocked or needed from others
+```
+
+Edit only your own status file, so that merges stay clean.
