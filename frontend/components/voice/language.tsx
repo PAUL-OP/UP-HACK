@@ -60,23 +60,36 @@ export function useColourName() {
     language === "en" ? name : name.split(" ").map((word) => words[word.toLowerCase()] ?? word).join(" ");
 }
 
-/** Shows the other language. Put it once in the header of every page. */
+const CHOICES = [
+  { language: "en", short: "englishShort", name: "english" },
+  { language: "hi", short: "hindi", name: "hindi" },
+] as const;
+
+/** EN | हिन्दी. Put it once in the header of every page. */
 export function LanguageButton({ className = "" }: { className?: string }) {
   const { language, t } = useText("common");
-  const other = language === "hi" ? "en" : "hi";
 
   useEffect(() => {
     document.documentElement.lang = language; // for screen readers and translation tools
   }, [language]);
 
   return (
-    <button
-      type="button"
-      lang={other}
-      onClick={() => setLanguage(other)}
-      className={`min-h-12 rounded-full border-2 border-[var(--color-terracotta-dark)] bg-ivory px-4 font-semibold text-[var(--color-terracotta-dark)] ${className}`}
-    >
-      {t("switchLanguage")}
-    </button>
+    <div role="group" aria-label={t("language")} className={`inline-flex shrink-0 rounded-full border border-sand-line bg-ivory p-0.5 ${className}`}>
+      {CHOICES.map((choice) => (
+        <button
+          key={choice.language}
+          type="button"
+          lang={choice.language}
+          aria-label={t(choice.name)}
+          aria-pressed={language === choice.language}
+          onClick={() => setLanguage(choice.language)}
+          className={`min-h-11 min-w-11 rounded-full px-2 text-sm font-semibold ${
+            language === choice.language ? "bg-[var(--color-terracotta-dark)] text-white" : "text-indigo-ink"
+          }`}
+        >
+          {t(choice.short)}
+        </button>
+      ))}
+    </div>
   );
 }

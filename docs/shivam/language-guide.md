@@ -16,7 +16,7 @@ export default function StatusPage() {
 }
 ```
 
-- `LanguageButton`: once in the header. It also sets `<html lang>`.
+- `LanguageButton`: the EN | हिन्दी switch, once in the header. It also sets `<html lang>`.
 - `useColourName()`: turns "Dark brown" from the backend into "गहरा भूरा".
 - Parts: `common`, `upload`, `design`, `request`, `status`, `accept`, `passport`,
   `chart` (also for `DesignOptions`). A wrong or missing key is a type error.
@@ -50,6 +50,16 @@ in both languages with sample data. No English was left except names, "QR", "JPG
 - Status, accept and passport pages: `<ArtisanIntro artisan={order.quote.artisan} />`
   shows who gave the price. An older quote without a name says so.
 - `lib/api.ts`: the optional `customer` and `artisan` fields from AGENTS.md.
+
+## Arihant: the third patch, order again
+
+    git apply --3way docs/shivam/customer-reorder.patch
+
+A button "Order this design again" on an accepted passport. It opens the request page
+with the same carpet and makes a **new** order; the old one does not change. The part
+"Customize Your Carpet" is hidden there, because the motif is not part of an order.
+
+Apply the patches in this order: language, order, reorder.
 
 **Your decision:** the passport opens for anyone with the QR code. The patch shows the
 artisan's name, place and years there, and not the customer's name.

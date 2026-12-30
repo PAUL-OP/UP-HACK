@@ -592,7 +592,7 @@ index 053096d..6fd2154 100644
                  </div>
                </div>
 diff --git a/frontend/app/passport/[id]/page.tsx b/frontend/app/passport/[id]/page.tsx
-index f00e87b..ea37f3a 100644
+index f00e87b..b490ff5 100644
 --- a/frontend/app/passport/[id]/page.tsx
 +++ b/frontend/app/passport/[id]/page.tsx
 @@ -27,10 +27,19 @@ import {
@@ -687,7 +687,7 @@ index f00e87b..ea37f3a 100644
              <p className="text-xs text-indigo-muted inline-flex items-center justify-center gap-1.5 tabular-nums">
                <Clock className="w-3.5 h-3.5" />
 -              Updated {new Date().toLocaleTimeString()}
-+              {c("updated", { time: new Date().toLocaleTimeString("en-IN") })}
++              {c("updated", { time: new Date().toLocaleTimeString("en-IN", { hour12: false }) })}
              </p>
            </div>
  
@@ -1204,7 +1204,7 @@ index d69f724..7eee1c1 100644
              </Card>
            </div>
 diff --git a/frontend/app/status/page.tsx b/frontend/app/status/page.tsx
-index 6627de0..5fea91d 100644
+index 6627de0..ccf8726 100644
 --- a/frontend/app/status/page.tsx
 +++ b/frontend/app/status/page.tsx
 @@ -16,10 +16,13 @@ import {
@@ -1276,7 +1276,7 @@ index 6627de0..5fea91d 100644
                  <p className="text-xs text-indigo-muted flex items-center justify-center gap-1.5 tabular-nums">
                    <Clock className="w-3.5 h-3.5" />
 -                  Updated {new Date().toLocaleTimeString()}
-+                  {c("updated", { time: new Date().toLocaleTimeString("en-IN") })}
++                  {c("updated", { time: new Date().toLocaleTimeString("en-IN", { hour12: false }) })}
                  </p>
                </div>
  
@@ -1723,7 +1723,7 @@ index 3a69acd..9463457 100644
          )}
        </div>
 diff --git a/frontend/components/ui/HeritageChrome.tsx b/frontend/components/ui/HeritageChrome.tsx
-index 57b2fca..232a9db 100644
+index 57b2fca..8ed72ed 100644
 --- a/frontend/components/ui/HeritageChrome.tsx
 +++ b/frontend/components/ui/HeritageChrome.tsx
 @@ -4,6 +4,7 @@ import Link from "next/link";
@@ -1772,7 +1772,7 @@ index 57b2fca..232a9db 100644
        className="w-full h-7 bg-marigold border-b border-marigold-dark/40 overflow-hidden flex items-center select-none"
      >
        <div className="animate-marquee">
-@@ -198,10 +200,11 @@ export interface HeritageHeaderProps {
+@@ -198,38 +200,39 @@ export interface HeritageHeaderProps {
  /** Clean ivory editorial header with lotus-accented wordmark (inspired by 1.jpeg & 4.jpeg) */
  export function HeritageHeader({
    onBack,
@@ -1785,13 +1785,19 @@ index 57b2fca..232a9db 100644
    const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
  
    return (
-@@ -212,15 +215,15 @@ export function HeritageHeader({
+     <header className="sticky top-0 z-30 bg-ivory/90 backdrop-blur-md border-b border-sand-border">
+-      <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-2">
+-        <div className="min-w-[72px] flex items-center">
++      <div className="max-w-lg mx-auto px-2 sm:px-4 h-14 flex items-center justify-between gap-1 sm:gap-2">
++        <div className="sm:min-w-[72px] flex items-center">
+           {onBack ? (
              <button
                type="button"
                onClick={onBack}
 -              aria-label={backLabel}
+-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 -ml-2 rounded-lg text-sm font-semibold text-indigo hover:bg-sand-wash/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
 +              aria-label={backLabel ?? c("back")}
-               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 -ml-2 rounded-lg text-sm font-semibold text-indigo hover:bg-sand-wash/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
++              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:-ml-2 rounded-lg text-sm font-semibold text-indigo hover:bg-sand-wash/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
              >
                <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
 -              <span className="hidden sm:inline">{backLabel}</span>
@@ -1800,11 +1806,22 @@ index 57b2fca..232a9db 100644
            ) : (
 -            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta">
 -              ODOP · UP
-+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta whitespace-nowrap">
++            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta whitespace-nowrap hidden sm:inline">
 +              {c("region")}
              </span>
            )}
          </div>
+ 
+         <Link
+           href="/"
+-          className="group inline-flex flex-col items-center leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg px-2 py-1"
++          className="group inline-flex flex-col items-center leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg px-1 sm:px-2 py-1"
+         >
+-          <span className="relative font-display font-bold text-xl tracking-[0.06em] text-indigo">
++          <span className="relative font-display font-bold text-lg min-[360px]:text-xl tracking-[0.06em] text-indigo">
+             KALA
+             <span className="text-terracotta italic font-semibold tracking-normal">
+               Setu
 @@ -239,18 +242,19 @@ export function HeritageHeader({
                className="absolute -top-0.5 right-0 w-1.5 h-1.5 rounded-full bg-rani transition-transform duration-300 group-hover:scale-125"
              />
@@ -1817,8 +1834,8 @@ index 57b2fca..232a9db 100644
          </Link>
  
 -        <div className="min-w-[72px] flex items-center justify-end">
-+        <div className="min-w-[72px] flex items-center justify-end gap-1">
-+          <LanguageButton className="!min-h-11 shrink-0 !border !px-2.5 text-xs" />
++        <div className="sm:min-w-[72px] shrink-0 flex items-center justify-end gap-1">
++          <LanguageButton />
            {rightSlot ?? ((showSampleBadge && isMock) ? <SampleBadge /> : (
              <Link
                href="/artisan"
