@@ -112,7 +112,7 @@ export function RugCorner({
   );
 }
 
-/** Hanging woven carpet tassels / fringe row (from design-inspiration/3.jpeg) */
+/** Hanging woven carpet tassels / fringe row */
 export function RugFringe({ className }: { className?: string }) {
   return (
     <div
@@ -140,7 +140,7 @@ export function RugFringe({ className }: { className?: string }) {
   );
 }
 
-/** Top marigold announcement ribbon inspired by frontend/design-inspiration/4.jpeg */
+/** Top marigold announcement ribbon */
 export function BazaarMarquee() {
   const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
   const items = isMock

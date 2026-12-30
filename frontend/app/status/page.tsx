@@ -24,10 +24,11 @@ export default function StatusPage() {
   const { state, dispatch } = useOrderState();
 
   useEffect(() => {
-    if (!state.order?.id) return;
+    const orderId = state.order?.id;
+    if (!orderId) return;
 
     const fetchOrder = async () => {
-      const result = await getOrder(state.order!.id);
+      const result = await getOrder(orderId);
 
       if ("error" in result) {
         dispatch({
@@ -49,7 +50,7 @@ export default function StatusPage() {
     const interval = setInterval(fetchOrder, POLLING_INTERVAL);
 
     return () => clearInterval(interval);
-  }, [state.order?.id, state.order, router, dispatch]);
+  }, [state.order?.id, router, dispatch]);
 
   if (!state.order) {
     return (

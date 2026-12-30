@@ -4,8 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  ExternalLink,
-  FileText,
   Palette,
   RefreshCw,
   Ruler,
@@ -13,6 +11,8 @@ import {
 } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { createOrder, makeChart } from "@/lib/api";
+import { KnotChart } from "@/components/chart/KnotChart";
+import { WoolTable } from "@/components/chart/WoolTable";
 import {
   BazaarMarquee,
   Button,
@@ -32,7 +32,7 @@ export default function RequestPage() {
   const { state, dispatch } = useOrderState();
 
   const [budget, setBudget] = useState<string>("");
-  const [deadline, setDeadline] = useState<string>("14");
+  const [deadline, setDeadline] = useState<string>("60");
   const [localError, setLocalError] = useState<string | null>(null);
 
   // Customization state
@@ -262,27 +262,8 @@ export default function RequestPage() {
                 </div>
               </div>
 
-              {/* Chart links as tidy pills */}
-              <div className="flex flex-wrap gap-2 pt-0.5">
-                <a
-                  href={chart.preview_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ivory border border-sand-line text-xs font-semibold text-terracotta hover:bg-terracotta-soft/60 transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  Chart preview
-                </a>
-                <a
-                  href={chart.chart_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ivory border border-sand-line text-xs font-semibold text-indigo hover:bg-sand-wash/80 transition-colors"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  Chart file
-                </a>
-              </div>
+              <KnotChart chart={chart} />
+              <WoolTable chart={chart} />
             </Card>
           </div>
 
@@ -412,7 +393,7 @@ export default function RequestPage() {
                   <Input
                     id="deadline"
                     type="number"
-                    placeholder="14"
+                    placeholder="60"
                     value={deadline}
                     onChange={(e) => setDeadline(e.target.value)}
                     disabled={state.isLoading}

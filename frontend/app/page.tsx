@@ -124,7 +124,7 @@ export default function UploadPage() {
       {/* Main Content */}
       <main className="relative z-10 flex-1 flex flex-col items-center px-4 pt-6 pb-10 sm:pt-10 bg-blockprint">
         <div className="w-full max-w-md space-y-6">
-          {/* Editorial Hero inspired by design-inspiration/1.jpeg & 2.jpeg */}
+          {/* Editorial Hero */}
           <section className="text-center space-y-3 animate-fade-up">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ivory/90 border border-sand-border shadow-heritage text-[11px] font-bold uppercase tracking-[0.1em] text-terracotta">
               <LotusGlyph className="w-3.5 h-3.5" color="#D95B32" />
@@ -291,7 +291,7 @@ export default function UploadPage() {
             />
           )}
 
-          {/* 3-icon craft strip inspired by design-inspiration/2.jpeg */}
+          {/* 3-icon craft strip */}
           <section
             aria-label="How KALASetu works"
             className="grid grid-cols-3 gap-2.5 animate-fade-up stagger-3"

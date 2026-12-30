@@ -15,8 +15,7 @@ const COLOR_MAP = {
 };
 
 /**
- * Symmetrical diamond-lotus hairline divider inspired by
- * frontend/design-inspiration/1.jpeg & 3.jpeg
+ * Symmetrical diamond-lotus hairline divider
  */
 export function FolkDivider({
   className,

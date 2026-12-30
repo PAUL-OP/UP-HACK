@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, RefreshCw, Sparkles } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { makeChart } from "@/lib/api";
+import { imageUrl } from "@/components/chart/ChartImage";
 import {
   BazaarMarquee,
   Button,
@@ -97,6 +98,8 @@ export default function DesignPage() {
     );
   }
 
+  // A saved result did not come from this photo, so make no claims about it.
+  const isSaved = motif.source === "saved";
   const confidencePct = Math.round(motif.confidence * 100);
 
   return (
@@ -114,14 +117,16 @@ export default function DesignPage() {
               Is this your{" "}
               <span className="italic text-rani font-semibold">design?</span>
             </h1>
-            <p className="text-sm text-indigo-muted">
-              <span className="marigold-swipe animate-swipe-reveal stagger-1 font-display italic font-semibold text-indigo">
-                Extracted cleanly for weaving
-              </span>
-            </p>
+            {!isSaved && (
+              <p className="text-sm text-indigo-muted">
+                <span className="marigold-swipe animate-swipe-reveal stagger-1 font-display italic font-semibold text-indigo">
+                  Extracted cleanly for weaving
+                </span>
+              </p>
+            )}
           </div>
 
-          {/* Woven carpet tapestry motif preview (inspired by design-inspiration/3.jpeg) */}
+          {/* Woven carpet tapestry motif preview */}
           <div className="animate-stamp-in stagger-2 px-1">
             <div className="relative rounded-2xl bg-ivory p-5 sm:p-6 heritage-double-frame">
               <RugCorner position="tl" />
@@ -130,38 +135,47 @@ export default function DesignPage() {
               <RugCorner position="br" />
 
               <div className="text-center space-y-4">
-                <div className="relative mx-auto w-52 h-52 sm:w-56 sm:h-56 rounded-xl overflow-hidden border-[1.5px] border-sand-border bg-parchment p-2 shadow-inner">
-                  <Image
-                    src={
-                      imgFailed || !motif.motif_url
-                        ? "/placeholder-motif.svg"
-                        : motif.motif_url
-                    }
-                    alt={motif.motif_name}
-                    width={224}
-                    height={224}
-                    onError={() => setImgFailed(true)}
-                    className="w-full h-full object-cover rounded-lg"
+                {imgFailed || !motif.motif_url ? (
+                  <ErrorBox
+                    className="text-left"
+                    message="The motif picture could not be loaded."
+                    onRetry={motif.motif_url ? () => setImgFailed(false) : undefined}
                   />
-                </div>
+                ) : (
+                  <div className="relative mx-auto w-52 h-52 sm:w-56 sm:h-56 rounded-xl overflow-hidden border-[1.5px] border-sand-border bg-parchment p-2 shadow-inner">
+                    <Image
+                      src={imageUrl(motif.motif_url)}
+                      alt={motif.motif_name}
+                      width={224}
+                      height={224}
+                      unoptimized
+                      onError={() => setImgFailed(true)}
+                      className="w-full h-full object-cover rounded-lg"
+                    />
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <h2 className="text-2xl font-display font-bold text-indigo">
                     {motif.motif_name}
                   </h2>
 
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-peacock-soft border border-peacock/30 text-xs font-bold text-peacock-dark tabular-nums">
-                    <Sparkles className="w-3.5 h-3.5" strokeWidth={2.2} />
-                    <span>Confidence: {confidencePct}%</span>
-                  </div>
+                  {!isSaved && (
+                    <>
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-peacock-soft border border-peacock/30 text-xs font-bold text-peacock-dark tabular-nums">
+                        <Sparkles className="w-3.5 h-3.5" strokeWidth={2.2} />
+                        <span>Confidence: {confidencePct}%</span>
+                      </div>
 
-                  {/* Smooth confidence bar */}
-                  <div className="max-w-[180px] mx-auto h-1.5 rounded-full bg-sand-wash overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-peacock to-forest animate-progress-fill stagger-3"
-                      style={{ width: `${Math.min(100, Math.max(5, confidencePct))}%` }}
-                    />
-                  </div>
+                      {/* Smooth confidence bar */}
+                      <div className="max-w-[180px] mx-auto h-1.5 rounded-full bg-sand-wash overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-peacock to-forest animate-progress-fill stagger-3"
+                          style={{ width: `${Math.min(100, Math.max(5, confidencePct))}%` }}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

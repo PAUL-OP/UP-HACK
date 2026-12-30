@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 30 Dec 2026, 10:17 PM IST
+Updated: 30 Dec 2026, 11:35 PM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -22,14 +22,22 @@ Updated: 30 Dec 2026, 10:17 PM IST
     images, order, typed quote, accept, passport. No Gemini key, so the design was
     the labelled sample motif. Not tested on a real phone.
   - English text is at the top of each file, not yet in `messages/`.
+- In Arihant's pages, agreed with them (their design is kept):
+  - Request: knot chart and wool table; default deadline 60 days.
+  - Passport: carpet preview under "Design Summary".
+  - Status: now asks every 5 seconds (it was asking non-stop).
+  - Design: the motif picture loads from the backend, or shows an error. A saved
+    motif shows no confidence and no "Extracted cleanly for weaving".
+  - Next.js is 15.5.31. `frontend/design-inspiration/` is deleted.
+  - Tested: build, and one full order in Edge at 390 px with the real backend.
 
 ## In progress
 ## Next step
 - Step 5: a printable chart. Then the video and the README.
 
 ## Blocked or needed from others
-- Arihant: the motif picture on `/design` does not load with the real backend.
-  `motif_url` needs the API address in front.
+- Arihant: `frontend/test-flow.js` line 48 uses `design-inspiration/1.jpg`, which
+  does not exist. It needs another test photo.
 - Pranjal: chart images are on local disk, which Render wipes on each deploy.
   Supabase Storage would keep them.
 - Pranjal: motifs on a plain or transparent background. Photo backgrounds show up

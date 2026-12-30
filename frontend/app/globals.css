@@ -111,7 +111,7 @@
     background-position: 0 0, 14px 14px;
   }
 
-  /* Woven rug decorative top/bottom fringe inspired by design-inspiration/3.jpeg */
+  /* Woven rug decorative top/bottom fringe */
   .rug-fringe {
     background-image: repeating-linear-gradient(
       90deg,
@@ -141,7 +141,7 @@
     );
   }
 
-  /* Hand-painted marigold highlighter swipe (from design-inspiration/1.jpeg) */
+  /* Hand-painted marigold highlighter swipe */
   .marigold-swipe {
     position: relative;
     display: inline-block;

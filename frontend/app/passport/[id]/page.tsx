@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { getOrder, Order } from "@/lib/api";
+import { CarpetPreview } from "@/components/chart/KnotChart";
 import {
   BazaarMarquee,
   Button,
@@ -220,7 +221,7 @@ export default function PassportPage() {
             </p>
           </div>
 
-          {/* Authentic Handloom Craft Passport Certificate (inspired by design-inspiration/3.jpeg) */}
+          {/* Authentic Handloom Craft Passport Certificate */}
           <div className="animate-stamp-in stagger-1 px-1">
             <div className="relative rounded-2xl bg-ivory p-5 sm:p-6 heritage-double-frame overflow-hidden">
               {/* Top weave stripe */}
@@ -319,6 +320,7 @@ export default function PassportPage() {
                       <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-indigo text-center">
                         Design Summary
                       </h3>
+                      <CarpetPreview chart={order.chart} />
                       <div className="grid grid-cols-2 gap-3 text-center">
                         <div className="rounded-lg bg-sand-wash/65 border border-sand-border p-2.5">
                           <p className="text-[10px] uppercase tracking-[0.06em] font-bold text-indigo-muted">
