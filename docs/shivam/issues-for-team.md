@@ -3,21 +3,27 @@
 ## 31 December 2026: open now
 
 **Arihant**
-1. Two ready patches for your pages: `customer-language.patch` (Hindi and English)
-   and `customer-order.patch` (customer's name and city, and who gave the price). How
-   and what: `language-guide.md`. Until they are in, the customer pages are English
-   only, orders carry no customer name, and the customer does not see the artisan.
+1. Three ready patches for your pages, in this order: `customer-language.patch` (Hindi
+   and English), `customer-order.patch` (customer's name and city, and who gave the
+   price), `customer-reorder.patch` (order again). How and what: `language-guide.md`.
+   Until they are in, the customer pages are English only, orders carry no customer
+   name, and the customer does not see the artisan.
 2. The build still fails now and then because of Google Fonts (seen again on 31 Dec).
    Build again if it happens on Vercel.
 
 **Pranjal**
 1. The API contract in AGENTS.md needs one more line. The code is in my folder:
-   `POST /api/voice/answer  audio file, asked_for: "name"|"place"|"years", language -> {transcript, text | null}`
+   `POST /api/voice/answer  audio file, asked_for: "name"|"place"|"years"|"story", language -> {transcript, text | null}`
 2. If the Supabase `orders` table was made before the `customer` column, it needs
    `alter table orders add column if not exists customer jsonb;`. I have not run anything there.
+3. Your schemes page works from the dashboard, in both languages and from 320 px up. All
+   five official links answered on 31 Dec. Small: the link back is 40 px high, and 44 px
+   is easier to tap.
+4. A draft of what a public marketplace needs: `marketplace-plan.md`.
 
-**Lakshya and Pranjal:** `/artisan/wool` and `/artisan/opportunities` are linked from
-the artisan's home page. I did not change your pages.
+**Lakshya:** the wool page works from the dashboard with real accepted orders, in both
+languages and from 320 px up. Small: its title is "साथ मिलकर ऊन खरीदें", the team's name
+for it is "मिलकर ऊन खरीदें".
 
 **Everyone:** which marketplace parts are possible is in `marketplace-plan.md`.
 

@@ -12,6 +12,9 @@ Three sentences are a check that the parts work, not an accuracy figure. Names a
 to mishear, so the artisan sees, can correct and must confirm every answer. **No
 person has tried this step yet.** Current totals are in `FINAL_REPORT.md`.
 
+The description of a product or storefront uses the same way. It was tested with the
+stand-in for Sarvam only: **not with the real Sarvam and not with a person.**
+
 ## Results by kind of test (30 Dec 2026)
 
 | Kind | Result |

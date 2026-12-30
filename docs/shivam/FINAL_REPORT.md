@@ -1,30 +1,87 @@
 # Final report: Shivam's part, 31 Dec 2026
 
-## Done
-| Phase | State |
+- **Pull request:** https://github.com/PAUL-OP/UP-HACK/pull/8 (not merged by me)
+- **Branch:** https://github.com/PAUL-OP/UP-HACK/tree/shivam/voice
+
+IMPLEMENTED works in the app. PROTOTYPE works, but only in one browser. BLOCKED needs
+something from another part. NOT TESTED nobody ran it.
+
+## What is done
+| Part | State |
 |---|---|
-| 1. Hindi and English for the whole site | PASS on artisan pages. Customer pages: tested patch, waiting for Arihant |
-| 2. Artisan profile by voice or typing | PASS |
-| 3. Customer on the order, artisan on the quote | PASS on the artisan side and in the API. Customer pages: tested patch, waiting for Arihant |
-| 4. Artisan home page and links | PASS. Both linked pages open |
-| 5. Marketplace | Not built. AGENTS.md does not include it, and most parts need a login. See `marketplace-plan.md` |
+| EN / हिन्दी on every artisan page, kept after a reload | IMPLEMENTED |
+| EN / हिन्दी on the customer pages | Tested patch, waiting for Arihant |
+| New artisan home page and the same look on all artisan screens | IMPLEMENTED |
+| Profile by voice or typing, sent with each quote | IMPLEMENTED |
+| Customer's name on the order, artisan on customer pages | Artisan side IMPLEMENTED. Customer side: tested patch, waiting for Arihant |
+| Schemes and melas (Pranjal) | IMPLEMENTED by Pranjal, linked and checked. All five official links answered |
+| Group wool buying (Lakshya) | IMPLEMENTED by Lakshya, linked and checked with real accepted orders. Sample prices |
+
+I left out a second navigation bar at the bottom: the home page is one screen with
+everything on it, and the header is on every page.
+
+## Marketplace
+| Module | State |
+|---|---|
+| A. Storefront, B. Product catalogue, H. Workshops and apprentices | PROTOTYPE |
+| C. Customer marketplace | BLOCKED: no login, no shared storage |
+| D. Negotiation | PARTLY: the artisan can change the price until it is accepted |
+| E. Weaving progress | BLOCKED: no such status in the API |
+| F. Favourite artisans | BLOCKED: no stable artisan id |
+| G. Order again | Tested patch, waiting for Arihant |
+| I. Reviews | BLOCKED: no customer login, no finished status |
+
+Why, and what would unblock it: `marketplace-plan.md`.
 
 ## Tests, 31 Dec 2026
-| Suite | Passed | Failed |
-|---|---|---|
-| Backend | 1462 | 0 |
-| Frontend unit tests | 17 | 0 |
-| Browser, with a stand-in for Sarvam | 34 | 0 |
-| Browser, real Sarvam, synthetic speech | 3 | 0 |
-| Whole flow with both patches, real Sarvam | 22 | 1: live motif, no Gemini key here |
+| Suite | Speech | Passed | Failed |
+|---|---|---|---|
+| Backend | - | 1469 | 0 |
+| Frontend unit tests | - | 20 | 0 |
+| Browser, five widths, two languages, accessibility | Stand-in for Sarvam | 41 | 0 |
+| Browser | Real Sarvam, computer-made | 3 | 0 |
+| Whole flow with the three patches | Real Sarvam, computer-made | 29 | 1: live motif, no Gemini key here |
 
-One build in this night failed on Google Fonts and passed when repeated. `run.mjs` now
-tries a second time. Screenshots are in `screenshots/`; the people in them are made up.
+Type check, lint of my files and two production builds passed.
 
-**Not tested:** phones, other speakers, Supabase, the deployed site.
+**NOT TESTED:** phones, other speakers, the new profile and description steps with a human
+voice, Supabase, the deployed site.
+
+Found and fixed on the way: the language switch covered the logo on customer pages on a
+phone; "am" stayed English in a Hindi time; the browser tests kept every window open and
+ran out of memory; a long customer name ran off a 320 px screen; text typed while a
+recording was being read was lost in the storefront and product forms.
+
+## Commits of this round
+- `7424561` feat: let artisans speak a short description of their work
+- `d4a4389` feat: clear EN / हिन्दी switch and texts for the new artisan screens
+- `b79ec51` feat: new artisan home page and one look for all artisan screens
+- `4c02002` feat: storefront and product catalogue prototype, kept in this browser
+- `1046e17` test: cover the new artisan screens, five widths and both languages
+- and the commit with this report
+
+## Screenshots, in `screenshots/`
+People and orders in them are made up.
+
+| Picture | |
+|---|---|
+| `customer-home-en.png`, `customer-home-hi.png` | Customer home page **with the patch** |
+| `customer-sees-artisan-with-patch.png` | Quote on the customer's status page **with the patch** |
+| `dashboard-hi.png`, `dashboard-en-desktop.png` | Artisan home page |
+| `profile-hi.png`, `storefront-hi.png`, `catalogue-hi.png` | Profile, storefront, products |
+| `wool-hi.png`, `schemes-hi.png` | Lakshya's and Pranjal's pages |
 
 ## Start it
-See "Test with your own voice" in `testing.md`.
+See "Test with your own voice" in `testing.md`. Then:
+
+| Page | Address |
+|---|---|
+| Customer | http://localhost:3000 |
+| Artisan | http://localhost:3000/artisan |
+| Storefront, products (prototype) | http://localhost:3000/artisan/shop, `/artisan/products` |
+| Wool, schemes | http://localhost:3000/artisan/wool, `/artisan/opportunities` |
+
+There is no customer marketplace address: that part is blocked.
 
 ---
 

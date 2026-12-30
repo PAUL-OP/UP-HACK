@@ -99,6 +99,7 @@ recordings. A recording goes to Sarvam only to be turned into text.
 | Artisan screens and Hindi voice | Built. Tested in a desktop browser at phone size |
 | Artisan profile, by voice or typing | Built and sent with each price. Kept in the artisan's browser. It is not a login and nobody has checked it. Showing it on the customer pages is ready, not yet added |
 | Hindi and English | Built for the artisan pages; ready for the customer pages |
+| Storefront and product catalogue | **Prototype.** Kept only in the artisan's own browser. Customers cannot see it |
 | Group wool buying | Built, with **sample prices that we made up** |
 | Schemes and melas | Built as a list of links to official pages |
 
@@ -125,10 +126,10 @@ and payments are not part of this version.
 
 1. Test the voice step on phones with several speakers. Sit with weavers, measure
    real wool use and correct the 4 kg figure.
-2. Artisan accounts, and with them a public storefront: products, past work,
-   workshops and favourite artisans.
-3. Asking for a changed design, progress of the weaving, repeat orders, and reviews
-   tied to a finished order.
+2. Artisan accounts. Only then can the storefronts become public, and customers
+   browse them and keep favourite artisans.
+3. Asking for a changed design, progress of the weaving, and reviews tied to a
+   finished order.
 
 ## 8. Credits
 
