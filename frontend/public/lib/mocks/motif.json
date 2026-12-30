@@ -1,0 +1,7 @@
+{
+  "design_id": "mock-001",
+  "motif_name": "Temple Motif",
+  "motif_url": "https://example.com/mock-motif.png",
+  "confidence": 0.95,
+  "source": "saved"
+}

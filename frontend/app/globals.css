@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FAF4E8;
+  --foreground: #1C1F4A;
+  /* Colors */
+  --color-parchment: #FAF4E8;
+  --color-ivory: #FFFDF9;
+  --color-sand-wash: #F3E7D3;
+  --color-indigo: #1C1F4A;
+  --color-indigo-muted: #5B5F7A;
+  --color-coral: #C83E2B;
+  --color-terracotta: #D95B32;
+  --color-terracotta-dark: #B84420;
+  --color-marigold: #F6C33D;
+  --color-rani: #D83F7D;
+  --color-peacock: #1E8C7F;
+  --color-forest: #2E6B47;
+  --color-error-bg: #FCEBE6;
+  --color-error-border: #C83E2B;
+}
+
+/* Tailwind v4 inline theme extensions - colors as CSS vars */
+@theme inline {
+  --color-parchment: #FAF4E8;
+  --color-ivory: #FFFDF9;
+  --color-sand-wash: #F3E7D3;
+  --color-indigo: #1C1F4A;
+  --color-indigo-ink: #1C1F4A;
+  --color-terracotta: #D95B32;
+  --color-marigold: #F6C33D;
+  --color-rani: #D83F7D;
+  --color-peacock: #1E8C7F;
+  --color-forest: #2E6B47;
+  --color-coral: #C83E2B;
+}
+
+@layer utilities {
+  .font-display {
+    @apply font-[var(--font-playfair-display)];
+  }
+
+  .font-body {
+    @apply font-[var(--font-plus-jakarta-sans)];
+  }
+
+  .font-body-hindi {
+    @apply font-[var(--font-noto-sans-devanagari)];
+  }
+}
+
+body {
+  background: #FAF4E8;
+  color: #1C1F4A;
+  font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, #__next {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
