@@ -22,16 +22,17 @@
 
 /* Tailwind v4 inline theme extensions - colors as CSS vars */
 @theme inline {
-  --tw-color-parchment: #FAF4E8;
-  --tw-color-ivory: #FFFDF9;
-  --tw-color-sand-wash: #F3E7D3;
-  --tw-color-indigo: #1C1F4A;
-  --tw-color-terracotta: #D95B32;
-  --tw-color-marigold: #F6C33D;
-  --tw-color-rani: #D83F7D;
-  --tw-color-peacock: #1E8C7F;
-  --tw-color-forest: #2E6B47;
-  --tw-color-coral: #C83E2B;
+  --color-parchment: #FAF4E8;
+  --color-ivory: #FFFDF9;
+  --color-sand-wash: #F3E7D3;
+  --color-indigo: #1C1F4A;
+  --color-indigo-ink: #1C1F4A;
+  --color-terracotta: #D95B32;
+  --color-marigold: #F6C33D;
+  --color-rani: #D83F7D;
+  --color-peacock: #1E8C7F;
+  --color-forest: #2E6B47;
+  --color-coral: #C83E2B;
 }
 
 @layer utilities {
@@ -65,14 +66,3 @@ html, body, #__next {
   overflow-x: hidden;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1a1a1a;
-    --foreground: #e5e5e5;
-  }
-
-  body {
-    background: #1a1a1a;
-    color: #e5e5e5;
-  }
-}
