@@ -6,6 +6,7 @@ import { useOrderState } from "@/lib/order-context";
 import { uploadMotif } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
+import Link from "next/link";
 import { Label } from "@/components/ui/Label";
 import { Card } from "@/components/ui/Card";
 import { ErrorBox } from "@/components/ui/ErrorBox";
@@ -77,7 +78,7 @@ export default function UploadPage() {
       {/* Header */}
       <header className="p-4 sm:p-6 lg:p-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl sm:text-3xl font-playfair-bold text-indigo-ink">
+          <h1 className="text-2xl sm:text-3xl font-display text-indigo-ink">
             KALASetu
           </h1>
           <SampleBadge />
@@ -88,12 +89,23 @@ export default function UploadPage() {
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
         <div className="w-full max-w-md space-y-8">
           <div className="text-center space-y-4">
-            <h2 className="text-3xl font-playfair-bold text-indigo-ink">
+            <h2 className="text-3xl font-display text-indigo-ink">
               Upload Your Motif
             </h2>
             <p className="text-lg text-slate-600">
               Share a photo of your design — we&apos;ll find the main motif
             </p>
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <span className="rounded-full bg-indigo-ink text-white px-4 py-1 text-sm font-medium">
+                I am a customer
+              </span>
+              <Link
+                href="/artisan"
+                className="rounded-full bg-ivory text-indigo border border-indigo px-4 py-1 text-sm font-medium hover:bg-sand-wash"
+              >
+                मैं कारीगर हूँ
+              </Link>
+            </div>
           </div>
 
           {/* Upload Area */}
@@ -169,7 +181,7 @@ export default function UploadPage() {
                   <div>
                     <Label>Drop your image here</Label>
                     <p className="text-sm text-slate-500 mt-1">
-                      PNG, JPG, or WebP up to 10MB
+                      JPG or PNG only
                     </p>
                   </div>
                   <input
