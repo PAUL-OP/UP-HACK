@@ -18,5 +18,26 @@
     "motif_name": "horn and drums motif",
     "confidence": 0.85,
     "file": "horn_and_drums.png"
+  },
+  "01a13662fd7b72fe813459078ab439d7a3b3907e15fb6c5ec0336aa56508e739": {
+    "motif_name": "Sample: Taj Mahal floral inlay",
+    "confidence": 0.9,
+    "file": "sample_taj_pietra_dura.png",
+    "sample_photo": "samples/taj_pietra_dura.jpg",
+    "license": "Public domain (Wikimedia Commons)"
+  },
+  "0efec006b4a81204be76a5d629e0551d6d85fdc0a9bf72cf09fcf7ceb7493d3e": {
+    "motif_name": "Sample: Taj Mahal marble jali",
+    "confidence": 0.9,
+    "file": "sample_taj_jali.png",
+    "sample_photo": "samples/taj_jali.jpg",
+    "license": "Public domain (Wikimedia Commons)"
+  },
+  "4445b101a039de7ff34ba6de61a52e74819caa7bcca51a3a55c81305b72c09fb": {
+    "motif_name": "Sample: Taj Mahal geometric star",
+    "confidence": 0.9,
+    "file": "sample_taj_geometry.png",
+    "sample_photo": "samples/taj_geometry.jpg",
+    "license": "Public domain (Wikimedia Commons)"
   }
 }
