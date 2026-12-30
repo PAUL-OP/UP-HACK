@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle, Mic, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useLanguage, type MessageKey } from "./language";
@@ -13,10 +14,11 @@ type Props = {
   /** Work out what was said. Returns what to tell the artisan if it was not clear. */
   onAudio: (audio: Blob, left: () => boolean) => Promise<MessageKey | null>;
   onBusy: (busy: boolean) => void; // true while the microphone is in use
+  small?: boolean; // next to a text field
 };
 
 /** Tap to record, tap again to stop. */
-export function RecordButton({ onAudio, onBusy }: Props) {
+export function RecordButton({ onAudio, onBusy, small = false }: Props) {
   const { t } = useLanguage();
   const [state, setState] = useState<"idle" | "starting" | "recording" | "working">("idle");
   const [secondsLeft, setSecondsLeft] = useState(MAX_SECONDS);
@@ -124,18 +126,20 @@ export function RecordButton({ onAudio, onBusy }: Props) {
     recording: "micStop",
     working: "micWorking",
   };
+  const waiting = state === "starting" || state === "working";
+  const Icon = waiting ? LoaderCircle : state === "recording" ? Square : Mic;
   return (
     <div className="flex flex-col items-center gap-3 text-center">
       <button
         type="button"
         onClick={state === "recording" ? stopRecording : startRecording}
-        disabled={state === "starting" || state === "working"}
-        className={`flex size-36 items-center justify-center rounded-full text-6xl text-white shadow-lg disabled:opacity-60 ${
-          state === "recording" ? "animate-pulse bg-coral" : "bg-[var(--color-terracotta-dark)]"
+        disabled={waiting}
+        className={`flex items-center justify-center rounded-full text-white shadow-heritage-lg ring-8 ${small ? "size-20" : "size-36"} ${
+          state === "recording" ? "animate-pulse bg-coral ring-error-bg" : waiting ? "bg-[var(--color-indigo-muted)] ring-sand-wash" : "bg-[var(--color-terracotta-dark)] ring-terracotta-soft"
         }`}
         aria-label={t(label[state])}
       >
-        <span aria-hidden="true">{state === "recording" ? "⏹" : "🎤"}</span>
+        <Icon aria-hidden="true" className={`${small ? "size-9" : "size-16"} ${waiting ? "animate-spin" : ""}`} />
       </button>
       <p aria-live="polite" className="text-xl font-semibold">{t(label[state])}</p>
       {state === "recording" && (

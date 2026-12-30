@@ -207,8 +207,7 @@
     "invalidOptionalPrice": "Write a price from 100 to 1,00,00,000, or leave it empty.",
     "unclearStory": "That was not clear. Say it again in fewer words, or type it.",
     "sampleStory": "Sample: I learned this work from my father.",
-    "showGroup": "See all {count}",
-    "moreTitle": "More"
+    "showGroup": "See all {count}"
   },
   "common": {
     "back": "Back",

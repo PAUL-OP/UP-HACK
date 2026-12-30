@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck, Keyboard, Mic } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +12,7 @@ import { MicButton, type Heard } from "../../../../components/voice/MicButton";
 import { EMPTY_DRAFT, formatNumber, mergeDraft, whatToAsk, type Draft, type Profile } from "../../../../components/voice/quote";
 import { QuoteConfirm } from "../../../../components/voice/QuoteConfirm";
 import { QuoteForm } from "../../../../components/voice/QuoteForm";
-import { BackLink, Days, Loading, OrderName, Problem } from "../../../../components/voice/ScreenParts";
+import { BackLink, CARD, Days, Loading, MAIN_BUTTON, OrderName, OTHER_BUTTON, Problem } from "../../../../components/voice/ScreenParts";
 import { sendProblem, useOrder } from "../../../../components/voice/useOrder";
 import { useProfile } from "../../../../components/voice/useProfile";
 
@@ -52,12 +53,12 @@ export default function ArtisanQuotePage() {
 function ProfileFirst({ orderId }: { orderId: string }) {
   const { t } = useLanguage();
   return (
-    <div className="flex flex-col gap-5 rounded-3xl bg-ivory p-6 text-center">
+    <div className={`flex flex-col gap-5 p-6 text-center ${CARD}`}>
       <h1 className="text-2xl font-bold">{t("profileFirst")}</h1>
       <p className="text-xl">{t("profileFirstWhy")}</p>
       <Link
         href={`/artisan/profile?order=${encodeURIComponent(orderId)}`}
-        className="flex min-h-16 items-center justify-center rounded-2xl bg-[var(--color-terracotta-dark)] px-4 text-xl font-bold text-white"
+        className={MAIN_BUTTON}
       >
         {t("profileStart")}
       </Link>
@@ -146,8 +147,8 @@ function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
 
   if (step === "sent") {
     return (
-      <div role="status" className="flex flex-col gap-5 rounded-3xl bg-ivory p-6 text-center">
-        <p aria-hidden="true" className="text-6xl">✅</p>
+      <div role="status" className={`flex flex-col gap-5 p-6 text-center ${CARD}`}>
+        <CircleCheck aria-hidden="true" className="mx-auto size-16 text-forest" />
         <h1 className="text-3xl font-bold">{t("sentTitle")}</h1>
         <p className="text-2xl font-semibold">
           ₹{formatNumber(draft.price ?? 0)} · <Days days={draft.days ?? 0} />
@@ -155,7 +156,7 @@ function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
         <p className="text-xl">{t("sentNote")}</p>
         <Link
           href="/artisan"
-          className="flex min-h-16 items-center justify-center rounded-2xl bg-[var(--color-terracotta-dark)] text-xl font-bold text-white"
+          className={MAIN_BUTTON}
         >
           {t("backToList")}
         </Link>
@@ -215,9 +216,10 @@ function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
       <button
         type="button"
         onClick={changeWay}
-        className="min-h-14 rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory text-xl font-semibold"
+        className={OTHER_BUTTON}
       >
-        {way === "speak" ? `⌨️ ${t("typeInstead")}` : `🎤 ${t("speakInstead")}`}
+        {way === "speak" ? <Keyboard aria-hidden="true" className="size-6" /> : <Mic aria-hidden="true" className="size-6" />}
+        {t(way === "speak" ? "typeInstead" : "speakInstead")}
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Trash2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -9,11 +10,8 @@ import { useLanguage, type MessageKey } from "../../../components/voice/language
 import { ListenButton } from "../../../components/voice/ListenButton";
 import { readText, readYears, type Profile } from "../../../components/voice/quote";
 import { RecordButton } from "../../../components/voice/RecordButton";
-import { BackLink, Loading } from "../../../components/voice/ScreenParts";
+import { BackLink, CARD, Loading, MAIN_BUTTON, OTHER_BUTTON } from "../../../components/voice/ScreenParts";
 import { clearProfile, saveProfile, useProfile } from "../../../components/voice/useProfile";
-
-const MAIN_BUTTON = "min-h-16 rounded-2xl bg-[var(--color-terracotta-dark)] px-4 text-2xl font-bold text-white";
-const OTHER_BUTTON = "min-h-14 rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory px-4 text-xl font-semibold";
 
 /** The artisan's details: spoken or typed, checked, and kept in this browser. */
 export default function ArtisanProfilePage() {
@@ -68,8 +66,14 @@ function SavedProfile({ profile, onEdit }: { profile: Profile; onEdit: () => voi
         </div>
       ) : (
         <>
-          <button type="button" onClick={onEdit} className={MAIN_BUTTON}>{t("profileEdit")}</button>
-          <button type="button" onClick={() => setClearing(true)} className={OTHER_BUTTON}>{t("profileClear")}</button>
+          <button type="button" onClick={onEdit} className={MAIN_BUTTON}>
+            <Pencil aria-hidden="true" className="size-6" />
+            {t("profileEdit")}
+          </button>
+          <button type="button" onClick={() => setClearing(true)} className={OTHER_BUTTON}>
+            <Trash2 aria-hidden="true" className="size-5" />
+            {t("profileClear")}
+          </button>
         </>
       )}
     </div>
@@ -185,8 +189,15 @@ function Question({ ask, number, value, valid, onChange, onNext, onBack }: Quest
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <p className="text-lg text-[var(--color-indigo-muted)]">{t("stepOf", { number, total: STEPS.length })}</p>
-      <div className="text-center">
+      <div>
+        <p className="text-lg text-[var(--color-indigo-muted)]">{t("stepOf", { number, total: STEPS.length })}</p>
+        <div aria-hidden="true" className="mt-2 grid grid-cols-3 gap-2">
+          {STEPS.map((step, index) => (
+            <span key={step} className={`h-2 rounded-full ${index < number ? "bg-[var(--color-terracotta-dark)]" : "bg-sand-border"}`} />
+          ))}
+        </div>
+      </div>
+      <div className={`p-5 text-center ${CARD}`}>
         <h1 className="text-3xl font-bold">{t(text.ask)}</h1>
         <p className="mt-1 text-xl text-[var(--color-indigo-muted)]">{t(text.example)}</p>
       </div>
@@ -206,7 +217,7 @@ function Question({ ask, number, value, valid, onChange, onNext, onBack }: Quest
         />
       </label>
       {checked && !valid && <p role="alert" className="text-lg text-coral">{t(text.invalid)}</p>}
-      <button type="submit" disabled={micBusy} className={`${MAIN_BUTTON} disabled:opacity-60`}>{t("typeNext")}</button>
+      <button type="submit" disabled={micBusy} className={MAIN_BUTTON}>{t("typeNext")}</button>
       {/* Off while recording, or the microphone would hear our own question. */}
       <ListenButton disabled={micBusy} text={`${t(text.ask)} ${t(text.example)}`} />
       {onBack && <button type="button" onClick={onBack} className={OTHER_BUTTON}>{t("previousQuestion")}</button>}

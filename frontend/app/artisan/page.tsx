@@ -1,33 +1,41 @@
 "use client";
 
+import { ChevronRight, CircleCheck, Clock, Inbox, Landmark, Package, RefreshCw, Sparkles, Spool, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { listOrders, type Order } from "../../components/voice/artisanApi";
+import { imageUrl, listOrders, type Order } from "../../components/voice/artisanApi";
 import { useLanguage, type MessageKey } from "../../components/voice/language";
 import { formatNumber } from "../../components/voice/quote";
-import { Days, Loading, OrderName, Problem, StatusBadge } from "../../components/voice/ScreenParts";
+import { CARD, Days, Loading, OrderName, OTHER_BUTTON, Picture, Problem, StatusBadge } from "../../components/voice/ScreenParts";
 import { loadProblem } from "../../components/voice/useOrder";
+import { useProfile } from "../../components/voice/useProfile";
 
-const SECTIONS: { status: Order["status"]; title: MessageKey }[] = [
-  { status: "requested", title: "sectionNew" },
-  { status: "quoted", title: "sectionQuoted" },
-  { status: "accepted", title: "sectionAccepted" },
+type Status = Order["status"];
+const FIRST = 6; // orders per group until the artisan asks for all
+
+const GROUPS: { status: Status; title: MessageKey; icon: typeof Clock; edge: string }[] = [
+  { status: "requested", title: "sectionNew", icon: Sparkles, edge: "border-t-marigold" },
+  { status: "quoted", title: "sectionQuoted", icon: Clock, edge: "border-t-terracotta" },
+  { status: "accepted", title: "sectionAccepted", icon: CircleCheck, edge: "border-t-forest" },
 ];
 
-const MENU: { href: string; icon: string; title: MessageKey }[] = [
-  { href: "/artisan/profile", icon: "👤", title: "menuProfile" },
-  { href: "/artisan/wool", icon: "🧶", title: "menuWool" }, // Lakshya's page
-  { href: "/artisan/opportunities", icon: "📜", title: "menuOpportunities" }, // Pranjal's page
-  { href: "/", icon: "🛍️", title: "menuCustomer" },
+const TOOLS: { href: string; icon: typeof Clock; title: MessageKey; text: MessageKey; local?: boolean }[] = [
+  { href: "/artisan/profile", icon: UserRound, title: "menuProfile", text: "menuProfileText" },
+  { href: "/artisan/shop", icon: Store, title: "menuShop", text: "menuShopText", local: true },
+  { href: "/artisan/products", icon: Package, title: "menuProducts", text: "menuProductsText", local: true },
+  { href: "/artisan/wool", icon: Spool, title: "menuWool", text: "menuWoolText" }, // Lakshya's page
+  { href: "/artisan/opportunities", icon: Landmark, title: "menuOpportunities", text: "menuOpportunitiesText" }, // Pranjal's page
 ];
 
-/** Artisan screen 1: every request, new ones first. */
-export default function ArtisanOrdersPage() {
+/** Artisan screen 1: every request, new ones first, and the other tools. */
+export default function ArtisanHomePage() {
   const { t } = useLanguage();
+  const profile = useProfile();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [problem, setProblem] = useState<MessageKey | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [only, setOnly] = useState<Status | null>(null); // the summary card that was tapped
 
   useEffect(() => {
     let current = true;
@@ -43,90 +51,149 @@ export default function ArtisanOrdersPage() {
   }, [attempt]);
 
   const reload = () => setAttempt((n) => n + 1);
+  const shown = GROUPS.filter(({ status }) => (only ? status === only : orders?.some((order) => order.status === status)));
   return (
-    <>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-3xl font-bold">{t("listTitle")}</h1>
-        <button type="button" onClick={reload} className="min-h-12 px-2 text-lg font-semibold text-[var(--color-terracotta-dark)]">
-          {t("refresh")}
-        </button>
-      </div>
+    <div className="flex flex-col gap-8">
+      <section className={`overflow-hidden border-l-8 border-l-[var(--color-terracotta-dark)] p-5 ${CARD}`}>
+        <h1 className="text-2xl leading-snug font-bold break-words sm:text-3xl">
+          {profile ? t("greeting", { name: profile.name }) : t("greetingNoName")}
+        </h1>
+        <p className="mt-1 text-lg text-[var(--color-indigo-muted)]">{t("greetingText")}</p>
+      </section>
 
-      {orders && orders.length > 0 && (
-        <nav aria-label={t("listTitle")} className="mb-4 grid grid-cols-3 gap-2">
-          {SECTIONS.map(({ status, title }) => {
-            const count = orders.filter((order) => order.status === status).length;
-            const style = "flex min-h-20 flex-col items-center justify-center rounded-2xl border border-sand-wash bg-ivory p-2 text-center";
-            const inside = (
-              <>
-                <span className="text-3xl font-bold">{count}</span>
-                <span className="text-base leading-tight font-semibold">{t(title)}</span>
-              </>
-            );
-            return count > 0 ? (
-              <a key={status} href={`#${status}`} className={style}>{inside}</a>
-            ) : (
-              <div key={status} className={style}>{inside}</div>
-            );
-          })}
-        </nav>
-      )}
-
-      <nav aria-label={t("moreTitle")} className="mb-6 grid grid-cols-2 gap-2">
-        {MENU.map(({ href, icon, title }) => (
-          <Link
-            key={href}
-            href={href}
-            className="flex min-h-14 items-center gap-2 rounded-2xl border-2 border-[var(--color-terracotta-dark)] bg-ivory px-3 py-2 text-lg leading-tight font-semibold"
+      <section aria-labelledby="orders" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="orders" className="text-2xl font-bold">{t("listTitle")}</h2>
+          <button
+            type="button"
+            onClick={reload}
+            className="flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-terracotta-dark)] px-5 text-lg font-semibold text-white"
           >
-            <span aria-hidden="true" className="text-2xl">{icon}</span>
-            {t(title)}
-          </Link>
-        ))}
+            <RefreshCw aria-hidden="true" className="size-5" />
+            {t("refresh")}
+          </button>
+        </div>
+
+        {problem && <Problem message={problem} onRetry={reload} />}
+        {!problem && orders === null && <Loading />}
+        {orders?.length === 0 && (
+          <div className={`p-8 text-center ${CARD}`}>
+            <Inbox aria-hidden="true" className="mx-auto size-12 text-[var(--color-terracotta-dark)]" />
+            <p className="mt-3 text-xl font-semibold">{t("emptyList")}</p>
+            <p className="mt-1 text-lg text-[var(--color-indigo-muted)]">{t("emptyHint")}</p>
+          </div>
+        )}
+
+        {orders && orders.length > 0 && (
+          <>
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              {GROUPS.map(({ status, title, icon: Icon, edge }) => (
+                <button
+                  key={status}
+                  type="button"
+                  data-status={status}
+                  aria-pressed={only === status}
+                  onClick={() => setOnly(only === status ? null : status)}
+                  className={`flex min-h-28 flex-col items-center justify-center gap-1 rounded-2xl border border-t-4 bg-ivory p-2 text-center shadow-heritage sm:p-4 ${edge} ${
+                    only === status ? "border-indigo ring-2 ring-indigo" : "border-sand-border"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="size-6 text-[var(--color-indigo-muted)]" />
+                  <span className="text-3xl font-bold">{orders.filter((order) => order.status === status).length}</span>
+                  <span className="text-base leading-tight font-semibold">{t(title)}</span>
+                </button>
+              ))}
+            </div>
+            {only && (
+              <button type="button" onClick={() => setOnly(null)} className="min-h-12 self-start text-lg font-semibold text-[var(--color-terracotta-dark)] underline underline-offset-4">
+                {t("showAll")}
+              </button>
+            )}
+            {shown.map(({ status, title, icon: Icon }) => {
+              const group = orders.filter((order) => order.status === status);
+              return (
+                <section key={status} aria-labelledby={status}>
+                  <h3 id={status} className="mb-2 flex items-center gap-2 text-xl font-semibold">
+                    <Icon aria-hidden="true" className="size-5 text-[var(--color-terracotta-dark)]" />
+                    {t(title)}
+                  </h3>
+                  {group.length === 0 && <p className={`p-5 text-lg ${CARD}`}>{t("emptyGroup")}</p>}
+                  <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {(only ? group : group.slice(0, FIRST)).map((order) => (
+                      <li key={order.id}><OrderCard order={order} /></li>
+                    ))}
+                  </ul>
+                  {!only && group.length > FIRST && (
+                    <button type="button" onClick={() => setOnly(status)} className={`mt-3 ${OTHER_BUTTON}`}>
+                      {t("showGroup", { count: group.length })}
+                    </button>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+      </section>
+
+      <nav aria-labelledby="business">
+        <h2 id="business" className="mb-4 text-2xl font-bold">{t("businessTitle")}</h2>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TOOLS.map(({ href, icon: Icon, title, text, local }) => (
+            <li key={href}>
+              <Link href={href} className={`flex h-full min-h-24 items-center gap-4 p-4 hover:border-terracotta ${CARD}`}>
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-terracotta-soft text-[var(--color-terracotta-dark)]">
+                  <Icon aria-hidden="true" className="size-7" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xl leading-tight font-bold">{t(title)}</span>
+                  <span className="mt-1 block text-base leading-snug text-[var(--color-indigo-muted)]">{t(text)}</span>
+                  {local && (
+                    <span className="mt-1.5 inline-block rounded-full bg-marigold-soft px-2.5 py-0.5 text-sm font-semibold">{t("onlyHere")}</span>
+                  )}
+                </span>
+                <ChevronRight aria-hidden="true" className="size-6 shrink-0 text-[var(--color-terracotta-dark)]" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
-
-      {problem && <Problem message={problem} onRetry={reload} />}
-      {!problem && orders === null && <Loading />}
-      {orders?.length === 0 && <p className="py-10 text-center text-xl">{t("emptyList")}</p>}
-
-      {orders &&
-        SECTIONS.map(({ status, title }) => {
-          const group = orders.filter((order) => order.status === status);
-          if (group.length === 0) return null;
-          return (
-            <section key={status} id={status} className="mb-6 scroll-mt-4">
-              <h2 className="mb-2 text-xl font-semibold">{t(title)}</h2>
-              <ul className="flex flex-col gap-3">
-                {group.map((order) => (
-                  <li key={order.id}>
-                    <OrderCard order={order} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-    </>
+    </div>
   );
 }
 
 function OrderCard({ order }: { order: Order }) {
+  const { t } = useLanguage();
+  const { chart, customer, quote } = order;
   return (
-    <Link
-      href={`/artisan/${encodeURIComponent(order.id)}`}
-      className="block rounded-2xl border border-sand-wash bg-ivory p-4 shadow-sm"
-    >
-      <span className="flex items-center justify-between gap-2">
-        <span className="text-base text-[var(--color-indigo-muted)]"><OrderName id={order.id} /></span>
-        <StatusBadge status={order.status} />
+    <Link href={`/artisan/${encodeURIComponent(order.id)}`} className={`flex h-full gap-3 p-3 hover:border-terracotta ${CARD}`}>
+      <Picture src={chart?.preview_url ? imageUrl(chart.preview_url) : null} alt={t("designImage")} className="h-28 w-20 shrink-0 rounded-lg" />
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center justify-between gap-1">
+          <span className="text-base font-semibold text-[var(--color-indigo-muted)]"><OrderName id={order.id} /></span>
+          <StatusBadge status={order.status} />
+        </span>
+        <span className="mt-1 block text-lg leading-snug font-bold break-words">
+          {customer ? `${customer.name}, ${customer.city}` : t("customerMissing")}
+        </span>
+        <span className="mt-2 grid grid-cols-2 gap-2">
+          <Fact label={t("budget")}>₹{formatNumber(order.budget_inr)}</Fact>
+          <Fact label={t("deadline")}><Days days={order.deadline_days} /></Fact>
+        </span>
+        {quote && (
+          <span className="mt-2 block border-t border-sand-border pt-2 text-base">
+            {t("yourQuote")}: <span className="font-bold">₹{formatNumber(quote.price_inr)} · <Days days={quote.days} /></span>
+          </span>
+        )}
       </span>
-      <span className="mt-2 flex items-baseline justify-between gap-2">
-        <span className="text-3xl font-bold">₹{formatNumber(order.budget_inr)}</span>
-        <span className="text-2xl font-semibold"><Days days={order.deadline_days} /></span>
-      </span>
-      {order.customer && (
-        <span className="mt-1 block text-lg break-words">{order.customer.name}, {order.customer.city}</span>
-      )}
     </Link>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <span className="min-w-0">
+      <span className="block text-sm leading-tight text-[var(--color-indigo-muted)]">{label}</span>
+      <span className="block text-xl font-bold break-words">{children}</span>
+    </span>
   );
 }

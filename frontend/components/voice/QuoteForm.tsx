@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { useLanguage } from "./language";
+import { CARD, MAIN_BUTTON } from "./ScreenParts";
 import { MAX_DAYS, MAX_PRICE_INR, MIN_PRICE_INR, readTypedNumber, type Draft } from "./quote";
 
 type Props = { start: Draft; onDone: (price: number, days: number) => void };
@@ -25,7 +26,7 @@ export function QuoteForm({ start, onDone }: Props) {
 
   const inputStyle = "mt-2 w-full rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory px-4 py-3 text-3xl font-bold";
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={onSubmit} noValidate className={`flex flex-col gap-5 p-5 ${CARD}`}>
       <label className="text-xl font-semibold">
         {t("typePrice")}
         <input
@@ -54,7 +55,7 @@ export function QuoteForm({ start, onDone }: Props) {
       {checked && daysValue === null && (
         <p role="alert" className="text-lg text-coral">{t("invalidDays")}</p>
       )}
-      <button type="submit" className="min-h-16 rounded-2xl bg-[var(--color-terracotta-dark)] text-2xl font-bold text-white">
+      <button type="submit" className={MAIN_BUTTON}>
         {t("typeNext")}
       </button>
     </form>
