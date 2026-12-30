@@ -91,9 +91,16 @@ def test_load_motif_for_chart_code():
 def test_saved_index_entries_exist_and_load():
     from app.motif import saved
     index = saved._load_index()
-    assert len(index) == 5
+    assert len(index) == 4
+    assert not (saved.SAVED_DIR / "stone_carving.png").exists()
     for entry in index.values():
         path = saved.SAVED_DIR / entry["file"]
         assert path.exists(), f"missing saved motif file: {path}"
         image = cv2.imread(str(path), cv2.IMREAD_COLOR)
         assert image is not None and image.ndim == 3
+        h, w = image.shape[:2]
+        edges = np.concatenate([
+            image[0, :, :], image[h - 1, :, :],
+            image[:, 0, :], image[:, w - 1, :],
+        ], axis=0)
+        assert len(np.unique(edges, axis=0)) == 1, f"{entry['file']} border is not one plain colour"

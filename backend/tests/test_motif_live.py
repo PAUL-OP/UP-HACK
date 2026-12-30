@@ -196,3 +196,21 @@ def test_falls_back_to_saved_when_gemini_is_too_slow(monkeypatch):
     monkeypatch.setattr(motif_router, "FIND_LIMIT_S", 0.2)
     body = post_photo(make_photo()).json()
     assert body["source"] == "saved"
+
+
+def test_unify_background_makes_outer_border_one_colour():
+    image = np.full((200, 200, 3), (200, 220, 240), dtype=np.uint8)
+    # Add slightly different border noise and a dark corner
+    image[0:10, 0:10] = (40, 40, 40)
+    image[190:200, 190:200] = (190, 210, 230)
+    # Keep a distinct centre motif
+    cv2.circle(image, (100, 100), 40, (20, 20, 150), -1)
+
+    out = crop.unify_background(image)
+    h, w = out.shape[:2]
+    edges = np.concatenate([
+        out[0, :, :], out[h - 1, :, :],
+        out[:, 0, :], out[:, w - 1, :],
+    ], axis=0)
+    assert len(np.unique(edges, axis=0)) == 1
+    assert tuple(out[100, 100]) == (20, 20, 150)

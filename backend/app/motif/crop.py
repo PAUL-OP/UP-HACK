@@ -72,4 +72,56 @@ def flatten_motif(crop: np.ndarray, num_colours: int = CLEAN_COLOURS) -> np.ndar
         pixels, k, None, criteria, 3, cv2.KMEANS_PP_CENTERS
     )
     flat = centres[labels.flatten()].reshape(smoothed.shape)
-    return np.uint8(np.clip(flat, 0, 255))
+    return unify_background(np.uint8(np.clip(flat, 0, 255)))
+
+
+def unify_background(image: np.ndarray, tolerance: float = 48.0,
+                     bg_colour: tuple[int, int, int] | None = None) -> np.ndarray:
+    """Make the outer background one exact solid colour so no boxes show when tiled.
+
+    1. Picks the dominant colour in the outer border (unless bg_colour is given).
+    2. Masks away the rough corners outside a centred ellipse so cropped rug
+       borders, floor edges and cut-off side florets never form box seams.
+    3. Replaces every border-connected pixel close to bg_colour with that exact
+       single BGR value so the motif sits cleanly on a plain background.
+    """
+    result = image.copy()
+    height, width = result.shape[:2]
+
+    if bg_colour is None:
+        edge_pixels = np.concatenate([
+            result[0, :, :],
+            result[height - 1, :, :],
+            result[:, 0, :],
+            result[:, width - 1, :],
+        ], axis=0)
+        colours, counts = np.unique(edge_pixels, axis=0, return_counts=True)
+        bg = colours[int(np.argmax(counts))]
+    else:
+        bg = np.array(bg_colour, dtype=np.uint8)
+
+    # Clear the outer corners outside a centred ellipse (keeps 94% of each axis).
+    keep_mask = np.zeros((height, width), dtype=np.uint8)
+    cv2.ellipse(
+        keep_mask,
+        (width // 2, height // 2),
+        (max(1, int(width * 0.47)), max(1, int(height * 0.47))),
+        0, 0, 360, 255, -1,
+    )
+    result[keep_mask == 0] = bg
+
+    # Merge border-connected pixels close to the background colour into exact bg.
+    diff = result.astype(np.float32) - bg.astype(np.float32)
+    close_mask = (np.linalg.norm(diff, axis=2) <= tolerance).astype(np.uint8)
+    _, labels = cv2.connectedComponents(close_mask, connectivity=4)
+    border_labels = np.unique(np.concatenate([
+        labels[0, :],
+        labels[height - 1, :],
+        labels[:, 0],
+        labels[:, width - 1],
+    ]))
+    border_labels = border_labels[border_labels != 0]
+    if border_labels.size > 0:
+        result[np.isin(labels, border_labels)] = bg
+
+    return result
