@@ -11,11 +11,11 @@ export function SampleBadge({ className, children }: SampleBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-bold uppercase bg-marigold text-indigo rounded-full",
+        "inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] bg-marigold text-indigo rounded-full border border-marigold-dark/40 shadow-[0_1px_0_rgba(28,31,74,0.12)]",
         className
       )}
     >
-      <span className="w-1.5 h-1.5 bg-indigo rounded-full" />
+      <span className="w-1.5 h-1.5 bg-indigo rounded-full animate-pulse-lotus" />
       {children || "Sample"}
     </span>
   );

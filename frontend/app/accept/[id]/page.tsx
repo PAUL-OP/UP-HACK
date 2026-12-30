@@ -2,12 +2,21 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Check, CheckCircle2, Sparkles } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { acceptOrder, getOrder } from "@/lib/api";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { ErrorBox } from "@/components/ui/ErrorBox";
-import { FolkDivider } from "@/components/ui/FolkDivider";
+import {
+  BazaarMarquee,
+  Button,
+  Card,
+  ErrorBox,
+  FolkDivider,
+  HeritageFooter,
+  HeritageHeader,
+  JourneyStepper,
+  RugCorner,
+  Skeleton,
+} from "@/components/ui";
 
 export default function AcceptPage() {
   const params = useParams<{ id: string }>();
@@ -22,7 +31,10 @@ export default function AcceptPage() {
       const fetchOrder = async () => {
         const result = await getOrder(params.id);
         if ("error" in result) {
-          dispatch({ type: "setError", payload: result.error || "Failed to fetch order" });
+          dispatch({
+            type: "setError",
+            payload: result.error || "Failed to fetch order",
+          });
         } else {
           setLocalOrder(result);
           dispatch({ type: "setOrder", payload: result });
@@ -48,7 +60,10 @@ export default function AcceptPage() {
       const result = await acceptOrder(params.id);
 
       if ("error" in result) {
-        dispatch({ type: "setError", payload: result.error || "Failed to accept order" });
+        dispatch({
+          type: "setError",
+          payload: result.error || "Failed to accept order",
+        });
         setShowConfirmation(false);
       } else {
         dispatch({ type: "setOrder", payload: result });
@@ -68,14 +83,21 @@ export default function AcceptPage() {
 
   if (!localOrder) {
     return (
-      <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
-        <main className="flex-1 flex items-center justify-center p-4">
-          <Card className="p-6">
-            <p className="text-center text-slate-600">
+      <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
+        <BazaarMarquee />
+        <HeritageHeader onBack={() => router.push("/status")} />
+        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
+          <Card variant="heritage" className="w-full max-w-sm p-6 space-y-4">
+            <Skeleton className="w-16 h-16 rounded-full mx-auto" />
+            <Skeleton className="h-6 w-40 mx-auto" />
+            <Skeleton className="h-4 w-56 mx-auto" />
+            <Skeleton className="h-12 w-full" />
+            <p className="text-center text-xs text-indigo-muted">
               Loading order...
             </p>
           </Card>
         </main>
+        <HeritageFooter />
       </div>
     );
   }
@@ -83,47 +105,79 @@ export default function AcceptPage() {
   const order = localOrder;
 
   // Calculate savings
-  const savings = order.quote && order.quote.price_inr < order.budget_inr
-    ? order.budget_inr - order.quote.price_inr
-    : 0;
+  const savings =
+    order.quote && order.quote.price_inr < order.budget_inr
+      ? order.budget_inr - order.quote.price_inr
+      : 0;
 
   return (
-    <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
-      {/* Header */}
-      <header className="p-4 sm:p-6 lg:p-8">
-        <h1 className="text-2xl font-display text-indigo-ink">
-          Accept Order
-        </h1>
-      </header>
+    <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
+      <BazaarMarquee />
+      <HeritageHeader onBack={handleCancel} />
+      <JourneyStepper current="order" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-md space-y-8">
-          <Card className="p-6">
-            <div className="text-center space-y-4">
-              <div className="w-16 h-16 mx-auto rounded-full bg-peacock flex items-center justify-center">
-                <svg
-                  className="w-8 h-8 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 10 10-10M12 16l4-4"
-                  />
-                </svg>
+      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
+        <div className="w-full max-w-md space-y-5">
+          {/* Heading */}
+          <div className="text-center space-y-1.5 animate-fade-up">
+            <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
+              Accept Order
+            </h1>
+            <p className="text-sm text-indigo-muted">
+              Review the artisan&apos;s quote before{" "}
+              <span className="italic font-display font-semibold text-peacock-dark text-[15px]">
+                weaving begins
+              </span>
+            </p>
+          </div>
+
+          {/* Celebratory Heritage Seal Card */}
+          <div className="animate-stamp-in stagger-1">
+            <Card variant="heritage" className="p-6 text-center space-y-4 relative">
+              <RugCorner position="tl" className="top-3.5 opacity-60" />
+              <RugCorner position="tr" className="top-3.5 opacity-60" />
+
+              <div className="w-16 h-16 mx-auto rounded-full bg-peacock text-ivory flex items-center justify-center shadow-[0_8px_20px_-6px_rgba(30,140,127,0.55)] ring-4 ring-peacock-soft">
+                <CheckCircle2 className="w-8 h-8" strokeWidth={2.2} />
               </div>
-              <h2 className="text-xl font-display text-indigo-ink">
-                Ready to Accept?
-              </h2>
-              <p className="text-sm text-slate-500">
-                An artisan will begin work once you confirm
-              </p>
-            </div>
-          </Card>
+
+              <div className="space-y-1.5">
+                <h2 className="text-2xl font-display font-bold text-indigo">
+                  Ready to Accept?
+                </h2>
+                <p className="text-sm text-indigo-muted">
+                  An artisan will begin weaving your carpet once you confirm.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+                    Quoted Price
+                  </p>
+                  <p className="text-xl font-bold text-indigo tabular-nums mt-0.5">
+                    ₹{(order.quote?.price_inr ?? order.budget_inr).toLocaleString()}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+                    Duration
+                  </p>
+                  <p className="text-xl font-bold text-indigo tabular-nums mt-0.5">
+                    {order.quote?.days ?? order.deadline_days} days
+                  </p>
+                </div>
+              </div>
+
+              {savings > 0 && (
+                <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-marigold text-indigo text-xs font-bold tabular-nums border border-marigold-dark/40 shadow-sm">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  You save ₹{savings.toLocaleString()} under budget
+                </div>
+              )}
+            </Card>
+          </div>
 
           {state.error && (
             <ErrorBox
@@ -134,24 +188,32 @@ export default function AcceptPage() {
           )}
 
           {showConfirmation && (
-            <Card className="p-6">
-              <div className="text-center space-y-4">
-                <h3 className="text-lg font-display text-indigo-ink">
+            <div className="animate-stamp-in">
+              <Card variant="framed" className="p-6 text-center space-y-4">
+                <h3 className="text-xl font-display font-bold text-indigo">
                   Confirm Acceptance
                 </h3>
-                <p className="text-sm text-slate-600">
-                  Price: ₹{order.quote?.price_inr.toLocaleString() || order.budget_inr.toLocaleString()}
+                <p className="text-sm text-indigo-muted tabular-nums leading-relaxed">
+                  Price:{" "}
+                  <strong className="text-indigo">
+                    ₹
+                    {order.quote?.price_inr.toLocaleString() ||
+                      order.budget_inr.toLocaleString()}
+                  </strong>
                   <br />
-                  Duration: {order.quote?.days} days
+                  Duration:{" "}
+                  <strong className="text-indigo">
+                    {order.quote?.days} days
+                  </strong>
                 </p>
 
                 {savings > 0 && (
-                  <p className="text-green-600 font-medium">
+                  <p className="text-peacock-dark font-bold text-sm tabular-nums">
                     You save ₹{savings.toLocaleString()}
                   </p>
                 )}
 
-                <div className="flex gap-4 justify-center">
+                <div className="flex gap-3 justify-center pt-1">
                   <Button
                     variant="ghost"
                     onClick={handleCancel}
@@ -165,41 +227,47 @@ export default function AcceptPage() {
                       setShowConfirmation(false);
                       handleAccept();
                     }}
-                    className="flex-1"
+                    className="flex-[1.4] font-body-hindi"
                   >
+                    <Check className="w-4 h-4" strokeWidth={2.6} />
                     हाँ, स्वीकार करें
                   </Button>
                 </div>
-              </div>
-            </Card>
+              </Card>
+            </div>
           )}
 
           {!showConfirmation && (
-            <Button
-              variant="accept"
-              onClick={() => setShowConfirmation(true)}
-              className="w-full"
-              disabled={state.isLoading || order.status !== "quoted"}
-            >
-              {state.isLoading ? "Processing..." : "हाँ (Accept)"}
-            </Button>
+            <div className="animate-fade-up stagger-2">
+              <Button
+                variant="accept"
+                size="lg"
+                onClick={() => setShowConfirmation(true)}
+                className="w-full"
+                disabled={state.isLoading || order.status !== "quoted"}
+              >
+                <Check className="w-5 h-5" strokeWidth={2.6} />
+                {state.isLoading ? "Processing..." : "हाँ (Accept)"}
+              </Button>
+            </div>
           )}
 
-          <FolkDivider />
+          <FolkDivider activeColor="peacock" className="my-1" />
 
-          <Card className="p-4">
-            <div className="text-center">
-              <h3 className="font-medium text-indigo-ink mb-2">
+          <div className="animate-fade-up stagger-3">
+            <Card variant="sand" className="p-4 text-center space-y-1">
+              <h3 className="font-display font-bold text-base text-indigo">
                 By accepting
               </h3>
-              <p className="text-sm text-slate-500">
-                You agree to the quoted price and deadline.
-                The artisan will start weaving immediately.
+              <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
+                You agree to the quoted price and deadline. The artisan will begin weaving and your QR Passport will be issued.
               </p>
-            </div>
-          </Card>
+            </Card>
+          </div>
         </div>
       </main>
+
+      <HeritageFooter />
     </div>
   );
 }

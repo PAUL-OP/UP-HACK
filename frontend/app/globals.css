@@ -3,66 +3,375 @@
 :root {
   --background: #FAF4E8;
   --foreground: #1C1F4A;
-  /* Colors */
+  /* Core Indian Heritage Palette */
   --color-parchment: #FAF4E8;
+  --color-parchment-deep: #F4EAD6;
   --color-ivory: #FFFDF9;
   --color-sand-wash: #F3E7D3;
-  --color-indigo: #1C1F4A;
-  --color-indigo-muted: #5B5F7A;
-  --color-coral: #C83E2B;
-  --color-terracotta: #D95B32;
-  --color-terracotta-dark: #B84420;
-  --color-marigold: #F6C33D;
-  --color-rani: #D83F7D;
-  --color-peacock: #1E8C7F;
-  --color-forest: #2E6B47;
-  --color-error-bg: #FCEBE6;
-  --color-error-border: #C83E2B;
-}
-
-/* Tailwind v4 inline theme extensions - colors as CSS vars */
-@theme inline {
-  --color-parchment: #FAF4E8;
-  --color-ivory: #FFFDF9;
-  --color-sand-wash: #F3E7D3;
+  --color-sand-border: #E5D7BE;
+  --color-sand-line: #D9CBB3;
   --color-indigo: #1C1F4A;
   --color-indigo-ink: #1C1F4A;
+  --color-indigo-muted: #5B5F7A;
   --color-terracotta: #D95B32;
+  --color-terracotta-dark: #B84420;
+  --color-terracotta-soft: #FAEAE3;
   --color-marigold: #F6C33D;
+  --color-marigold-dark: #D9A21B;
+  --color-marigold-soft: #FEF4D3;
   --color-rani: #D83F7D;
+  --color-rani-soft: #FCE8F0;
   --color-peacock: #1E8C7F;
+  --color-peacock-dark: #156B61;
+  --color-peacock-soft: #E3F3F0;
   --color-forest: #2E6B47;
   --color-coral: #C83E2B;
+  --color-error-bg: #FCEBE6;
+  --color-error-border: #C83E2B;
+
+  /* Tinted Heritage Shadows */
+  --shadow-card: 0 2px 10px -2px rgba(28, 31, 74, 0.06), 0 1px 2px rgba(28, 31, 74, 0.04);
+  --shadow-elevated: 0 12px 28px -8px rgba(28, 31, 74, 0.14), 0 4px 10px -4px rgba(217, 91, 50, 0.08);
+  --shadow-press-terracotta: 0 3px 0 #B84420, 0 6px 14px -4px rgba(217, 91, 50, 0.35);
+  --shadow-press-peacock: 0 3px 0 #156B61, 0 6px 14px -4px rgba(30, 140, 127, 0.32);
+  --shadow-press-indigo: 0 3px 0 #10122F, 0 4px 10px -3px rgba(28, 31, 74, 0.25);
+}
+
+/* Tailwind v4 inline theme tokens */
+@theme inline {
+  --color-background: #FAF4E8;
+  --color-foreground: #1C1F4A;
+  --color-parchment: #FAF4E8;
+  --color-parchment-deep: #F4EAD6;
+  --color-ivory: #FFFDF9;
+  --color-sand-wash: #F3E7D3;
+  --color-sand-border: #E5D7BE;
+  --color-sand-line: #D9CBB3;
+  --color-indigo: #1C1F4A;
+  --color-indigo-ink: #1C1F4A;
+  --color-indigo-muted: #5B5F7A;
+  --color-terracotta: #D95B32;
+  --color-terracotta-dark: #B84420;
+  --color-terracotta-soft: #FAEAE3;
+  --color-marigold: #F6C33D;
+  --color-marigold-dark: #D9A21B;
+  --color-marigold-soft: #FEF4D3;
+  --color-rani: #D83F7D;
+  --color-rani-soft: #FCE8F0;
+  --color-peacock: #1E8C7F;
+  --color-peacock-dark: #156B61;
+  --color-peacock-soft: #E3F3F0;
+  --color-forest: #2E6B47;
+  --color-coral: #C83E2B;
+  --color-error-bg: #FCEBE6;
+  --color-error-border: #C83E2B;
+
+  --font-display: var(--font-playfair-display), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-hindi: var(--font-noto-sans-devanagari), "Noto Sans Devanagari", system-ui, sans-serif;
 }
 
 @layer utilities {
   .font-display {
-    @apply font-[var(--font-playfair-display)];
+    font-family: var(--font-playfair-display), Georgia, serif;
   }
 
   .font-body {
-    @apply font-[var(--font-plus-jakarta-sans)];
+    font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
   }
 
   .font-body-hindi {
-    @apply font-[var(--font-noto-sans-devanagari)];
+    font-family: var(--font-noto-sans-devanagari), system-ui, sans-serif;
+  }
+
+  .shadow-heritage {
+    box-shadow: var(--shadow-card);
+  }
+
+  .shadow-heritage-lg {
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .tabular-nums-strict {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Subtle warm khadi paper grain overlay */
+  .bg-khadi-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+  }
+
+  /* Subtle Indian block-print diamond dot backdrop */
+  .bg-blockprint {
+    background-image: radial-gradient(rgba(217, 91, 50, 0.085) 1px, transparent 1px),
+      radial-gradient(rgba(28, 31, 74, 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+  }
+
+  /* Woven rug decorative top/bottom fringe inspired by design-inspiration/3.jpeg */
+  .rug-fringe {
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 6px,
+      #D9CBB3 6px,
+      #D9CBB3 8px,
+      transparent 8px,
+      transparent 14px,
+      #C9B390 14px,
+      #C9B390 16px
+    );
+  }
+
+  /* Woven border trim stripe */
+  .weave-stripe {
+    background-image: repeating-linear-gradient(
+      90deg,
+      #D95B32 0px,
+      #D95B32 10px,
+      #F6C33D 10px,
+      #F6C33D 20px,
+      #1E8C7F 20px,
+      #1E8C7F 30px,
+      #D83F7D 30px,
+      #D83F7D 40px
+    );
+  }
+
+  /* Hand-painted marigold highlighter swipe (from design-inspiration/1.jpeg) */
+  .marigold-swipe {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+    padding: 0.12em 0.55em;
+  }
+
+  .marigold-swipe::before {
+    content: "";
+    position: absolute;
+    inset: 4% -2% 2% -2%;
+    background: linear-gradient(
+      92deg,
+      rgba(246, 195, 61, 0.92) 0%,
+      rgba(246, 195, 61, 0.98) 55%,
+      rgba(246, 195, 61, 0.85) 100%
+    );
+    border-radius: 999px 14px 999px 18px / 18px 999px 16px 999px;
+    transform: rotate(-1.1deg);
+    z-index: -1;
+    box-shadow: 0 2px 0 rgba(217, 162, 27, 0.25);
+  }
+
+  /* Scalloped arch subtle top accent line */
+  .heritage-double-frame {
+    box-shadow:
+      0 0 0 1px #E5D7BE,
+      0 0 0 5px #FFFDF9,
+      0 0 0 6.5px rgba(217, 91, 50, 0.45),
+      0 14px 32px -12px rgba(28, 31, 74, 0.16);
   }
 }
 
+/* Smooth GPU-accelerated Indian Craft Animations */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes fadeUpIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) rotate(-4deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) rotate(0.8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(2deg);
+  }
+}
+
+@keyframes pulseLotus {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.45;
+  }
+}
+
+@keyframes shimmerWarm {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes swipeReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 6px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes progressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes subtleShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-stamp-in {
+  animation: stampIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 5.5s ease-in-out infinite;
+}
+
+.animate-pulse-lotus {
+  animation: pulseLotus 2s ease-in-out infinite;
+}
+
+.animate-swipe-reveal {
+  animation: swipeReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-progress-fill {
+  transform-origin: left center;
+  animation: progressFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shimmer-warm {
+  background: linear-gradient(
+    90deg,
+    #F3E7D3 0%,
+    #FAF4E8 45%,
+    #FFFDF9 50%,
+    #FAF4E8 55%,
+    #F3E7D3 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmerWarm 1.8s ease-in-out infinite;
+}
+
+.animate-error-in {
+  animation: fadeUpIn 0.3s ease-out both, subtleShake 0.32s ease-in-out 0.1s;
+}
+
+.stagger-1 { animation-delay: 60ms; }
+.stagger-2 { animation-delay: 130ms; }
+.stagger-3 { animation-delay: 200ms; }
+.stagger-4 { animation-delay: 270ms; }
+.stagger-5 { animation-delay: 340ms; }
+.stagger-6 { animation-delay: 410ms; }
+
+/* Honor reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-fade-up,
+  .animate-stamp-in,
+  .animate-float-gentle,
+  .animate-pulse-lotus,
+  .animate-swipe-reveal,
+  .animate-progress-fill,
+  .animate-shimmer-warm,
+  .animate-error-in {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
 body {
-  background: #FAF4E8;
-  color: #1C1F4A;
+  background: var(--color-parchment);
+  color: var(--color-indigo);
   font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
   line-height: 1.5;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-html, body, #__next {
-  height: 100%;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  overflow-x: hidden;
+/* Nice warm selection highlight */
+::selection {
+  background: rgba(246, 195, 61, 0.55);
+  color: #1C1F4A;
 }
 
+/* Custom crisp select caret for Indian editorial forms */
+select.heritage-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231C1F4A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem;
+}

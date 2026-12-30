@@ -15,7 +15,7 @@ export function Label({ className, children, htmlFor, id }: LabelProps) {
       htmlFor={htmlFor}
       id={id}
       className={cn(
-        "block text-xs font-semibold text-indigo uppercase tracking-wide mb-1.5",
+        "block text-[11px] font-bold text-indigo uppercase tracking-[0.08em] mb-1.5",
         className
       )}
     >

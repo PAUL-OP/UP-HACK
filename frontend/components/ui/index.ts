@@ -21,3 +21,14 @@ export type { SkeletonProps } from "./Skeleton";
 
 export { FolkDivider } from "./FolkDivider";
 export type { FolkDividerProps } from "./FolkDivider";
+
+export {
+  BazaarMarquee,
+  HeritageHeader,
+  HeritageFooter,
+  JourneyStepper,
+  LotusGlyph,
+  RugCorner,
+  RugFringe,
+} from "./HeritageChrome";
+export type { HeritageHeaderProps, JourneyStep } from "./HeritageChrome";
