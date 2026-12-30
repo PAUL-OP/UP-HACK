@@ -14,6 +14,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from app.orders import cloud_files
+
 DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "motifs"
 
 _ID_PATTERN = re.compile(r"^[a-f0-9]{32}$")
@@ -45,12 +47,28 @@ def save_motif(design_id: str, image: np.ndarray) -> Path:
     if not ok:
         raise RuntimeError("Could not encode motif as PNG")
     path.write_bytes(encoded.tobytes())
+    cloud_files.upload_bytes(f"motifs/{design_id}.png", encoded.tobytes(), "image/png")
+    return path
+
+
+def ensure_motif_path(design_id: str) -> Path | None:
+    """Return the local PNG path, restoring it from Supabase Storage if wiped."""
+    if not is_valid_design_id(design_id):
+        return None
+    path = motif_path(design_id)
+    if path.exists():
+        return path
+    data = cloud_files.download_bytes(f"motifs/{design_id}.png")
+    if data is None:
+        return None
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
     return path
 
 
 def load_motif(design_id: str) -> np.ndarray | None:
     """Return the motif as a BGR image, or None if it does not exist."""
-    path = motif_path(design_id)
-    if not path.exists():
+    path = ensure_motif_path(design_id)
+    if path is None:
         return None
     return cv2.imread(str(path), cv2.IMREAD_COLOR)
