@@ -56,10 +56,11 @@ def test_full_order_flow_request_quote_accept_keeps_chart():
     order = res.json()
     assert set(order) == {
         "id", "chart_id", "chart", "budget_inr",
-        "deadline_days", "status", "quote", "created_at",
+        "deadline_days", "customer", "status", "quote", "created_at",
     }
     assert order["status"] == "requested"
     assert order["quote"] is None
+    assert order["customer"] is None
     expected_chart = make_chart("chart-1").model_dump()
     assert order["chart"] == expected_chart
 
@@ -75,7 +76,7 @@ def test_full_order_flow_request_quote_accept_keeps_chart():
     assert res.status_code == 200
     quoted = res.json()
     assert quoted["status"] == "quoted"
-    assert quoted["quote"] == {"price_inr": 14000, "days": 25}
+    assert quoted["quote"] == {"price_inr": 14000, "days": 25, "artisan": None}
     assert quoted["chart"] == expected_chart
 
     # 4. Customer accepts the quote — chart is preserved
@@ -88,7 +89,7 @@ def test_full_order_flow_request_quote_accept_keeps_chart():
     # 5. Accepted order persists on GET with the chart
     fetched = client.get(f"/api/orders/{order_id}").json()
     assert fetched["status"] == "accepted"
-    assert fetched["quote"] == {"price_inr": 14000, "days": 25}
+    assert fetched["quote"] == {"price_inr": 14000, "days": 25, "artisan": None}
     assert fetched["chart"] == expected_chart
 
 
@@ -216,3 +217,69 @@ def test_twenty_concurrent_orders_all_saved():
     listed = client.get("/api/orders").json()
     assert len(listed) == 20
     assert {o["id"] for o in listed} == set(created_ids)
+
+
+def test_optional_customer_and_artisan_fields_persist():
+    customer = {"name": "Asha Verma", "city": "Lucknow"}
+    artisan = {"name": "Ramesh Kumar", "place": "Bhadohi", "experience_years": 18}
+
+    created = client.post(
+        "/api/orders",
+        json={
+            "chart_id": "chart-people",
+            "budget_inr": 20000,
+            "deadline_days": 30,
+            "customer": customer,
+        },
+    )
+    assert created.status_code == 201
+    order = created.json()
+    assert order["customer"] == customer
+    order_id = order["id"]
+
+    quoted = client.post(
+        f"/api/orders/{order_id}/quote",
+        json={"price_inr": 18500, "days": 28, "artisan": artisan},
+    )
+    assert quoted.status_code == 200
+    assert quoted.json()["customer"] == customer
+    assert quoted.json()["quote"]["artisan"] == artisan
+
+    accepted = client.post(f"/api/orders/{order_id}/accept")
+    assert accepted.status_code == 200
+    assert accepted.json()["customer"] == customer
+    assert accepted.json()["quote"]["artisan"] == artisan
+
+
+@pytest.mark.parametrize("bad_customer", [
+    {"name": "   ", "city": "Lucknow"},
+    {"name": "A" * 81, "city": "Lucknow"},
+    {"name": "Asha", "city": "B" * 81},
+])
+def test_customer_rejects_empty_or_too_long_text(bad_customer):
+    res = client.post(
+        "/api/orders",
+        json={
+            "chart_id": "chart-1",
+            "budget_inr": 10000,
+            "deadline_days": 20,
+            "customer": bad_customer,
+        },
+    )
+    assert res.status_code == 422
+
+
+@pytest.mark.parametrize("bad_artisan", [
+    {"name": "", "place": "Bhadohi", "experience_years": 10},
+    {"name": "R" * 81, "place": "Bhadohi", "experience_years": 10},
+    {"name": "Ramesh", "place": "P" * 81, "experience_years": 10},
+    {"name": "Ramesh", "place": "Bhadohi", "experience_years": -1},
+    {"name": "Ramesh", "place": "Bhadohi", "experience_years": 81},
+])
+def test_artisan_rejects_bad_text_or_experience(bad_artisan):
+    order_id = create_sample_order().json()["id"]
+    res = client.post(
+        f"/api/orders/{order_id}/quote",
+        json={"price_inr": 12000, "days": 20, "artisan": bad_artisan},
+    )
+    assert res.status_code == 422

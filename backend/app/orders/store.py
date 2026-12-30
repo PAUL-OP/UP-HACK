@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Optional
 
 from app.config import settings
-from app.schemas import Order, Quote
+from app.schemas import CustomerInfo, Order, Quote
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +47,7 @@ def _row_to_order(row: dict) -> Order:
         chart=row.get("chart"),
         budget_inr=int(row["budget_inr"]),
         deadline_days=int(row["deadline_days"]),
+        customer=CustomerInfo(**row["customer"]) if row.get("customer") else None,
         status=row["status"],
         quote=Quote(**row["quote"]) if row.get("quote") else None,
         created_at=datetime.fromisoformat(str(row["created_at"]).replace("Z", "+00:00")),
@@ -60,6 +61,7 @@ def _order_to_row(order: Order) -> dict:
         "chart": order.chart.model_dump() if order.chart else None,
         "budget_inr": order.budget_inr,
         "deadline_days": order.deadline_days,
+        "customer": order.customer.model_dump() if order.customer else None,
         "status": order.status,
         "quote": order.quote.model_dump() if order.quote else None,
         "created_at": order.created_at.astimezone(timezone.utc).isoformat(),

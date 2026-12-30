@@ -117,9 +117,7 @@ async def create_motif(image: UploadFile = File(...)) -> MotifResponse:
 
 @router.get("/motif/{design_id}/image")
 def get_motif_image(design_id: str) -> FileResponse:
-    if not storage.is_valid_design_id(design_id):
-        raise HTTPException(status_code=404, detail="Motif not found")
-    path = storage.motif_path(design_id)
-    if not path.exists():
+    path = storage.ensure_motif_path(design_id)
+    if path is None:
         raise HTTPException(status_code=404, detail="Motif not found")
     return FileResponse(path, media_type="image/png")
