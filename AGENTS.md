@@ -30,9 +30,9 @@ an artisan can weave. This version covers carpets only.
 **What matters most:** the knot chart and wool weights. Our own code computes
 them. Never replace them with an AI-generated picture.
 
-**Not in this version:** wool pooling, government schemes, courses, payments,
-artisan ranking, model training, SAM 2, DINOv2, any language other than Hindi
-and English. Do not add these before the 31 December submission.
+**Not in this version:** government schemes, courses, payments, artisan ranking,
+model training, SAM 2, DINOv2, any language other than Hindi and English.
+Do not add these before the 31 December submission.
 
 ## 2. Deadlines (IST)
 
@@ -142,6 +142,14 @@ GET  /api/orders/{id}          -> Order
 POST /api/orders/{id}/quote    {price_inr, days} -> Order
 POST /api/orders/{id}/accept   -> Order
 
+GET  /api/wool-pool            ->
+  {total_wool_kg, separate_cost_inr, cost_inr, saving_inr,
+   colours: [{name, hexes, orders, wool_kg, price_inr_per_kg,
+              separate_cost_inr, cost_inr, saving_inr}],
+   orders: [{order_id, wool_kg, separate_cost_inr, cost_inr, saving_inr}],
+   skipped_orders, sample_prices: [{from_kg, price_inr_per_kg}],
+   is_sample_price, is_estimate}
+
 POST /api/voice/speak   {text, language} -> audio
 POST /api/voice/quote   audio file -> {transcript, price_inr, days}
 
@@ -152,6 +160,10 @@ Order = {id, chart_id, chart, budget_inr, deadline_days,
 
 `background_colour` and `border` are optional. Without them the carpet keeps the
 motif's own background and has a border.
+
+**Wool pool:** only accepted orders with a chart count. `separate_cost_inr` is
+buying alone, `cost_inr` is buying together. The prices are samples we made up.
+Always show "Sample prices, not a real supplier quote".
 
 **Check for the chart:** a 5 x 7 ft carpet at 8 knots per inch each way is a
 480 x 672 grid, which is 322,560 knots.

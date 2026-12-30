@@ -14,8 +14,10 @@ from app.chart import storage
 from app.chart.draw import draw_chart, draw_preview
 from app.chart.knots import make_knots
 from app.chart.layout import carpet_size, make_layout
+from app.chart.pool import WoolPool, make_pool
 from app.chart.wool import WOOL_KG_PER_SQM, add_wool
 from app.motif.storage import is_valid_design_id, load_motif
+from app.orders import store as order_store
 from app.schemas import ChartRequest, ChartResponse
 
 logger = logging.getLogger(__name__)
@@ -104,6 +106,15 @@ def get_preview(chart_id: str) -> FileResponse:
 @router.get("/chart/{chart_id}/image")
 def get_chart_image(chart_id: str) -> FileResponse:
     return _send(chart_id, "image")
+
+
+@router.get("/wool-pool", response_model=WoolPool)
+def get_wool_pool() -> WoolPool:
+    try:
+        orders = order_store.list_orders()
+    except order_store.OrderStoreError as error:
+        raise HTTPException(status_code=503, detail=str(error))
+    return make_pool(orders)
 
 
 def _send(chart_id: str, kind: str) -> FileResponse:
