@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException
 
+from app.chart.storage import load_chart
 from app.orders import store
 from app.orders.store import OrderStoreError
 from app.schemas import Order, OrderCreate, Quote
@@ -32,10 +33,18 @@ def create_order(body: OrderCreate) -> Order:
     if body.deadline_days <= 0:
         raise HTTPException(status_code=400, detail="deadline_days must be positive")
 
+    chart_id = body.chart_id.strip()
+    chart = load_chart(chart_id)
+    if chart is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Chart not found. Please generate the chart first.",
+        )
+
     order = Order(
         id=uuid.uuid4().hex,
-        chart_id=body.chart_id.strip(),
-        chart=None,
+        chart_id=chart_id,
+        chart=chart,
         budget_inr=body.budget_inr,
         deadline_days=body.deadline_days,
         status="requested",
