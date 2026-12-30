@@ -39,6 +39,8 @@ class ChartResponse(BaseModel):
     chart_id: str
     preview_url: str
     chart_url: str
+    width_ft: float
+    length_ft: float
     grid_width: int
     grid_height: int
     total_knots: int

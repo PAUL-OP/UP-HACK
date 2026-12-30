@@ -54,6 +54,11 @@ and English. Do not add these before the 31 December submission.
 - **Motif:** Gemini, called from the backend only
 - **Hindi speech:** Sarvam, called from the backend only
 
+**Where to run things:**
+- Python: create `.venv` (Python 3.11) and run all Python commands in `backend/`
+- Node: run all npm commands in `frontend/`
+- Git: run from the repo root
+
 ## 4. Who owns what
 
 Edit only your own folders. Shared files need a message to the team first.
@@ -126,7 +131,8 @@ POST /api/motif   image file ->
   {design_id, motif_name, motif_url, confidence, source: "live"|"saved"}
 
 POST /api/chart   {design_id, width_ft, length_ft, knots_per_inch, max_colours} ->
-  {chart_id, preview_url, chart_url, grid_width, grid_height, total_knots,
+  {chart_id, preview_url, chart_url, width_ft, length_ft,
+   grid_width, grid_height, total_knots,
    colours: [{hex, name, knots, percent, wool_kg}], wool_kg_per_sqm, is_estimate}
 
 POST /api/orders               {chart_id, budget_inr, deadline_days} -> Order
