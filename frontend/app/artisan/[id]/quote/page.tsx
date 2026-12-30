@@ -33,10 +33,10 @@ export default function ArtisanQuotePage() {
       ) : !order ? (
         <Loading />
       ) : order.status === "accepted" ? (
-        <p className="rounded-2xl bg-white p-5 text-center text-xl">{t("alreadyAccepted")}</p>
+        <p className="rounded-2xl bg-ivory p-5 text-center text-xl">{t("alreadyAccepted")}</p>
       ) : (
         <>
-          <p className="mb-2 text-lg font-semibold text-stone-700"><OrderName id={order.id} /></p>
+          <p className="mb-2 text-lg font-semibold text-[var(--color-indigo-muted)]"><OrderName id={order.id} /></p>
           <QuoteSteps key={order.id} order={order} />
         </>
       )}
@@ -124,7 +124,7 @@ function QuoteSteps({ order }: { order: Order }) {
 
   if (step === "sent") {
     return (
-      <div role="status" className="flex flex-col gap-5 rounded-3xl bg-white p-6 text-center">
+      <div role="status" className="flex flex-col gap-5 rounded-3xl bg-ivory p-6 text-center">
         <p aria-hidden="true" className="text-6xl">✅</p>
         <h1 className="text-3xl font-bold">{t("sentTitle")}</h1>
         <p className="text-2xl font-semibold">
@@ -133,7 +133,7 @@ function QuoteSteps({ order }: { order: Order }) {
         <p className="text-xl">{t("sentNote")}</p>
         <Link
           href="/artisan"
-          className="flex min-h-16 items-center justify-center rounded-2xl bg-amber-800 text-xl font-bold text-white"
+          className="flex min-h-16 items-center justify-center rounded-2xl bg-[var(--color-terracotta-dark)] text-xl font-bold text-white"
         >
           {t("backToList")}
         </Link>
@@ -142,7 +142,7 @@ function QuoteSteps({ order }: { order: Order }) {
   }
 
   const heardLine = transcript && (
-    <p className="text-center text-lg text-stone-700">
+    <p className="text-center text-lg text-[var(--color-indigo-muted)]">
       {t("youSaid", { text: transcript })}
     </p>
   );
@@ -153,7 +153,7 @@ function QuoteSteps({ order }: { order: Order }) {
         {heardLine}
         <QuoteConfirm price={draft.price} days={draft.days} sending={sending} onYes={onYes} onNo={onNo} onCorrect={onCorrect} />
         {problem && (
-          <p role="alert" className="text-center text-xl text-red-800">{t(problem)}</p>
+          <p role="alert" className="text-center text-xl text-coral">{t(problem)}</p>
         )}
       </div>
     );
@@ -173,7 +173,7 @@ function QuoteSteps({ order }: { order: Order }) {
               <p className="text-3xl font-bold"><Days days={draft.days} /> ✓</p>
             )}
             <p className="mt-2 text-2xl font-semibold">{t(question.ask)}</p>
-            <p className="mt-1 text-xl text-stone-700">{t(question.example)}</p>
+            <p className="mt-1 text-xl text-[var(--color-indigo-muted)]">{t(question.example)}</p>
           </div>
           <MicButton ask={ask} onHeard={onHeard} onBusy={setMicBusy} />
           {heardLine}
@@ -190,7 +190,7 @@ function QuoteSteps({ order }: { order: Order }) {
       <button
         type="button"
         onClick={changeWay}
-        className="min-h-14 rounded-2xl border-2 border-stone-500 bg-white text-xl font-semibold"
+        className="min-h-14 rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory text-xl font-semibold"
       >
         {way === "speak" ? `⌨️ ${t("typeInstead")}` : `🎤 ${t("speakInstead")}`}
       </button>

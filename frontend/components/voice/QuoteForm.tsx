@@ -23,7 +23,7 @@ export function QuoteForm({ start, onDone }: Props) {
     if (priceValue !== null && daysValue !== null) onDone(priceValue, daysValue);
   }
 
-  const inputStyle = "mt-2 w-full rounded-2xl border-2 border-stone-400 bg-white px-4 py-3 text-3xl font-bold";
+  const inputStyle = "mt-2 w-full rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory px-4 py-3 text-3xl font-bold";
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <label className="text-xl font-semibold">
@@ -38,7 +38,7 @@ export function QuoteForm({ start, onDone }: Props) {
         />
       </label>
       {checked && priceValue === null && (
-        <p role="alert" className="text-lg text-red-800">{t("invalidPrice")}</p>
+        <p role="alert" className="text-lg text-coral">{t("invalidPrice")}</p>
       )}
       <label className="text-xl font-semibold">
         {t("typeDays")}
@@ -52,9 +52,9 @@ export function QuoteForm({ start, onDone }: Props) {
         />
       </label>
       {checked && daysValue === null && (
-        <p role="alert" className="text-lg text-red-800">{t("invalidDays")}</p>
+        <p role="alert" className="text-lg text-coral">{t("invalidDays")}</p>
       )}
-      <button type="submit" className="min-h-16 rounded-2xl bg-amber-800 text-2xl font-bold text-white">
+      <button type="submit" className="min-h-16 rounded-2xl bg-[var(--color-terracotta-dark)] text-2xl font-bold text-white">
         {t("typeNext")}
       </button>
     </form>

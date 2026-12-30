@@ -40,7 +40,7 @@ export default function ArtisanOrdersPage() {
     <>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-3xl font-bold">{t("listTitle")}</h1>
-        <button type="button" onClick={reload} className="min-h-12 px-2 text-lg font-semibold text-amber-900">
+        <button type="button" onClick={reload} className="min-h-12 px-2 text-lg font-semibold text-[var(--color-terracotta-dark)]">
           {t("refresh")}
         </button>
       </div>
@@ -71,14 +71,13 @@ export default function ArtisanOrdersPage() {
 }
 
 function OrderCard({ order }: { order: Order }) {
-  const { t } = useLanguage();
   return (
     <Link
       href={`/artisan/${encodeURIComponent(order.id)}`}
-      className="block rounded-2xl border border-stone-300 bg-white p-4 shadow-sm"
+      className="block rounded-2xl border border-sand-wash bg-ivory p-4 shadow-sm"
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="text-base text-stone-700"><OrderName id={order.id} /></span>
+        <span className="text-base text-[var(--color-indigo-muted)]"><OrderName id={order.id} /></span>
         <StatusBadge status={order.status} />
       </span>
       <span className="mt-2 flex items-baseline justify-between gap-2">

@@ -1,5 +1,8 @@
 # Final report: Shivam's part, 30 Dec 2026
 
+> Written in the morning. Pull request 2 has since been merged. For the evening
+> integration test see `release-audit.md`.
+
 - **Pull request:** https://github.com/PAUL-OP/UP-HACK/pull/2 (open, no conflicts,
   Arihant asked to review, not merged)
 - **Branch:** https://github.com/PAUL-OP/UP-HACK/tree/shivam/voice

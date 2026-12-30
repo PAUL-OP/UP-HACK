@@ -8,10 +8,11 @@ import { createRequire } from "node:module";
 
 import { chromium } from "playwright-core";
 
-const API = "http://localhost:8123";
-const SARVAM = "http://127.0.0.1:8124";
-const REAL = "http://localhost:3123";
-const SAMPLE = "http://localhost:3124"; // built with NEXT_PUBLIC_USE_MOCKS=true
+const offset = Number(process.env.PORT_OFFSET || 0); // the same as in run.mjs
+const API = `http://localhost:${8123 + offset}`;
+const SARVAM = `http://127.0.0.1:${8124 + offset}`;
+const REAL = `http://localhost:${3123 + offset}`;
+const SAMPLE = `http://localhost:${3124 + offset}`; // built with NEXT_PUBLIC_USE_MOCKS=true
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const PHONE = { width: 360, height: 740 };
 const DESKTOP = { width: 1280, height: 800 };
@@ -452,6 +453,7 @@ const otherTests = [
     await shot("list-phone");
     await page.locator('a[href="/artisan/sample-1"]').click();
     await see("13 किलो");
+    await see("5 × 7 फुट");
     await see("अनुमान"); // the wool weight is an estimate
     await shot("chart-detail-phone");
     await page.getByRole("link", { name: "अपना दाम बताएँ" }).click();

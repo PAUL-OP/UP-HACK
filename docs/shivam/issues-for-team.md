@@ -1,7 +1,77 @@
-# Issues for the team, from Shivam's release check
+# Issues for the team, from Shivam's integration test
 
-30 Dec 2026. Checked against `pranjal/motif` (33ecf25) and `lakshya/chart`.
-"Ran" means I ran it. "Read" means I found it by reading the code.
+30 Dec 2026, evening. I merged `main`, `arihant/frontend` (b60976f),
+`lakshya/chart` (7403e66) and `pranjal/motif` (5498e39) in a separate worktree. No
+conflicts. I ran the whole flow in Chrome with the real backend and real Sarvam.
+One order kept its id from request to passport. "Ran" means I saw it happen,
+"read" means I found it in the code.
+
+**`teammate-fixes.patch` (12 lines) fixes A1, A2 and P1.** I tried it in a throwaway
+copy: 1317 backend tests and the build passed, and only the missing Gemini key
+still failed. I did not change your files. Use it with
+`git apply docs/shivam/teammate-fixes.patch` or fix it your own way.
+
+## Arihant
+
+**A1. The status page sends about 185 requests a second (ran).** 924 requests in
+5 seconds. This can bring down Render or use up Supabase. *Cause:* `state.order` is in the
+`useEffect` list in `status/page.tsx`, and every answer sets a new `state.order`.
+*Fix:* remove it from the list. With the fix: 1 request in 5 seconds.
+
+**A2. The motif picture and the chart links are broken (ran).** The backend sends
+paths like `/api/motif/<id>/image`. The pages ask the frontend for them and get
+404. *Fix:* put the API address in front, in `lib/api.ts`, and allow the backend
+host in `next.config.ts`.
+
+**A3. The build can fail because of Google Fonts (ran, once in several builds).**
+Google sometimes sends Playfair Display addresses that Next.js 15.5.4 cannot
+read: "Cannot read properties of null (reading '1')". If Vercel fails with this,
+build again. Safer: keep the font files in the repo with `next/font/local`.
+
+**A4. Headings do not use Playfair Display (ran).** `font-[var(...)]` in
+`globals.css` sets the font *weight*. Use `font-family: var(...)`.
+
+**A5. A size that was not applied can be ordered (read).** `request/page.tsx`
+shows the typed width and length, but the order uses the old chart until "Apply" is
+tapped. Show the size of the chart, or block the order.
+
+**A6. `/accept/[id]` can show another order (read).** It uses `state.order`
+without checking that its id is the one in the address.
+
+**A7. Small things.** The wool on the passport is not marked "estimate". The start page
+always shows "SAMPLE" (ran). A failed picture shows "Confidence: 0%" (ran). "When the
+artisan accepts your order" should be "when you accept the quote".
+`frontend/docs/status/arihant.md` is a second, different status file. ESLint
+reports 3 errors in `test-flow.js`.
+
+## Pranjal
+
+**P1. Orders still have no chart (ran).** `create_order` saves `chart=None`, so the
+artisan sees no carpet, size, knots or wool, and the passport says 0.0 kg.
+`load_chart` now exists. *Fix:* `chart=load_chart(chart_id)`. Then decide what an
+unknown chart should do.
+
+**P2. An accepted quote may not be the one the customer saw (read).** `/accept`
+sends no price. If the artisan changes the quote at that moment, the customer
+accepts the new one.
+
+**P3. No Gemini key on my laptop.** I only got the saved sample motif, so I could
+not test live motif finding in the full flow. Please run `team-flow.mjs` with
+your key and a real photo.
+
+Fixed, thank you: orders lost when saved together, and hidden Supabase errors.
+
+## Lakshya
+
+**L1.** The chart API works in the full flow: 480 x 672 = 322,560 knots, 13.0 kg,
+marked as an estimate. Thank you for `width_ft` and `length_ft`. My screens now
+show and read the size, as soon as P1 is fixed.
+
+**L2.** `KnotChart` and `WoolTable` are not there yet, so the customer sees no
+picture of the carpet, only links.
+
+**L3.** README credits, please: Sarvam AI (bulbul:v4-flash, saaras:v4), and for tests
+Playwright and axe-core.
 
 ## Everyone: two things about voice
 
@@ -12,80 +82,10 @@
 2. There is one price field, so the artisan is asked for one price **with all
    costs included**. When they say "15000 और भाड़ा अलग", `price_inr` is null.
 
-## Pranjal
+## Nobody has done yet
 
-**P1. Orders and quotes are lost when saved together (ran).** Without Supabase,
-10 quotes sent two at a time all answered `quoted`, but only 5 were saved. Five
-at a time: half got 404 and most orders disappeared.
-*Cause:* `store.py` reads and rewrites the whole file without a lock, and
-`_read_local()` treats a half-written file as empty.
-*Fix:* one `threading.Lock` around read and write, write to a temporary file and
-then `os.replace`. *Check:* `run.mjs --no-lock` in the browser tests.
-
-**P2. The chart is missing from orders (read).** `create_order` always saves
-`chart=None`, so the artisan cannot see or hear knots, wool or colours.
-*Fix:* load the chart by `chart_id` when the order is made. Needs Lakshya's
-chart API.
-
-**P3. The carpet size is missing (read).** `OrderCreate`, `Order` and the chart
-response have no width or length in feet. An artisan should not quote without the
-size. *Fix:* add `width_ft` and `length_ft`. This changes the contract, so please
-decide it together. I will show and read them as soon as they exist.
-
-**P4. An accepted quote may not be the one the customer saw (read).** `/accept`
-sends no price. If the artisan changes the quote while the customer is looking,
-the customer accepts the new one. *Fix:* send the price and days that were shown
-and answer 409 if they changed.
-
-**P5. A failed Supabase save looks like a success (read).** `save_order` then
-writes the local file and answers 200, but the next read comes from Supabase and
-does not find it. On Render the local file is also lost on a restart. *Fix:*
-answer 503 when Supabase is configured but fails. *Not tested:* real Supabase.
-
-## Arihant
-
-**A1. The artisan screens need your app.** `frontend/` has no Next.js app and
-there is no `arihant/frontend` branch. The screens need the App Router,
-TypeScript and Tailwind 4. They use only `next` and `react`. The addresses are
-`/artisan`, `/artisan/[id]` and `/artisan/[id]/quote`. Please link to `/artisan`.
-Tested with Next.js 16.5.3 and React 19.3.1, also with `cacheComponents` on.
-
-**A2. Shared styling.** There is no `components/ui/` yet, so I used plain
-Tailwind colours: `amber-800` buttons, `amber-50` background, `stone-900` text.
-Send me your colours and I will change mine.
-
-**A3. API address.** I read `NEXT_PUBLIC_API_URL` (default
-`http://localhost:8000`) and `NEXT_PUBLIC_USE_MOCKS`. Please use the same names
-and set them on Vercel **before** building. On Render, `FRONTEND_URL` must be the
-Vercel address, or the browser blocks every call.
-
-**A4. The microphone needs HTTPS.** Phones allow it only on `https://` or
-`localhost`. Test on the Vercel link. If you add a `Permissions-Policy` header,
-allow `microphone=(self)`.
-
-**A5. `messages/`.** Add your text next to the `artisan` part and keep that part.
-
-## Lakshya
-
-**L1.** `POST /api/chart` does not exist yet, so nothing shows a real chart in an
-order. I use `colours`, `wool_kg`, `total_knots`, the grid and `is_estimate`.
-**L2.** The README is yours, so I did not change it. Please add these credits:
-
-    - Sarvam AI (bulbul:v4-flash, saaras:v4): Hindi speech
-    - HTTPX, FastAPI, python-multipart, Pydantic: voice API
-    - Next.js, React, Tailwind CSS: artisan screens
-    - Playwright and axe-core: tests only
-
-## Checked again before the pull request (30 Dec 2026, morning)
-
-| Problem | State |
-|---|---|
-| P1 to P5 | Open. `pranjal/motif` has no newer commits |
-| Chart API (L1) | Open. `POST /api/chart` answers 404 |
-| Next.js app, shared styling (A1, A2) | Open. There is no `arihant/frontend` branch |
-| Render and Vercel setup, HTTPS (A3, A4) | Nothing in the repo yet |
-
-On a merged copy, with the real Sarvam and **no Gemini key**, one order kept the
-same id through: photo (a saved sample motif came back), order, artisan list,
-speech, quote and accept. The chart step is missing, and there are no customer
-screens or QR page to test.
+- Deployment: nothing in the repo for Render or Vercel. Render needs
+  `SARVAM_API_KEY`, `GEMINI_API_KEY`, the Supabase values and `FRONTEND_URL`.
+  Vercel needs `NEXT_PUBLIC_API_URL` **before** building.
+- A phone needs HTTPS for the microphone.
+- Pull requests for `arihant/frontend`, `lakshya/chart` and `pranjal/motif`.

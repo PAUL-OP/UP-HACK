@@ -3,6 +3,38 @@
 **PASS** ran and worked. **BLOCKED** needs someone else's part.
 **NOT TESTED** nobody ran it. "Fake" means the stand-in for Sarvam.
 
+## Integration test, 30 Dec 2026, evening
+
+All four branches merged in a separate worktree, real app, real backend, real
+Sarvam, synthetic speech, phone size, one order from start to end:
+
+| Step | Result | Note |
+|---|---|---|
+| 1 Upload a photo | PASS | |
+| 2 AI finds and cleans the motif | NOT TESTED live | No Gemini key here. The app returned its saved sample and said so |
+| 3 Customer confirms the motif | FAIL | The picture does not load (Arihant, A2). The button works |
+| 4 Carpet design | PASS on the server | The customer's link to it is broken (A2) |
+| 5 Knots and wool | PASS | 322,560 knots, 13.0 kg, estimate |
+| 6 Request | PASS | The status page then floods the server (A1) |
+| 7 Artisan receives it | PASS, without the design | `chart` is null (Pranjal, P1) |
+| 8 Read aloud in Hindi | PASS | |
+| 9, 10 Speak and confirm | PASS | 15,000 and 20 days, nothing sent before हाँ |
+| 11, 12 Customer sees and accepts | PASS | |
+| 13 QR passport | PASS | Wool shows 0.0 kg because of P1 |
+| Same order id all the way | PASS | |
+
+With `teammate-fixes.patch` in a throwaway copy, everything passes except step 2.
+
+| Suite on the merged code | Passed | Failed |
+|---|---|---|
+| Backend | 1317 | 0 |
+| Frontend unit tests | 14 | 0 |
+| Browser, on a copy of the real app | 28 | 0 |
+| Type check, production build | passed | One earlier build failed on Google Fonts (A3) |
+| ESLint | | 3 errors in `test-flow.js` (A7), none in Shivam's files |
+
+The table below is from the morning, before the other branches were ready.
+
 ## Requirements
 
 | Requirement | Result | Evidence or reason |

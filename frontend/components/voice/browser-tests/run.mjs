@@ -4,15 +4,15 @@
 // --serve     no tests: keep the app running, to try it by hand or on a phone
 // --no-build  reuse the last build
 //
-// It starts a small stand-in for Sarvam, the real backend, and the screens in
-// a throwaway Next.js app outside the repo. Nothing is written into the repo.
+// It starts a small stand-in for Sarvam, the real backend, and a copy of
+// the team's real Next.js app outside the repo. Nothing is written into the repo.
 
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { connect } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -22,7 +22,8 @@ const app = process.env.TEST_APP_DIR || join(tmpdir(), "kalasetu-browser-tests")
 const windows = process.platform === "win32";
 const python = process.env.PYTHON || join(backend, windows ? ".venv/Scripts/python.exe" : ".venv/bin/python");
 const live = process.argv.includes("--live");
-const PORT = { sarvam: 8124, backend: 8123, real: 3123, sample: 3124 };
+const offset = Number(process.env.PORT_OFFSET || 0); // for a second run next to a first one
+const PORT = { sarvam: 8124 + offset, backend: 8123 + offset, real: 3123 + offset, sample: 3124 + offset };
 
 function must(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: "inherit", ...options });
@@ -44,35 +45,30 @@ for (const port of Object.values(PORT)) {
   }
 }
 
-// ---------- 1. the throwaway app ----------
+// ---------- 1. a copy of the team's real app ----------
 
-function write(name, text) {
-  mkdirSync(join(app, name, ".."), { recursive: true });
-  writeFileSync(join(app, name), text);
+// A copy, because the tests need two builds and must not touch your own .next.
+if (!existsSync(join(frontend, "next.config.ts"))) {
+  console.error("There is no Next.js app in frontend/ yet. Merge arihant/frontend first.");
+  process.exit(1);
 }
-
-write("package.json", JSON.stringify({
-  name: "kalasetu-browser-tests",
-  private: true,
-  dependencies: { next: "16.5.3", react: "19.3.1", "react-dom": "19.3.1" },
-  devDependencies: {
-    "@tailwindcss/postcss": "4.3.3", "@types/node": "^20", "@types/react": "^19", "@types/react-dom": "^19",
-    "axe-core": "^4.10.0", "playwright-core": "^1.66.1", tailwindcss: "4.3.3", typescript: "^5",
-  },
-}, null, 2));
-write("next.config.mjs", "export default { distDir: process.env.DIST || '.next', cacheComponents: true };\n");
-write("postcss.config.mjs", 'export default { plugins: { "@tailwindcss/postcss": {} } };\n');
-write("app/globals.css", '@import "tailwindcss";\n');
-write("app/layout.tsx", `import "./globals.css";
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="hi"><body>{children}</body></html>;
+if (existsSync(app)) {
+  for (const name of readdirSync(app)) {
+    if (!name.startsWith("node_modules") && !name.startsWith(".next")) rmSync(join(app, name), { recursive: true, force: true });
+  }
 }
-`);
-for (const [from, to] of [["app/artisan", "app/artisan"], ["components/voice", "components/voice"], ["messages", "messages"]]) {
-  rmSync(join(app, to), { recursive: true, force: true });
-  cpSync(join(frontend, from), join(app, to), { recursive: true, filter: (path) => !path.includes("browser-tests") });
+const skip = /(^|[\\/])(node_modules|\.next|\.env[^\\/]*|browser-tests)([\\/]|$)/;
+cpSync(frontend, app, { recursive: true, filter: (path) => !skip.test(relative(frontend, path)) });
+renameSync(join(app, "next.config.ts"), join(app, "team.config.ts"));
+writeFileSync(join(app, "next.config.ts"),
+  'import team from "./team.config";\nexport default { ...team, distDir: process.env.DIST || ".next" };\n');
+const lock = readFileSync(join(app, "package-lock.json"), "utf8");
+const installed = join(app, "node_modules/.kalasetu-lock");
+if (!existsSync(installed) || readFileSync(installed, "utf8") !== lock) {
+  must("npm", ["ci", "--no-audit", "--no-fund"], { cwd: app, shell: windows });
+  must("npm", ["install", "--no-save", "--no-audit", "--no-fund", "axe-core@4", "playwright-core@1"], { cwd: app, shell: windows });
+  writeFileSync(installed, lock);
 }
-if (!existsSync(join(app, "node_modules/axe-core"))) must("npm", ["install", "--no-audit", "--no-fund"], { cwd: app, shell: windows });
 
 const next = [join(app, "node_modules/next/dist/bin/next")];
 const builds = {
@@ -146,24 +142,12 @@ if not live:
     sarvam.BASE_URL = "http://127.0.0.1:${PORT.sarvam}"
 from app.orders import store
 store.DATA_FILE = pathlib.Path(sys.argv[2]) / "orders.json"
-if "--no-lock" not in sys.argv:
-    # The local order file loses orders that are saved together, and these tests
-    # run side by side. Remove this when store.py has its own lock.
-    import threading
-    lock = threading.RLock()
-    def locked(function):
-        def run(*args):
-            with lock:
-                return function(*args)
-        return run
-    for name in ("save_order", "get_order", "list_orders"):
-        setattr(store, name, locked(getattr(store, name)))
 import uvicorn
 from app.main import app
 uvicorn.run(app, port=${PORT.backend}, log_level="warning")
 `;
 if (!existsSync(join(backend, "app/orders/store.py"))) {
-  console.error("This backend has no orders API yet. Set BACKEND_DIR to one that has pranjal/motif merged (see README.md).");
+  console.error("This backend has no orders API yet. Merge pranjal/motif first.");
   process.exit(1);
 }
 const running = [
