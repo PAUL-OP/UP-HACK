@@ -61,3 +61,9 @@ after a lost reply and weak spots in the browser tests, which are fixed too.
 QR page. **Not performed:** human voice, phones, Supabase, deployment.
 
 The number of tests says nothing about how well real speech is understood.
+
+## Commits and pull request
+
+See `FINAL_REPORT.md` and https://github.com/PAUL-OP/UP-HACK/pull/2.
+
+**Ready to review:** yes. **Ready to demo on a phone:** not until the phone test.
