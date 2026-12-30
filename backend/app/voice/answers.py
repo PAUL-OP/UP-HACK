@@ -13,10 +13,11 @@ from typing import Literal, Optional
 from app.voice.numbers import find_numbers
 from app.voice.words import clean_words, split_words
 
-Question = Literal["name", "place", "years"]
+Question = Literal["name", "place", "years", "story"]
 
 MAX_LETTERS = 80  # the same limit as ArtisanInfo in schemas.py
 MAX_WORDS = 6
+MAX_STORY = 300  # the same as MAX_TEXT in frontend/components/voice/shop.ts
 MAX_YEARS = 80
 
 _HELLO = r"^(?:(?:जी|हाँ|हां|नमस्ते|नमस्कार|hello|hi|yes)[\s,।.!]+)*"
@@ -49,6 +50,8 @@ _NOT_EXPERIENCE = clean_words("""उम्र आयु जन्म पैद�
 
 def clean_answer(transcript: str, asked_for: Question) -> Optional[str]:
     """The answer as text for the form, or None when it is not clear."""
+    if asked_for == "story":
+        return _story(transcript)
     text = " ".join(transcript.split()).strip(" ,;।.?!\"'“”")
     if not text or len(text) > 300:
         return None
@@ -69,6 +72,14 @@ def clean_answer(transcript: str, asked_for: Question) -> Optional[str]:
     if set(words) & _NOT_A_NAME or any(clean_words(word) & _NOT_A_NAME for word in words):
         return None
     return short
+
+
+def _story(transcript: str) -> Optional[str]:
+    """The words as they were heard. Too long, or something like a phone number: None."""
+    text = " ".join(transcript.split())
+    if not any(char.isalpha() for char in text) or len(text) > MAX_STORY:
+        return None
+    return None if re.search(r"(?:\d[\s-]?){10}", text) else text
 
 
 def _years(text: str) -> Optional[str]:

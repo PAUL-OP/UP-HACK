@@ -95,3 +95,14 @@ def test_api_errors(fake_sarvam):  # noqa: F811
     assert fake_sarvam.requests == []  # nothing was spent
     fake_sarvam.reply = httpx.Response(429, json={})
     assert _send(asked_for="name").status_code == 503
+
+
+def test_a_story_is_kept_as_it_was_said():
+    said = "यह काम मैंने अपने पिता से सीखा।  20 साल से कालीन बनाता हूँ।"
+    assert clean_answer(said, "story") == " ".join(said.split())
+    assert clean_answer("क" * 300, "story") == "क" * 300
+
+
+@pytest.mark.parametrize("said", ["", " । ", "क" * 301, "मेरा नंबर 98765 43210 है", "call ९८७६५४३२१०", "987-654-3210 पर"])
+def test_a_story_without_words_or_with_a_phone_number_is_refused(said):
+    assert clean_answer(said, "story") is None

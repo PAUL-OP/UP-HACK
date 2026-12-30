@@ -4,7 +4,7 @@ POST /api/voice/speak   {text, language} -> audio (MP3)
 POST /api/voice/quote   audio file -> {transcript, price_inr, days}
                         optional form field asked_for: "price" or "days", when
                         the screen asked only for that one
-POST /api/voice/answer  audio file, asked_for: "name", "place" or "years",
+POST /api/voice/answer  audio file, asked_for: "name", "place", "years" or "story",
                         language -> {transcript, text}. For the artisan's
                         profile. text is null when the answer is not clear.
 
