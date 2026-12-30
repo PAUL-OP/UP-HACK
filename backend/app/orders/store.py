@@ -1,11 +1,16 @@
 """Order storage: uses Supabase Postgres when configured, else a local JSON file.
 
-All Supabase calls are wrapped so the app still starts and works in local dev
-or when Supabase credentials are empty.
+If Supabase is configured and a call fails, we raise OrderStoreError so the
+router returns HTTP 503 instead of pretending the save worked.
+When Supabase is not configured, local reads and writes are serialized with a
+single lock and saved atomically via a temp file + os.replace.
 """
 
 import json
 import logging
+import os
+import tempfile
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -17,6 +22,13 @@ logger = logging.getLogger(__name__)
 
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "orders.json"
 TABLE = "orders"
+
+# One lock around every local read-change-save so concurrent requests never lose orders.
+_LOCAL_LOCK = threading.Lock()
+
+
+class OrderStoreError(Exception):
+    """Supabase is configured, but the database call failed."""
 
 
 def _supabase_client():
@@ -65,7 +77,21 @@ def _read_local() -> list[dict]:
 
 def _write_local(rows: list[dict]) -> None:
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-    DATA_FILE.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+    fd, tmp_name = tempfile.mkstemp(
+        dir=DATA_FILE.parent, prefix=f".{DATA_FILE.name}.", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as tmp_file:
+            json.dump(rows, tmp_file, indent=2)
+            tmp_file.flush()
+            os.fsync(tmp_file.fileno())
+        os.replace(tmp_name, DATA_FILE)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def save_order(order: Order) -> Order:
@@ -77,12 +103,13 @@ def save_order(order: Order) -> Order:
             client.table(TABLE).upsert(row).execute()
             return order
         except Exception as error:
-            logger.warning("orders: Supabase save failed (%s), using local file",
-                           type(error).__name__)
+            logger.error("orders: Supabase save failed (%s)", type(error).__name__)
+            raise OrderStoreError("Could not save the order right now. Please try again.") from error
 
-    rows = [r for r in _read_local() if r.get("id") != order.id]
-    rows.insert(0, row)
-    _write_local(rows)
+    with _LOCAL_LOCK:
+        rows = [r for r in _read_local() if r.get("id") != order.id]
+        rows.insert(0, row)
+        _write_local(rows)
     return order
 
 
@@ -94,10 +121,11 @@ def list_orders() -> list[Order]:
             res = client.table(TABLE).select("*").order("created_at", desc=True).execute()
             return [_row_to_order(r) for r in (res.data or [])]
         except Exception as error:
-            logger.warning("orders: Supabase list failed (%s), using local file",
-                           type(error).__name__)
+            logger.error("orders: Supabase list failed (%s)", type(error).__name__)
+            raise OrderStoreError("Could not load orders right now. Please try again.") from error
 
-    rows = _read_local()
+    with _LOCAL_LOCK:
+        rows = _read_local()
     rows.sort(key=lambda r: r.get("created_at", ""), reverse=True)
     return [_row_to_order(r) for r in rows]
 
@@ -112,10 +140,12 @@ def get_order(order_id: str) -> Optional[Order]:
                 return _row_to_order(res.data[0])
             return None
         except Exception as error:
-            logger.warning("orders: Supabase get failed (%s), using local file",
-                           type(error).__name__)
+            logger.error("orders: Supabase get failed (%s)", type(error).__name__)
+            raise OrderStoreError("Could not load the order right now. Please try again.") from error
 
-    for row in _read_local():
+    with _LOCAL_LOCK:
+        rows = _read_local()
+    for row in rows:
         if row.get("id") == order_id:
             return _row_to_order(row)
     return None

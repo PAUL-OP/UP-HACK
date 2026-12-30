@@ -1,5 +1,7 @@
 """Tests for the Orders API using the local JSON store (no Supabase needed)."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -88,14 +90,30 @@ def test_create_order_rejects_bad_input(payload):
     assert client.post("/api/orders", json=payload).status_code == 400
 
 
-def test_falls_back_to_local_file_when_supabase_fails(monkeypatch):
+def test_returns_503_when_supabase_fails(monkeypatch):
     class BrokenClient:
         def table(self, name):
             raise RuntimeError("supabase unreachable")
 
     monkeypatch.setattr(store, "_supabase_client", lambda: BrokenClient())
-    res = create_sample_order(chart_id="chart-fallback")
-    assert res.status_code == 201
-    order_id = res.json()["id"]
-    assert client.get(f"/api/orders/{order_id}").status_code == 200
-    assert len(client.get("/api/orders").json()) == 1
+    res = create_sample_order(chart_id="chart-broken")
+    assert res.status_code == 503
+    assert client.get("/api/orders").status_code == 503
+    assert client.get("/api/orders/any-id").status_code == 503
+    assert client.post("/api/orders/any-id/quote", json={"price_inr": 1000, "days": 5}).status_code == 503
+    assert client.post("/api/orders/any-id/accept").status_code == 503
+
+
+def test_twenty_concurrent_orders_all_saved():
+    def send_one(i: int):
+        res = create_sample_order(chart_id=f"chart-{i}", budget=10000 + i, days=10 + i)
+        assert res.status_code == 201
+        return res.json()["id"]
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        created_ids = list(pool.map(send_one, range(20)))
+
+    assert len(set(created_ids)) == 20
+    listed = client.get("/api/orders").json()
+    assert len(listed) == 20
+    assert {o["id"] for o in listed} == set(created_ids)
