@@ -1,7 +1,7 @@
 # Status: Shivam
-Updated: 30 Dec 2026, 05:58 AM IST
+Updated: 30 Dec 2026, 05:59 AM IST
 
-Branch `shivam/voice`, pull request open for review. The "Done when" of AGENTS.md
+Branch `shivam/voice`, pull request 2 is open for review. The "Done when" of AGENTS.md
 (an artisan can send a quote without typing) works in desktop Chrome with
 **synthetic** speech and the real Sarvam. It is
 **not yet shown** with a person speaking into a phone.
