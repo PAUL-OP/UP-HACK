@@ -29,6 +29,7 @@ export default function DesignPage() {
         width_ft: state.dimensions?.width_ft ?? 5,
         length_ft: state.dimensions?.length_ft ?? 7,
         knots_per_inch: state.knots_per_inch ?? 8,
+        max_colours: 5,
       });
 
       if ("error" in result) {
@@ -38,28 +39,7 @@ export default function DesignPage() {
       dispatch({ type: "setChart", payload: result });
       router.push("/request");
     } catch {
-      // For now, use mock data
-      dispatch({
-        type: "setChart",
-        payload: {
-          chart_id: "mock-chart-001",
-          preview_url: "/placeholder-motif.svg",
-          chart_url: "/placeholder-motif.svg",
-          grid_width: 480,
-          grid_height: 672,
-          total_knots: 322560,
-          colours: motif ? [
-            { hex: "#D95B32", name: "Terracotta", knots: 64512, percent: 20, wool_kg: 320 },
-            { hex: "#1C1F4A", name: "Indigo", knots: 129024, percent: 40, wool_kg: 640 },
-            { hex: "#F6C33D", name: "Marigold", knots: 64512, percent: 20, wool_kg: 320 },
-            { hex: "#1E8C7F", name: "Teal", knots: 32256, percent: 10, wool_kg: 160 },
-            { hex: "#D83F7D", name: "Pink", knots: 32256, percent: 10, wool_kg: 160 },
-          ] : [],
-          wool_kg_per_sqm: 4.0,
-          is_estimate: true,
-        }
-      });
-      router.push("/request");
+      dispatch({ type: "setError", payload: "Failed to generate chart. Please try again." });
     } finally {
       dispatch({ type: "setLoader", payload: false });
     }
@@ -96,7 +76,7 @@ export default function DesignPage() {
       {/* Header */}
       <header className="p-4 sm:p-6 lg:p-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-playfair-bold text-indigo-ink">
+          <h1 className="text-2xl font-display text-indigo-ink">
             Is this your design?
           </h1>
         </div>
@@ -114,7 +94,7 @@ export default function DesignPage() {
                 height={192}
                 className="w-48 h-48 object-cover rounded-lg mx-auto"
               />
-              <h2 className="text-xl font-playfair-bold text-indigo-ink">
+              <h2 className="text-xl font-display text-indigo-ink">
                 {motif.motif_name}
               </h2>
               <p className="text-sm text-slate-500">
