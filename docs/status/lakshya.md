@@ -1,28 +1,31 @@
 # Status: Lakshya
-Updated: 30 Dec 2026, 6:35 PM IST
+Updated: 30 Dec 2026, 06:47 PM IST
 
 ## Done and tested
-- Step 1, `backend/app/chart/layout.py`: `make_layout()` turns a motif into a
-  full carpet. Optional settings: `background_colour` (blue, green, red) and
-  `border`.
-- Step 2, `backend/app/chart/knots.py`: `make_knots()` turns the carpet into a
-  grid of colour numbers and a list of colours. Knots add up exactly (322,560
-  for 5x7 ft at 8 knots per inch). Layout and knots together took under 1 second.
-- Step 3, `backend/app/chart/wool.py`: `add_wool()` gives kg per colour and the
-  total. A 5x7 ft carpet needs about 13.01 kg. This is an estimate: the 4.0 kg
-  per square metre is our assumption.
-- Drawings, `backend/app/chart/draw.py`: `draw_preview()` (one pixel per knot) and
-  `draw_chart()` (enlarged squares, grid lines, a thicker line every 10 knots).
-  Save the chart as PNG with compression level 6: 0.25 MB instead of 9.9 MB.
-- Run the tests from `backend/` with `python -m pytest tests`.
-- Layout and knots also ran on the 5 saved motifs in `pranjal/motif`. The knots
-  added up, but photo backgrounds show up as boxes around most of the motifs.
+- `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
+  from `POST /api/motif` and returns the contract fields. `width_ft` and
+  `length_ft` are new in the reply (`schemas.py` and AGENTS.md updated).
+  - The two image addresses are paths, like `motif_url`:
+    `/api/chart/{chart_id}/preview` and `/api/chart/{chart_id}/image`.
+  - Errors: 404 for an unknown design, 400 with a reason for bad sizes. The limit
+    is 1,500,000 knots per carpet, to protect the server's memory.
+  - A 5x7 ft carpet at 8 knots per inch took about 1.4 seconds.
+- The steps behind it: `layout.py`, `knots.py`, `wool.py`, `draw.py`,
+  `storage.py`. Knots add up exactly (322,560 for the 5x7 ft carpet). The wool
+  weight is an estimate: 4.0 kg per square metre is our assumption.
+- Tested with the saved red medallion. Not tested with a live Gemini motif or on
+  Render. Run the tests from `backend/` with `python -m pytest`.
 
 ## In progress
 ## Next step
-- `POST /api/chart` in `backend/app/chart/router.py`, with saved charts and
-  `load_chart()` (needs `main` and `pranjal/motif`), then step 4, the `KnotChart` and `WoolTable` components.
+- Step 4: the `KnotChart` and `WoolTable` components in
+  `frontend/components/chart/`.
 
 ## Blocked or needed from others
-- From Pranjal: `load_motif` merged into `main`, and motifs on a plain or
-  transparent background.
+- Pranjal: fill `chart` in new orders with
+  `from app.chart.storage import load_chart`. It returns `None` if the chart is
+  unknown, so please answer 404 or 400 then.
+- Pranjal: chart images are on local disk, which Render wipes on each deploy.
+  Supabase Storage would keep them.
+- Pranjal: motifs on a plain or transparent background. Photo backgrounds show up
+  as boxes on the carpet.

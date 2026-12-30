@@ -12,10 +12,11 @@ import math
 
 import numpy as np
 
+WOOL_KG_PER_SQM = 4.0  # our assumption, not confirmed by an artisan
 SQM_PER_SQFT = 0.3048**2  # 1 foot is exactly 0.3048 metres
 
 
-def add_wool(colours, width_ft, length_ft, wool_kg_per_sqm=4.0):
+def add_wool(colours, width_ft, length_ft, wool_kg_per_sqm=WOOL_KG_PER_SQM):
     """Return {"colours", "total_wool_kg", "is_estimate"}.
 
     colours: the list from make_knots. The result has a copy of it, with

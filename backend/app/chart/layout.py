@@ -30,7 +30,7 @@ def make_layout(
         the motif: its own background, or cream if the motif is transparent.
     border: False leaves out the border, so the centre fills the whole carpet.
     """
-    width, length = _carpet_size(width_ft, length_ft, knots_per_inch)
+    width, length = carpet_size(width_ft, length_ft, knots_per_inch)
     motif, background = _prepare_motif(motif, _check_colour(background_colour))
 
     # Whole motifs go in the half sizes. When a side is odd, the quarter is one
@@ -49,7 +49,7 @@ def make_layout(
     return _mirror(quarter, half_w, half_h)
 
 
-def _carpet_size(width_ft, length_ft, knots_per_inch):
+def carpet_size(width_ft, length_ft, knots_per_inch):
     """Check the three numbers and return (width, length) in knots."""
     values = {
         "width_ft": width_ft,
