@@ -70,24 +70,31 @@ to `roopa_hi_market` or `ritu_hi_customer` too, and choose the clearest.
 
 ## Test with your own voice, on the laptop
 
-You need ffmpeg only for the synthetic tests, not for this. In **PowerShell**:
+This is the real app. Until every branch is in `main`, run it from a folder where
+they are merged (on Shivam's laptop: `D:\UP WALA HACK\KALASetu-integration`).
+Port 8001 is used because 8000 is often taken. Use two **PowerShell** windows.
 
-    cd "D:\UP WALA HACK\UP-HACK\frontend\components\voice\browser-tests"
-    $env:TEST_APP_DIR = "D:\UP WALA HACK\_browser-test-app"
-    $env:BACKEND_DIR = "D:\UP WALA HACK\_test-integration\backend"
-    $env:PYTHON = "D:\UP WALA HACK\UP-HACK\backend\.venv\Scripts\python.exe"
-    node run.mjs --live --serve
+Window 1, the backend:
 
-`BACKEND_DIR` is a clone with `pranjal/motif` merged in, because the orders API is
-not in `main` yet. When it is, leave that line out.
+    cd "D:\UP WALA HACK\KALASetu-integration\backend"
+    & "D:\UP WALA HACK\UP-HACK\backend\.venv\Scripts\python.exe" -m uvicorn app.main:app --port 8001 --env-file "D:\UP WALA HACK\UP-HACK\backend\.env"
 
-1. Wait for "Open http://localhost:3123/artisan", and open it in Chrome.
-2. Open the order (a local test order), tap **सुनें** and listen.
+Window 2, the frontend:
+
+    cd "D:\UP WALA HACK\KALASetu-integration\frontend"
+    $env:NEXT_PUBLIC_API_URL = "http://localhost:8001"
+    npm.cmd run build
+    npm.cmd start
+
+Customer: http://localhost:3000. Artisan: http://localhost:3000/artisan. API:
+http://localhost:8001/docs. Ctrl+C in each window stops it.
+
+1. As a customer, upload a photo, accept the design and send a request.
+2. In a second window open the artisan address, open the order and tap **सुनें**.
 3. Tap **अपना दाम बताएँ**, tap the microphone and choose Allow.
-4. Say one sentence and tap the button again.
-5. Compare the numbers with the table. Tap **नहीं** to say the next one. Tap
-   **हाँ** only once, at the end.
-6. Press Ctrl+C in PowerShell to stop. The test orders are then deleted.
+4. Say one sentence and tap the button again. Compare with the table. Tap
+   **नहीं** to say the next one.
+5. Tap **हाँ** at the end. The customer's status page then shows the quote.
 
 | # | Say | Should show | Shivam, 30 Dec 2026 | Next speaker |
 |---|---|---|---|---|
@@ -101,10 +108,10 @@ not in `main` yet. When it is, leave that line out.
 
 ## Test on a phone
 
-**Android, with a USB cable:** start the same command. Turn on USB debugging and
+**Android, with a USB cable:** start the app as above. Turn on USB debugging and
 connect the phone. In Chrome on the laptop open `chrome://inspect/#devices`,
-choose **Port forwarding**, and add `3123` to `localhost:3123` and `8123` to
-`localhost:8123`. In Chrome on the phone open `http://localhost:3123/artisan`.
+choose **Port forwarding**, and add `3000` to `localhost:3000` and `8001` to
+`localhost:8001`. In Chrome on the phone open `http://localhost:3000/artisan`.
 
 **iPhone, or without a cable:** the microphone needs HTTPS, so wait for the
 Vercel link.
@@ -136,5 +143,6 @@ matters more than ten "say it again".
     cd components/voice/browser-tests
     node run.mjs                                  # builds, type check, browser
     node run.mjs --live                           # browser, real Sarvam
+    node team-flow.mjs photo.jpg                  # whole flow, on the running app
 
 Keep recordings of people outside the repo.
