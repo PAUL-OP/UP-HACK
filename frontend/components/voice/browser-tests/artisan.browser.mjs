@@ -1,0 +1,514 @@
+// Browser tests for the artisan screens. Started by run.mjs.
+// A fake microphone and a stand-in for Sarvam are used, so these tests show
+// that the screens work. They say nothing about how well Hindi is understood.
+
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+import { chromium } from "playwright-core";
+
+const API = "http://localhost:8123";
+const SARVAM = "http://127.0.0.1:8124";
+const REAL = "http://localhost:3123";
+const SAMPLE = "http://localhost:3124"; // built with NEXT_PUBLIC_USE_MOCKS=true
+const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+const PHONE = { width: 360, height: 740 };
+const DESKTOP = { width: 1280, height: 800 };
+const only = process.env.ONLY; // ONLY="double tap" runs matching tests
+
+const post = (url, body) =>
+  fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
+const saved = (id) => fetch(`${API}/api/orders/${id}`).then((r) => r.json());
+const browserOptions = (args) => ({
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" }),
+  args: ["--use-fake-device-for-media-stream", "--autoplay-policy=user-gesture-required", ...args],
+});
+const allowed = await chromium.launch(browserOptions(["--use-fake-ui-for-media-stream"]));
+const blocked = await chromium.launch(browserOptions([])); // the microphone is refused
+mkdirSync("screenshots", { recursive: true });
+
+const START = "बोलने के लिए दबाएँ";
+const STOP = "बोल लिया? फिर दबाएँ";
+const problems = [];
+
+async function open(url, { browser = allowed, size = PHONE, before } = {}) {
+  const context = await browser.newContext({ viewport: size, ...(size === PHONE ? { hasTouch: true, isMobile: true } : {}) });
+  const page = await context.newPage();
+  page.setDefaultTimeout(12_000);
+  page.on("pageerror", (error) => problems.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error" && !/Failed to load resource/.test(message.text())) problems.push(message.text());
+  });
+  await before?.(page);
+  await page.goto(url);
+  // Next.js keeps earlier screens hidden in the page, so look at visible things only.
+  const see = (text, options) => page.getByText(text).filter({ visible: true }).first().waitFor(options);
+  const count = (text) => page.getByText(text).filter({ visible: true }).count();
+  const button = (name) => page.getByRole("button", { name });
+  const shot = async (name) => {
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    assert.ok(!wide, `sideways scrolling on ${page.url()}`);
+    await page.screenshot({ path: `screenshots/${name}.png`, fullPage: true });
+  };
+  const say = async (transcript) => {
+    await post(`${SARVAM}/control`, { transcript, fail: false });
+    await button(START).click();
+    await button(STOP).waitFor();
+    await page.waitForTimeout(500);
+    await button(STOP).click();
+  };
+  const type = async (price, days) => {
+    await button("लिखकर बताएँ").click();
+    await page.fill("[name=price]", price);
+    await page.fill("[name=days]", days);
+    await button("आगे").click();
+  };
+  return { page, see, count, button, shot, say, type };
+}
+
+const orders = [];
+for (let i = 0; i < 40; i++) {
+  // One by one: the local order file loses orders that arrive together.
+  orders.push(await post(`${API}/api/orders`, { chart_id: "test", budget_inr: 18000, deadline_days: 30 }));
+}
+const order = () => orders.pop();
+const quotePage = (o) => `${REAL}/artisan/${o.id}/quote`;
+
+let failed = 0;
+let passed = 0;
+async function test(name, body) {
+  if (only && !name.includes(only)) return;
+  try {
+    await body();
+    passed++;
+    console.log("ok   ", name);
+  } catch (error) {
+    failed++;
+    console.log("FAIL ", name, "\n     ", error.message.slice(0, 600));
+  }
+}
+
+// ---------- quoting by voice (one after another: they share the stand-in) ----------
+
+async function voiceTests() {
+  await test("full flow by voice, without typing", async () => {
+    const o = order();
+    const { page, see, button, shot, say } = await open(`${REAL}/artisan`);
+    await page.locator(`li a[href="/artisan/${o.id}"]`).filter({ visible: true }).click();
+    await see("₹18,000");
+    await shot("detail-phone");
+    await button("सुनें").click();
+    await button("बंद करें").waitFor();
+    await button("सुनें").waitFor(); // the audio ended by itself
+    await page.getByRole("link", { name: "अपना दाम बताएँ" }).click();
+    await say("पंद्रह हज़ार रुपये, बीस दिन");
+    await see("क्या यह सही है?");
+    await see("₹15,000");
+    await see("20 दिन");
+    await shot("confirm-phone");
+    // Both numbers can be heard before saying yes.
+    await button("सुनें").click();
+    await button("बंद करें").waitFor();
+    const spoken = (await fetch(`${SARVAM}/calls`).then((r) => r.json())).filter((c) => c.spoken).at(-1).spoken;
+    assert.match(spoken, /15000 रुपये.*20 दिन/);
+    assert.equal((await saved(o.id)).status, "requested"); // nothing is sent before हाँ
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    await shot("sent-phone");
+    assert.deepEqual((await saved(o.id)).quote, { price_inr: 15000, days: 20 });
+  });
+
+  await test("a quote can be changed later, and starts fresh", async () => {
+    const o = order();
+    const { page, see, button, say, type } = await open(quotePage(o));
+    await type("9000", "9");
+    await button("हाँ").click();
+    await page.getByRole("link", { name: "सभी ऑर्डर देखें" }).click();
+    await page.locator(`li a[href="/artisan/${o.id}"]`).filter({ visible: true }).click();
+    await page.getByRole("link", { name: "दाम बदलें" }).click();
+    await say("सोलह हज़ार रुपये, तीन हफ़्ते");
+    await see("₹16,000");
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    assert.deepEqual((await saved(o.id)).quote, { price_inr: 16000, days: 21 });
+  });
+
+  await test("नहीं clears a spoken quote, and it can be recorded again", async () => {
+    const o = order();
+    const { see, button, say } = await open(quotePage(o));
+    await say("पंद्रह हज़ार रुपये, बीस दिन");
+    await button("नहीं").click();
+    await see("दाम और दिन बोलिए");
+    await say("सोलह हज़ार रुपये, तीस दिन");
+    await see("₹16,000");
+    await see("30 दिन");
+    assert.equal((await saved(o.id)).status, "requested");
+  });
+
+  await test("wrong numbers can be corrected by typing", async () => {
+    const o = order();
+    const { page, see, button, say } = await open(quotePage(o));
+    await say("पंद्रह हज़ार रुपये, बीस दिन");
+    await button("लिखकर ठीक करें").click();
+    assert.equal(await page.inputValue("[name=price]"), "15000");
+    await page.fill("[name=days]", "25");
+    await button("आगे").click();
+    await see("25 दिन");
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    assert.deepEqual((await saved(o.id)).quote, { price_inr: 15000, days: 25 });
+  });
+
+  await test("follow-up questions: only the asked value can change", async () => {
+    const { see, button, say, shot } = await open(quotePage(order()));
+    await say("बीस"); // first question: 20 what?
+    await see("साफ़ समझ नहीं आए");
+    await say("पंद्रह हज़ार रुपये");
+    await see("कितने दिन लगेंगे?");
+    await say("सोलह हज़ार रुपये");
+    await see("दिन साफ़ समझ नहीं आए");
+    await see("₹15,000 ✓");
+    await shot("follow-up-phone");
+    await say("बीस");
+    await see("क्या यह सही है?");
+    await see("₹15,000");
+    await see("20 दिन");
+    await button("नहीं").click();
+    await say("बीस दिन");
+    await see("कितने रुपये?");
+    await say("पाँच दिन");
+    await see("दाम साफ़ समझ नहीं आया");
+    await see("20 दिन ✓");
+  });
+
+  await test("an extra charge asks for one full price", async () => {
+    const o = order();
+    const { see, button, say, shot, count } = await open(quotePage(o));
+    await say("15000 रुपये प्लस 2000 रुपये भाड़ा, बीस दिन");
+    await see("सब खर्च मिलाकर");
+    await see("20 दिन ✓");
+    assert.equal(await count("₹15,000"), 0); // the partial price is never shown as the price
+    await shot("full-price-phone");
+    await say("सत्रह हज़ार");
+    await see("₹17,000");
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    assert.deepEqual((await saved(o.id)).quote, { price_inr: 17000, days: 20 });
+  });
+
+  await test("a refused typed quote does not come back by voice", async () => {
+    const { see, button, say, type, count } = await open(quotePage(order()));
+    await type("15000", "20");
+    await button("नहीं").click();
+    await button("बोलकर बताएँ").click();
+    await see("दाम और दिन बोलिए");
+    assert.equal(await count("✓"), 0);
+    await say("नमस्ते");
+    await see("साफ़ समझ नहीं आए");
+    assert.equal(await count("क्या यह सही है?"), 0);
+  });
+
+  await test("speech service down: message, then typing works", async () => {
+    const o = order();
+    const { page, see, button, type } = await open(quotePage(o));
+    await post(`${SARVAM}/control`, { fail: true });
+    await button(START).click();
+    await page.waitForTimeout(700);
+    await button(STOP).click();
+    await see("आवाज़ समझने की सेवा");
+    await post(`${SARVAM}/control`, { fail: false });
+    await button("लिखकर बताएँ").click();
+    await button("आगे").click();
+    await see("दिन लिखें"); // empty fields are explained
+    await button("बोलकर बताएँ").click();
+    await type("१६,०००", "22");
+    await see("₹16,000");
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    assert.deepEqual((await saved(o.id)).quote, { price_inr: 16000, days: 22 });
+  });
+}
+
+// ---------- everything else ----------
+
+const phoneVoice = (language) => `
+  window.said = [];
+  Object.defineProperty(window, "speechSynthesis", { value: {
+    getVoices: () => [{ lang: "${language}", name: "test" }], cancel() {}, addEventListener() {}, removeEventListener() {},
+    speak(u) { said.push(u.text); if (u.text) { setTimeout(() => u.onstart?.(), 10); setTimeout(() => u.onend?.(), 900); } },
+  } });
+  Object.defineProperty(SpeechSynthesisUtterance.prototype, "voice", { set() {}, get() { return null; } });`;
+const never = () => {}; // a server that does not answer
+
+const otherTests = [
+  ["double tap on हाँ sends one quote", async () => {
+    const { page, see, button, type } = await open(quotePage(order()));
+    let posts = 0;
+    page.on("request", (r) => { if (r.url().endsWith("/quote") && r.method() === "POST") posts++; });
+    await type("9000", "9");
+    await button("हाँ").evaluate((b) => { b.click(); b.click(); });
+    await see("दाम भेज दिया!");
+    assert.equal(posts, 1);
+  }],
+  ["the quote goes to the order on screen, not to another one", async () => {
+    const [a, b] = [order(), order()];
+    const { page, see, button, type } = await open(`${REAL}/artisan/${a.id}/quote`);
+    await type("9000", "9"); // for A, never confirmed
+    await page.goto(quotePage(b));
+    await type("7000", "7");
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    assert.equal((await saved(a.id)).quote, null);
+    assert.deepEqual((await saved(b.id)).quote, { price_inr: 7000, days: 7 });
+  }],
+  ["moving between orders inside the app keeps nothing from the first", async () => {
+    const [a, b] = [order(), order()];
+    const { page, see, button, type, count } = await open(`${REAL}/artisan`);
+    const go = async (o) => {
+      await page.locator(`li a[href="/artisan/${o.id}"]`).filter({ visible: true }).click();
+      await page.getByRole("link", { name: "अपना दाम बताएँ" }).filter({ visible: true }).click();
+      await see(`ऑर्डर ${o.id.slice(0, 6).toUpperCase()}`);
+    };
+    await go(a);
+    await type("9000", "9");
+    await see("₹9,000");
+    await page.getByRole("link", { name: "वापस" }).filter({ visible: true }).click();
+    await see("ग्राहक का बजट");
+    await page.getByRole("link", { name: "वापस" }).filter({ visible: true }).click();
+    await go(b);
+    await see("दाम और दिन बोलिए");
+    assert.equal(await count("₹9,000"), 0);
+    await type("7000", "7");
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    assert.equal((await saved(a.id)).quote, null);
+    assert.deepEqual((await saved(b.id)).quote, { price_inr: 7000, days: 7 });
+  }],
+  ["a typed price that is too small is refused", async () => {
+    const { see, type, count } = await open(quotePage(order()));
+    await type("15", "20");
+    await see("100 से 1,00,00,000");
+    assert.equal(await count("क्या यह सही है?"), 0);
+  }],
+  ["a reply about another order is not shown as sent", async () => {
+    const o = order();
+    const { page, see, button, type, count } = await open(quotePage(o));
+    await page.route(`**/api/orders/${o.id}/quote`, (r) =>
+      r.fulfill({ json: { ...o, id: "someone-else", status: "quoted", quote: { price_inr: 9000, days: 9 } } }));
+    await type("9000", "9");
+    await button("हाँ").click();
+    await see("दाम भेजा गया या नहीं");
+    assert.equal(await count("दाम भेज दिया!"), 0);
+  }],
+  ["a reply with other numbers is not shown as sent", async () => {
+    const o = order();
+    const { page, see, button, type, count } = await open(quotePage(o));
+    await page.route(`**/api/orders/${o.id}/quote`, (r) =>
+      r.fulfill({ json: { ...o, status: "quoted", quote: { price_inr: 900, days: 9 } } }));
+    await type("9000", "9");
+    await button("हाँ").click();
+    await see("दाम भेजा गया या नहीं");
+    assert.equal(await count("दाम भेज दिया!"), 0);
+  }],
+  ["server error on send: no success, and हाँ works again", async () => {
+    const o = order();
+    const { page, see, button, type, count } = await open(quotePage(o));
+    await page.route(`**/api/orders/${o.id}/quote`, (r) => r.fulfill({ status: 500, json: {} }), { times: 1 });
+    await type("9000", "9");
+    await button("हाँ").click();
+    await see("दाम भेजा गया या नहीं");
+    assert.equal(await count("दाम भेज दिया!"), 0);
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+  }],
+  ["order accepted meanwhile: clear message, quote not changed", async () => {
+    const o = order();
+    const { page, see, button, type } = await open(quotePage(o));
+    await type("9000", "9");
+    await post(`${API}/api/orders/${o.id}/quote`, { price_inr: 5000, days: 5 });
+    await post(`${API}/api/orders/${o.id}/accept`, {});
+    await button("हाँ").click();
+    await see("यह दाम नहीं भेजा जा सका");
+    await page.reload();
+    await see("यह ऑर्डर पक्का हो चुका है");
+    assert.equal((await saved(o.id)).quote.price_inr, 5000);
+  }],
+  ["leaving while sending does not leave a sent screen", async () => {
+    const o = order();
+    const { page, see, button, type } = await open(`${REAL}/artisan/${o.id}`);
+    await page.getByRole("link", { name: "अपना दाम बताएँ" }).click();
+    await type("9000", "9");
+    await page.route("**/quote", async (route) => {
+      if (route.request().method() === "POST") await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    const sent = page.waitForResponse((r) => r.url().endsWith("/quote") && r.request().method() === "POST");
+    await button("हाँ").click();
+    await page.getByRole("link", { name: "वापस" }).click();
+    await sent;
+    await page.waitForTimeout(300);
+    await page.locator(`a[href="/artisan/${o.id}/quote"]`).filter({ visible: true }).click();
+    await see("दाम और दिन बोलिए");
+  }],
+  ["microphone blocked: message, typing offered", async () => {
+    const { see, button } = await open(quotePage(order()), { browser: blocked });
+    await button(START).click();
+    await see("माइक बंद है");
+    await button("लिखकर बताएँ").waitFor();
+  }],
+  ["recording can be cancelled: leaving turns the microphone off", async () => {
+    for (const leave of [(p) => p.getByRole("link", { name: "वापस" }), (p) => p.getByRole("button", { name: "लिखकर बताएँ" })]) {
+      const { page, button } = await open(quotePage(order()));
+      let uploads = 0;
+      page.on("request", (r) => { if (r.url().endsWith("/api/voice/quote")) uploads++; });
+      await page.evaluate(() => {
+        const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getUserMedia = async (c) => (window.stream = await real(c));
+      });
+      await button(START).click();
+      await button(STOP).waitFor();
+      assert.ok(await button("सुनें").isDisabled()); // or it would record its own voice
+      await leave(page).click();
+      await page.waitForTimeout(500);
+      assert.equal(await page.evaluate(() => window.stream.getTracks()[0].readyState), "ended");
+      assert.equal(uploads, 0);
+    }
+  }],
+  ["recording stops by itself after 20 seconds", async () => {
+    const { button } = await open(quotePage(order()));
+    await button(START).click();
+    await button(STOP).waitFor();
+    const started = Date.now();
+    await button(STOP).waitFor({ state: "detached", timeout: 25_000 });
+    const seconds = (Date.now() - started) / 1000;
+    assert.ok(seconds > 18 && seconds < 23, `${seconds} s`);
+  }],
+  ["recording never answered: message", async () => {
+    const { page, see, button } = await open(quotePage(order()));
+    await page.route("**/api/voice/quote", never);
+    await button(START).click();
+    await page.waitForTimeout(700);
+    await button(STOP).click();
+    await see("आवाज़ समझने की सेवा", { timeout: 35_000 });
+  }],
+  ["listen: phone voice when Sarvam fails, written message without one", async () => {
+    const o = order();
+    const down = (p) => p.route("**/api/voice/speak", (r) => r.fulfill({ status: 503, json: {} }));
+    const hindi = await open(`${REAL}/artisan/${o.id}`, { before: async (p) => { await p.addInitScript(phoneVoice("hi-IN")); await down(p); } });
+    await hindi.button("सुनें").click();
+    await hindi.button("बंद करें").waitFor();
+    assert.match((await hindi.page.evaluate(() => window.said)).at(-1), /18000 रुपये/);
+    const none = await open(`${REAL}/artisan/${o.id}`, { before: async (p) => { await p.addInitScript(phoneVoice("en-US")); await down(p); } });
+    await none.button("सुनें").click();
+    await none.see("आवाज़ अभी नहीं चल रही");
+  }],
+  ["loading, empty list, unknown order, no server", async () => {
+    const waiting = await open(`${REAL}/artisan`, { before: (p) => p.route("**/api/orders", never) });
+    await waiting.see("लोड हो रहा है");
+    await waiting.see("सर्वर नहीं मिल रहा", { timeout: 20_000 });
+    await waiting.shot("error-phone");
+    await waiting.page.unroute("**/api/orders");
+    await waiting.page.route("**/api/orders", (r) => r.fulfill({ json: [] }));
+    await waiting.button("फिर कोशिश करें").click();
+    await waiting.see("अभी कोई ऑर्डर नहीं");
+    await waiting.shot("empty-phone");
+    const unknown = await open(`${REAL}/artisan/nope`);
+    await unknown.see("यह ऑर्डर नहीं मिला");
+  }],
+  ["English is remembered, and no Hindi is left", async () => {
+    const o = order();
+    const { page, button } = await open(`${REAL}/artisan`);
+    await button("English").click();
+    for (const path of ["/artisan", `/artisan/${o.id}`, `/artisan/${o.id}/quote`]) {
+      await page.goto(REAL + path);
+      await button("हिन्दी").waitFor();
+      await page.waitForTimeout(500);
+      assert.doesNotMatch(await page.innerText("main"), /[\u0900-\u097f]/, path);
+    }
+    const noHindi = async () => assert.doesNotMatch(await page.innerText("main"), /[\u0900-\u097f]/);
+    await button("Type instead").click();
+    await button("Next").click();
+    await noHindi(); // the messages for empty fields
+    await page.fill("[name=price]", "9000");
+    await page.fill("[name=days]", "1");
+    await button("Next").click();
+    await page.getByText("1 day", { exact: true }).waitFor();
+    await noHindi();
+    await page.route("**/quote", (r) => (r.request().method() === "POST" ? r.abort() : r.continue()), { times: 1 });
+    await button("Yes").click();
+    await page.getByText("not sure the quote was sent").waitFor();
+    await noHindi();
+    await button("Yes").click();
+    await page.getByText("Price sent!").waitFor();
+    await noHindi();
+  }],
+  ["sample mode: labelled, full flow, no backend calls", async () => {
+    const calls = [];
+    const { page, see, button, shot } = await open(`${SAMPLE}/artisan`, {
+      before: async (p) => p.on("request", (r) => { if (r.url().includes("/api/")) calls.push(r.url()); }),
+    });
+    await see("ये असली ऑर्डर नहीं हैं");
+    await shot("list-phone");
+    await page.locator('a[href="/artisan/sample-1"]').click();
+    await see("13 किलो");
+    await see("अनुमान"); // the wool weight is an estimate
+    await shot("chart-detail-phone");
+    await page.getByRole("link", { name: "अपना दाम बताएँ" }).click();
+    await button(START).click();
+    await button(STOP).click();
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    assert.deepEqual(calls, []);
+  }],
+  ["contrast, labels and button sizes, on a phone and on a desktop", async () => {
+    for (const [name, size] of [["phone", PHONE], ["desktop", DESKTOP]]) {
+      const s = await open(`${SAMPLE}/artisan`, { size });
+      const check = async (screen) => {
+        await s.page.waitForTimeout(400);
+        await s.shot(`${screen}-${name}`);
+        await s.page.evaluate(AXE);
+        const found = await s.page.evaluate(() =>
+          window.axe.run({ runOnly: ["wcag2a", "wcag2aa"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].html}`)));
+        assert.deepEqual(found, [], `${screen} ${name}`);
+        const small = await s.page.locator("button, a, input").filter({ visible: true }).evaluateAll((all) =>
+          all.map((e) => [e.textContent, e.getBoundingClientRect().height]).filter(([, height]) => height < 44));
+        assert.deepEqual(small, [], `${screen} ${name}: too small to tap`);
+      };
+      await check("sample-list");
+      await s.page.locator('a[href="/artisan/sample-1"]').click();
+      await s.see("13 किलो");
+      await check("sample-detail");
+      await s.page.getByRole("link", { name: "अपना दाम बताएँ" }).click();
+      await s.button(START).waitFor();
+      await check("sample-speak");
+      await s.button("लिखकर बताएँ").click();
+      await s.button("आगे").click();
+      await check("sample-type");
+      await s.page.fill("[name=price]", "15000");
+      await s.page.fill("[name=days]", "20");
+      await s.button("आगे").click();
+      await check("sample-confirm");
+      await s.button("हाँ").click();
+      await s.see("दाम भेज दिया!");
+      await check("sample-sent");
+    }
+  }],
+];
+
+// Four at a time, so a normal laptop can keep up.
+const waiting = [...otherTests];
+const worker = async () => {
+  for (let next = waiting.shift(); next; next = waiting.shift()) await test(...next);
+};
+await Promise.all([voiceTests(), worker(), worker(), worker()]);
+await test("every recording that arrived is WebM", async () => {
+  const recordings = (await fetch(`${SARVAM}/calls`).then((r) => r.json())).filter((c) => c.recordingBytes);
+  assert.ok(recordings.length > 0 && recordings.every((r) => r.webm));
+});
+await test("no errors in the browser console", async () => assert.deepEqual(problems, []));
+
+console.log(`\n${passed} passed, ${failed} failed`);
+await allowed.close();
+await blocked.close();
+process.exit(failed || passed === 0 ? 1 : 0); // a wrong ONLY= must not look like success
