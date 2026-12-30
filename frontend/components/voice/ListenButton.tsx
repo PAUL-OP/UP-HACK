@@ -48,15 +48,15 @@ export function ListenButton({ text, disabled = false }: { text: string; disable
         type="button"
         onClick={onTap}
         disabled={disabled}
-        className={`flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border-2 border-amber-800 px-4 text-xl font-semibold disabled:opacity-40 ${
-          busy ? "bg-amber-800 text-white" : "bg-white text-amber-900"
+        className={`flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border-2 border-[var(--color-terracotta-dark)] px-4 text-xl font-semibold disabled:opacity-40 ${
+          busy ? "bg-[var(--color-terracotta-dark)] text-white" : "bg-ivory text-[var(--color-terracotta-dark)]"
         }`}
       >
         <span aria-hidden="true">{state === "playing" ? "⏹" : "🔊"}</span>
         {t(label)}
       </button>
       {state === "failed" && (
-        <p role="alert" className="mt-2 text-base text-red-800">{t("listenFailed")}</p>
+        <p role="alert" className="mt-2 text-base text-coral">{t("listenFailed")}</p>
       )}
     </div>
   );

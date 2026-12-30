@@ -19,21 +19,21 @@ function Frame({ children }: { children: ReactNode }) {
   const { language, setLanguage, t } = useLanguage();
   const other = language === "hi" ? "en" : "hi";
   return (
-    <div lang={language} className="min-h-dvh w-full bg-amber-50 text-stone-900">
+    <div lang={language} className="min-h-dvh w-full bg-parchment text-indigo-ink [font-family:var(--font-noto-sans-devanagari),var(--font-plus-jakarta-sans),sans-serif]">
       <div className="mx-auto max-w-md px-4 pb-10">
         <header className="flex items-center justify-between py-3">
-          <span className="text-xl font-bold text-amber-900">{t("appName")}</span>
+          <span className="text-xl font-bold text-[var(--color-terracotta-dark)]">{t("appName")}</span>
           <button
             type="button"
             lang={other}
             onClick={() => setLanguage(other)}
-            className="min-h-12 rounded-full border-2 border-amber-800 px-4 font-semibold text-amber-900"
+            className="min-h-12 rounded-full border-2 border-[var(--color-terracotta-dark)] px-4 font-semibold text-[var(--color-terracotta-dark)]"
           >
             {t("switchLanguage")}
           </button>
         </header>
         {USE_MOCKS && (
-          <p className="mb-3 rounded-xl bg-yellow-300 px-3 py-2 text-center font-semibold text-stone-950">
+          <p className="mb-3 rounded-xl bg-marigold px-3 py-2 text-center font-semibold text-indigo-ink">
             {t("sampleNotice")}
           </p>
         )}

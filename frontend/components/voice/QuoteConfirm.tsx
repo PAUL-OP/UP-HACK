@@ -22,18 +22,18 @@ export function QuoteConfirm({ price, days, sending, onYes, onNo, onCorrect }: P
   return (
     <div className="flex flex-col gap-5">
       <h2 className="text-center text-2xl font-bold">{t("confirmTitle")}</h2>
-      <dl className="rounded-3xl border-2 border-amber-800 bg-white p-5 text-center">
-        <dt className="text-xl text-stone-700">{t("fullPrice")}</dt>
+      <dl className="rounded-3xl border-2 border-[var(--color-terracotta-dark)] bg-ivory p-5 text-center">
+        <dt className="text-xl text-[var(--color-indigo-muted)]">{t("fullPrice")}</dt>
         <dd className="mt-1 text-5xl leading-tight font-extrabold break-words">₹{formatNumber(price)}</dd>
-        <dt className="mt-5 text-xl text-stone-700">{t("days")}</dt>
+        <dt className="mt-5 text-xl text-[var(--color-indigo-muted)]">{t("days")}</dt>
         <dd className="mt-1 text-5xl leading-tight font-extrabold"><Days days={days} /></dd>
       </dl>
       <ListenButton text={t("speechConfirm", { price, duration: duration(days) })} />
       <div className="grid grid-cols-2 gap-4">
-        <button type="button" onClick={onYes} disabled={sending} className={`${buttonStyle} bg-green-800`}>
+        <button type="button" onClick={onYes} disabled={sending} className={`${buttonStyle} bg-forest`}>
           {sending ? t("sending") : t("yes")}
         </button>
-        <button type="button" onClick={onNo} disabled={sending} className={`${buttonStyle} bg-red-800`}>
+        <button type="button" onClick={onNo} disabled={sending} className={`${buttonStyle} bg-coral`}>
           {t("no")}
         </button>
       </div>
@@ -41,7 +41,7 @@ export function QuoteConfirm({ price, days, sending, onYes, onNo, onCorrect }: P
         type="button"
         onClick={onCorrect}
         disabled={sending}
-        className="min-h-14 rounded-2xl border-2 border-stone-500 bg-white text-xl font-semibold disabled:opacity-60"
+        className="min-h-14 rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory text-xl font-semibold disabled:opacity-60"
       >
         <span aria-hidden="true">⌨️ </span>
         {t("correctByTyping")}

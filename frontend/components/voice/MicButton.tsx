@@ -146,7 +146,7 @@ export function MicButton({ ask, onHeard, onBusy }: Props) {
         onClick={state === "recording" ? stopRecording : startRecording}
         disabled={state === "starting" || state === "working"}
         className={`flex size-36 items-center justify-center rounded-full text-6xl text-white shadow-lg disabled:opacity-60 ${
-          state === "recording" ? "animate-pulse bg-red-700" : "bg-amber-800"
+          state === "recording" ? "animate-pulse bg-coral" : "bg-[var(--color-terracotta-dark)]"
         }`}
         aria-label={t(label[state])}
       >
@@ -154,9 +154,9 @@ export function MicButton({ ask, onHeard, onBusy }: Props) {
       </button>
       <p aria-live="polite" className="text-xl font-semibold">{t(label[state])}</p>
       {state === "recording" && (
-        <p className="text-lg text-stone-700">{t("secondsLeft", { seconds: secondsLeft })}</p>
+        <p className="text-lg text-[var(--color-indigo-muted)]">{t("secondsLeft", { seconds: secondsLeft })}</p>
       )}
-      {problem && <p role="alert" className="text-lg text-red-800">{t(problem)}</p>}
+      {problem && <p role="alert" className="text-lg text-coral">{t(problem)}</p>}
     </div>
   );
 }

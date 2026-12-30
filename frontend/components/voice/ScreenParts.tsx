@@ -10,7 +10,7 @@ import { useLanguage, type MessageKey } from "./language";
 export function BackLink({ href }: { href: string }) {
   const { t } = useLanguage();
   return (
-    <Link href={href} className="inline-flex min-h-12 items-center gap-2 text-lg font-semibold text-amber-900">
+    <Link href={href} className="inline-flex min-h-12 items-center gap-2 text-lg font-semibold text-[var(--color-terracotta-dark)]">
       <span aria-hidden="true">←</span>
       {t("back")}
     </Link>
@@ -25,12 +25,12 @@ export function Loading() {
 export function Problem({ message, onRetry }: { message: MessageKey; onRetry: () => void }) {
   const { t } = useLanguage();
   return (
-    <div role="alert" className="rounded-2xl border-2 border-red-800 bg-white p-5 text-center">
+    <div role="alert" className="rounded-2xl border-2 border-coral bg-ivory p-5 text-center">
       <p className="text-xl">{t(message)}</p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 min-h-14 w-full rounded-2xl bg-amber-800 text-xl font-bold text-white"
+        className="mt-4 min-h-14 w-full rounded-2xl bg-[var(--color-terracotta-dark)] text-xl font-bold text-white"
       >
         {t("retry")}
       </button>
@@ -49,8 +49,8 @@ export function Days({ days }: { days: number }) {
 }
 
 const STATUS: Record<Order["status"], { message: MessageKey; style: string }> = {
-  requested: { message: "statusRequested", style: "bg-amber-200 text-amber-950" },
-  quoted: { message: "statusQuoted", style: "bg-stone-200 text-stone-900" },
+  requested: { message: "statusRequested", style: "bg-marigold text-indigo-ink" },
+  quoted: { message: "statusQuoted", style: "bg-sand-wash text-indigo-ink" },
   accepted: { message: "statusAccepted", style: "bg-green-200 text-green-950" },
 };
 

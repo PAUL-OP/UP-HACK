@@ -15,6 +15,8 @@ export type Chart = {
   chart_id: string;
   preview_url: string;
   chart_url: string;
+  width_ft?: number; // not in older charts
+  length_ft?: number;
   grid_width: number;
   grid_height: number;
   total_knots: number;
@@ -143,6 +145,8 @@ const sampleOrders: Order[] = [
       chart_id: "sample-chart",
       preview_url: "",
       chart_url: "",
+      width_ft: 5,
+      length_ft: 7,
       grid_width: 480,
       grid_height: 672,
       total_knots: 322560,

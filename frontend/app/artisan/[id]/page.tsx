@@ -33,6 +33,9 @@ function Detail({ order }: { order: Order }) {
 
   // Say the same things that are written on the screen.
   const speech = [t("speechRequest", { budget: order.budget_inr, duration: duration(order.deadline_days) })];
+  if (chart?.width_ft && chart.length_ft) {
+    speech.push(t("speechSize", { width: formatNumber(chart.width_ft), length: formatNumber(chart.length_ft) }));
+  }
   if (chart) {
     speech.push(t(chart.is_estimate ? "speechDesignEstimate" : "speechDesign", { colours: chart.colours.length, kg: formatNumber(woolKg(chart)) }));
   }
@@ -54,7 +57,7 @@ function Detail({ order }: { order: Order }) {
 
       <ListenButton text={speech.join(" ")} />
 
-      <section className="rounded-2xl border border-stone-300 bg-white p-4">
+      <section className="rounded-2xl border border-sand-wash bg-ivory p-4">
         <h2 className="mb-2 text-xl font-semibold">{t("designTitle")}</h2>
         {chart ? <Design chart={chart} /> : <p className="text-lg">{t("designMissing")}</p>}
       </section>
@@ -76,7 +79,7 @@ function Detail({ order }: { order: Order }) {
       ) : (
         <Link
           href={`/artisan/${encodeURIComponent(order.id)}/quote`}
-          className="flex min-h-16 items-center justify-center rounded-2xl bg-amber-800 px-4 text-2xl font-bold text-white"
+          className="flex min-h-16 items-center justify-center rounded-2xl bg-[var(--color-terracotta-dark)] px-4 text-2xl font-bold text-white"
         >
           {t(quote ? "changeQuote" : "giveQuote")}
         </Link>
@@ -87,8 +90,8 @@ function Detail({ order }: { order: Order }) {
 
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-stone-300 bg-white p-4">
-      <dt className="text-base text-stone-700">{label}</dt>
+    <div className="rounded-2xl border border-sand-wash bg-ivory p-4">
+      <dt className="text-base text-[var(--color-indigo-muted)]">{label}</dt>
       <dd className="mt-1 text-2xl font-bold break-words">{value}</dd>
     </div>
   );
@@ -107,6 +110,11 @@ function Design({ chart }: { chart: Chart }) {
         />
       )}
       <dl className="flex flex-col gap-2 text-lg">
+        {chart.width_ft && chart.length_ft && (
+          <Row label={t("size")}>
+            {t("sizeValue", { width: formatNumber(chart.width_ft), length: formatNumber(chart.length_ft) })}
+          </Row>
+        )}
         <Row label={t("knots")}>
           {t("knotsValue", {
             width: chart.grid_width,
@@ -125,7 +133,7 @@ function Design({ chart }: { chart: Chart }) {
               <span
                 key={index}
                 aria-hidden="true"
-                className="inline-block size-6 rounded border border-stone-500"
+                className="inline-block size-6 rounded border border-[var(--color-indigo-muted)]"
                 style={{ backgroundColor: colour.hex }}
               />
             ))}
@@ -139,7 +147,7 @@ function Design({ chart }: { chart: Chart }) {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <dt className="text-stone-700">{label}</dt>
+      <dt className="text-[var(--color-indigo-muted)]">{label}</dt>
       <dd className="text-right font-semibold">{children}</dd>
     </div>
   );
