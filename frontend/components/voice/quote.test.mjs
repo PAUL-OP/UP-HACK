@@ -1,0 +1,159 @@
+// Run from the frontend folder, no packages needed (Node 22.18 or newer):
+//   node --test components/voice/quote.test.mjs
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import * as quote from "./quote.ts";
+
+const { MAX_DAYS, MAX_PRICE_INR, MIN_PRICE_INR, fill, formatNumber, isConfirmed, mergeDraft, readTypedNumber, whatToAsk } = quote;
+
+const load = (name) =>
+  JSON.parse(readFileSync(new URL(`../../messages/${name}.json`, import.meta.url), "utf8")).artisan;
+
+test("we ask only for what is missing", () => {
+  assert.equal(whatToAsk({ price: null, days: null }), "both");
+  assert.equal(whatToAsk({ price: 15000, days: null }), "days");
+  assert.equal(whatToAsk({ price: null, days: 20 }), "price");
+});
+
+test("price and days can be said one at a time", () => {
+  const none = { price: null, days: null };
+  const price = mergeDraft(none, { price: 15000, days: null });
+  assert.deepEqual(price, { price: 15000, days: null });
+  assert.deepEqual(mergeDraft(price, { price: null, days: 20 }), { price: 15000, days: 20 });
+  const days = mergeDraft(none, { price: null, days: 20 });
+  assert.deepEqual(mergeDraft(days, { price: 15000, days: null }), { price: 15000, days: 20 });
+});
+
+test("a follow-up fills only the field we asked for", () => {
+  assert.deepEqual(mergeDraft({ price: 15000, days: null }, { price: 500, days: 20 }), { price: 15000, days: 20 });
+  assert.deepEqual(mergeDraft({ price: null, days: 20 }, { price: 15000, days: 2 }), { price: 15000, days: 20 });
+});
+
+test("hearing nothing changes nothing, so a rejected quote cannot come back", () => {
+  for (const known of [{ price: 15000, days: 20 }, { price: 15000, days: null }, { price: null, days: null }]) {
+    assert.equal(mergeDraft(known, { price: null, days: null }), known); // the same object
+  }
+});
+
+test("an answer to the wrong question changes nothing", () => {
+  const price = { price: 15000, days: null };
+  for (const heard of [120, 16000]) {
+    assert.deepEqual(mergeDraft(price, { price: heard, days: null }), price);
+  }
+  const days = { price: null, days: 20 };
+  assert.deepEqual(mergeDraft(days, { price: null, days: 5 }), days);
+  assert.deepEqual(mergeDraft(days, { price: null, days: null }), days);
+});
+
+test("only the right order with the right numbers counts as sent", () => {
+  const good = { id: "a", status: "quoted", quote: { price_inr: 15000, days: 20 } };
+  assert.equal(isConfirmed(good, "a", 15000, 20), true);
+  for (const reply of [
+    null, {}, { ...good, id: "b" }, { ...good, status: "requested" }, { ...good, quote: null },
+    { ...good, quote: { price_inr: 1500, days: 20 } }, { ...good, quote: { price_inr: 15000, days: 2 } },
+  ]) {
+    assert.equal(isConfirmed(reply, "a", 15000, 20), false);
+  }
+});
+
+test("typed numbers", () => {
+  for (const text of ["15000", "15,000", "₹15,000", " १५००० "]) {
+    assert.equal(readTypedNumber(text, MIN_PRICE_INR, MAX_PRICE_INR), 15000);
+  }
+  for (const text of ["", "0", "-5", "1.5", "abc", "1e5", "10000001"]) {
+    assert.equal(readTypedNumber(text, MIN_PRICE_INR, MAX_PRICE_INR), null, text);
+  }
+  assert.equal(readTypedNumber("730", 1, MAX_DAYS), 730);
+  assert.equal(readTypedNumber("731", 1, MAX_DAYS), null);
+});
+
+test("numbers use Indian commas", () => {
+  assert.equal(formatNumber(150000), "1,50,000");
+  assert.equal(formatNumber(3.25), "3.3");
+});
+
+test("fill puts values in and leaves unknown names alone", () => {
+  assert.equal(fill("{days} दिन", { days: 20 }), "20 दिन");
+  assert.equal(fill("{x}"), "{x}");
+});
+
+test("Hindi and English have the same messages with the same values", () => {
+  const hi = load("hi");
+  const en = load("en");
+  assert.deepEqual(Object.keys(hi).sort(), Object.keys(en).sort());
+  const names = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
+  for (const key of Object.keys(hi)) {
+    assert.ok(hi[key].trim() && en[key].trim(), key);
+    assert.deepEqual(names(hi[key]), names(en[key]), key);
+  }
+});
+
+// ---------- all visible text lives in messages/ (AGENTS.md rule 7) ----------
+
+const sourceFiles = ["../../app/artisan/", "./"].flatMap((folder) => {
+  const base = new URL(folder, import.meta.url);
+  return readdirSync(base, { recursive: true })
+    .filter((name) => /\.tsx?$/.test(name) && !name.includes("browser-tests"))
+    .map((name) => ({ name, text: readFileSync(new URL(name.replaceAll("\\", "/"), base), "utf8") }));
+});
+// Comments may use Hindi examples; the screen never shows them.
+const withoutComments = (text) =>
+  text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+
+/** Words in the code that a person would see or hear. Plain patterns, so a review is still needed. */
+function writtenText(source) {
+  const code = withoutComments(source)
+    .replace("/[०-९]/g", "") // typed Hindi digits
+    .replace(/className=(\{`[^`]*`\}|"[^"]*")/g, "");
+  const words = String.raw`[^<>{}()=;"\x60]*[A-Za-z]{2,}[^<>{}()=;"\x60]*`;
+  const patterns = [
+    /[\u0900-\u097f]+/g, // any Hindi
+    /["'][A-Z][a-z]+(?:[ .,:!?…][^"']*)?["']/g, // "Yes", "Send quote"
+    /\b(?:aria-label|title|alt|placeholder|label|message|text)=\{?["'][^"']+["']/g,
+    new RegExp(`(?<![=\\s])>(?!\\s*:)(${words})<`, "g"), // <p>Send</p>
+    new RegExp(`(?<![=\\s])>(${words})\\{`, "g"), // <p>Price: {x}
+    new RegExp(`\\}(${words})</`, "g"), // {x} days</p>
+  ];
+  const found = patterns.flatMap((pattern) => [...code.matchAll(pattern)].map(([hit]) => hit));
+  for (const [whole] of code.matchAll(/`[^`]*`/g)) {
+    const text = whole.replace(/\$\{[^}]*\}/g, "§");
+    if (/§ [A-Za-z]{2,}|[A-Za-z]{2,}:? §/.test(text)) found.push(whole); // `${n} days`
+  }
+  return found;
+}
+
+test("no visible text is written in the code", () => {
+  assert.ok(sourceFiles.length >= 14, "the scan must find the screens");
+  const found = sourceFiles.flatMap(({ name, text }) => writtenText(text).map((hit) => `${name}: ${hit}`));
+  assert.deepEqual(found, []);
+});
+
+test("the scan finds text that is written in the code", () => {
+  for (const bad of [
+    "<p>Send quote</p>", "<p>Price: {x}</p>", "<p>{x} days</p>", '<p>{"Send quote"}</p>', "<p>Hello<br /></p>",
+    '<p>{a ? "Yes" : "No"}</p>', "<p>{`${n} days`}</p>", '<img alt="carpet" />', "<img alt='carpet' />",
+    '<img alt={"carpet"} />', '<Problem message="failed" />', "<p>नमूना</p>", 'return { transcript: "नमूना" };',
+  ]) {
+    assert.notDeepEqual(writtenText(bad), [], bad);
+  }
+  for (const good of ['<p className="text-xl font-bold">{t("yes")}</p>', "// नमूना", "const a = () => { go(); };"]) {
+    assert.deepEqual(writtenText(good), [], good);
+  }
+});
+
+test("every message is used", () => {
+  const code = sourceFiles.map((file) => withoutComments(file.text).replace(/name="\w+"/g, "")).join("\n");
+  assert.deepEqual(Object.keys(load("hi")).filter((key) => !code.includes(`"${key}"`)), []);
+});
+
+test("each language uses its own script", () => {
+  const en = load("en");
+  const hi = load("hi");
+  for (const key of Object.keys(en)) {
+    if (key === "switchLanguage" || key === "appName") continue; // a name, and the other language's name
+    assert.doesNotMatch(en[key], /[\u0900-\u097f]/, key);
+    assert.doesNotMatch(hi[key].replace(/\{\w+\}/g, ""), /[A-Za-z]/, key);
+  }
+});
