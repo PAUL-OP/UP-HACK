@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 30 Dec 2026, 06:47 PM IST
+Updated: 30 Dec 2026, 10:17 PM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -15,16 +15,21 @@ Updated: 30 Dec 2026, 06:47 PM IST
   weight is an estimate: 4.0 kg per square metre is our assumption.
 - Tested with the saved red medallion. Not tested with a live Gemini motif or on
   Render. Run the tests from `backend/` with `python -m pytest`.
+- `frontend/components/chart/`: `KnotChart` (carpet preview, close-up, "Open full
+  chart"), `CarpetPreview` and `WoolTable`. Used on the request page; the
+  passport page shows only the preview.
+  - Tested in Edge at 390 px with the real backend: chart, regenerate, failed
+    images, order, typed quote, accept, passport. No Gemini key, so the design was
+    the labelled sample motif. Not tested on a real phone.
+  - English text is at the top of each file, not yet in `messages/`.
 
 ## In progress
 ## Next step
-- Step 4: the `KnotChart` and `WoolTable` components in
-  `frontend/components/chart/`.
+- Step 5: a printable chart. Then the video and the README.
 
 ## Blocked or needed from others
-- Pranjal: fill `chart` in new orders with
-  `from app.chart.storage import load_chart`. It returns `None` if the chart is
-  unknown, so please answer 404 or 400 then.
+- Arihant: the motif picture on `/design` does not load with the real backend.
+  `motif_url` needs the API address in front.
 - Pranjal: chart images are on local disk, which Render wipes on each deploy.
   Supabase Storage would keep them.
 - Pranjal: motifs on a plain or transparent background. Photo backgrounds show up

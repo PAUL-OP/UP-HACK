@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
 import { ErrorBox } from "@/components/ui/ErrorBox";
 import { FolkDivider } from "@/components/ui/FolkDivider";
+import { KnotChart } from "@/components/chart/KnotChart";
+import { WoolTable } from "@/components/chart/WoolTable";
 
 export default function RequestPage() {
   const router = useRouter();
@@ -152,18 +154,8 @@ export default function RequestPage() {
                 <p className="text-sm text-slate-600">
                   <span className="font-medium">Estimated wool (estimate):</span> {chart.colours.reduce((s, c) => s + c.wool_kg, 0).toFixed(1)} kg
                 </p>
-                <p className="text-sm text-slate-600 break-all">
-                  <span className="font-medium">Chart preview:</span>{" "}
-                  <a href={chart.preview_url} target="_blank" rel="noreferrer" className="underline text-terracotta">
-                    {chart.preview_url}
-                  </a>
-                </p>
-                <p className="text-sm text-slate-600 break-all">
-                  <span className="font-medium">Chart file:</span>{" "}
-                  <a href={chart.chart_url} target="_blank" rel="noreferrer" className="underline text-terracotta">
-                    {chart.chart_url}
-                  </a>
-                </p>
+                <KnotChart chart={chart} />
+                <WoolTable chart={chart} />
               </div>
             </div>
           </Card>
