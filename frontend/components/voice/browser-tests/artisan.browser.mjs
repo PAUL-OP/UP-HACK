@@ -21,6 +21,10 @@ const only = process.env.ONLY; // ONLY="double tap" runs matching tests
 const post = (url, body) =>
   fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
 const saved = (id) => fetch(`${API}/api/orders/${id}`).then((r) => r.json());
+const savedQuote = async (id) => {
+  const { price_inr, days } = (await saved(id)).quote;
+  return { price_inr, days };
+};
 const browserOptions = (args) => ({
   ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" }),
   args: ["--use-fake-device-for-media-stream", "--autoplay-policy=user-gesture-required", ...args],
@@ -70,8 +74,7 @@ async function open(url, { browser = allowed, size = PHONE, before } = {}) {
 
 const orders = [];
 for (let i = 0; i < 40; i++) {
-  // One by one: the local order file loses orders that arrive together.
-  orders.push(await post(`${API}/api/orders`, { chart_id: "test", budget_inr: 18000, deadline_days: 30 }));
+  orders.push(await post(`${API}/api/orders`, { chart_id: process.env.CHART_ID, budget_inr: 18000, deadline_days: 30 }));
 }
 const order = () => orders.pop();
 const quotePage = (o) => `${REAL}/artisan/${o.id}/quote`;
@@ -117,7 +120,7 @@ async function voiceTests() {
     await button("हाँ").click();
     await see("दाम भेज दिया!");
     await shot("sent-phone");
-    assert.deepEqual((await saved(o.id)).quote, { price_inr: 15000, days: 20 });
+    assert.deepEqual(await savedQuote(o.id), { price_inr: 15000, days: 20 });
   });
 
   await test("a quote can be changed later, and starts fresh", async () => {
@@ -132,7 +135,7 @@ async function voiceTests() {
     await see("₹16,000");
     await button("हाँ").click();
     await see("दाम भेज दिया!");
-    assert.deepEqual((await saved(o.id)).quote, { price_inr: 16000, days: 21 });
+    assert.deepEqual(await savedQuote(o.id), { price_inr: 16000, days: 21 });
   });
 
   await test("नहीं clears a spoken quote, and it can be recorded again", async () => {
@@ -158,7 +161,7 @@ async function voiceTests() {
     await see("25 दिन");
     await button("हाँ").click();
     await see("दाम भेज दिया!");
-    assert.deepEqual((await saved(o.id)).quote, { price_inr: 15000, days: 25 });
+    assert.deepEqual(await savedQuote(o.id), { price_inr: 15000, days: 25 });
   });
 
   await test("follow-up questions: only the asked value can change", async () => {
@@ -195,7 +198,7 @@ async function voiceTests() {
     await see("₹17,000");
     await button("हाँ").click();
     await see("दाम भेज दिया!");
-    assert.deepEqual((await saved(o.id)).quote, { price_inr: 17000, days: 20 });
+    assert.deepEqual(await savedQuote(o.id), { price_inr: 17000, days: 20 });
   });
 
   await test("a refused typed quote does not come back by voice", async () => {
@@ -227,7 +230,7 @@ async function voiceTests() {
     await see("₹16,000");
     await button("हाँ").click();
     await see("दाम भेज दिया!");
-    assert.deepEqual((await saved(o.id)).quote, { price_inr: 16000, days: 22 });
+    assert.deepEqual(await savedQuote(o.id), { price_inr: 16000, days: 22 });
   });
 }
 
@@ -261,7 +264,7 @@ const otherTests = [
     await button("हाँ").click();
     await see("दाम भेज दिया!");
     assert.equal((await saved(a.id)).quote, null);
-    assert.deepEqual((await saved(b.id)).quote, { price_inr: 7000, days: 7 });
+    assert.deepEqual(await savedQuote(b.id), { price_inr: 7000, days: 7 });
   }],
   ["moving between orders inside the app keeps nothing from the first", async () => {
     const [a, b] = [order(), order()];
@@ -284,7 +287,7 @@ const otherTests = [
     await button("हाँ").click();
     await see("दाम भेज दिया!");
     assert.equal((await saved(a.id)).quote, null);
-    assert.deepEqual((await saved(b.id)).quote, { price_inr: 7000, days: 7 });
+    assert.deepEqual(await savedQuote(b.id), { price_inr: 7000, days: 7 });
   }],
   ["a typed price that is too small is refused", async () => {
     const { see, type, count } = await open(quotePage(order()));
@@ -498,12 +501,12 @@ const otherTests = [
   }],
 ];
 
-// Four at a time, so a normal laptop can keep up.
+// Three at a time, so a normal laptop can keep up.
 const waiting = [...otherTests];
 const worker = async () => {
   for (let next = waiting.shift(); next; next = waiting.shift()) await test(...next);
 };
-await Promise.all([voiceTests(), worker(), worker(), worker()]);
+await Promise.all([voiceTests(), worker(), worker()]);
 await test("every recording that arrived is WebM", async () => {
   const recordings = (await fetch(`${SARVAM}/calls`).then((r) => r.json())).filter((c) => c.recordingBytes);
   assert.ok(recordings.length > 0 && recordings.every((r) => r.webm));

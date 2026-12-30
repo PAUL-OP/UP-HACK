@@ -9,7 +9,7 @@ import * as quote from "./quote.ts";
 const { MAX_DAYS, MAX_PRICE_INR, MIN_PRICE_INR, fill, formatNumber, isConfirmed, mergeDraft, readTypedNumber, whatToAsk } = quote;
 
 const load = (name) =>
-  JSON.parse(readFileSync(new URL(`../../messages/${name}.json`, import.meta.url), "utf8")).artisan;
+  JSON.parse(readFileSync(new URL(`../../messages/${name}.json`, import.meta.url), "utf8"));
 
 test("we ask only for what is missing", () => {
   assert.equal(whatToAsk({ price: null, days: null }), "both");
@@ -84,9 +84,13 @@ test("Hindi and English have the same messages with the same values", () => {
   const en = load("en");
   assert.deepEqual(Object.keys(hi).sort(), Object.keys(en).sort());
   const names = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
-  for (const key of Object.keys(hi)) {
-    assert.ok(hi[key].trim() && en[key].trim(), key);
-    assert.deepEqual(names(hi[key]), names(en[key]), key);
+  for (const section of Object.keys(hi)) {
+    assert.deepEqual(Object.keys(hi[section]).sort(), Object.keys(en[section]).sort(), section);
+    for (const key of Object.keys(hi[section])) {
+      const [a, b] = [hi[section][key], en[section][key]];
+      assert.ok(a.trim() && b.trim(), `${section}.${key}`);
+      assert.deepEqual(names(a), names(b), `${section}.${key}`);
+    }
   }
 });
 
@@ -95,7 +99,7 @@ test("Hindi and English have the same messages with the same values", () => {
 const sourceFiles = ["../../app/artisan/", "./"].flatMap((folder) => {
   const base = new URL(folder, import.meta.url);
   return readdirSync(base, { recursive: true })
-    .filter((name) => /\.tsx?$/.test(name) && !name.includes("browser-tests"))
+    .filter((name) => /\.tsx?$/.test(name) && !/browser-tests|^(wool|opportunities)/.test(name)) // teammates' pages
     .map((name) => ({ name, text: readFileSync(new URL(name.replaceAll("\\", "/"), base), "utf8") }));
 });
 // Comments may use Hindi examples; the screen never shows them.
@@ -145,15 +149,18 @@ test("the scan finds text that is written in the code", () => {
 
 test("every message is used", () => {
   const code = sourceFiles.map((file) => withoutComments(file.text).replace(/name="\w+"/g, "")).join("\n");
-  assert.deepEqual(Object.keys(load("hi")).filter((key) => !code.includes(`"${key}"`)), []);
+  assert.deepEqual(Object.keys(load("hi").artisan).filter((key) => !code.includes(`"${key}"`)), []);
 });
 
 test("each language uses its own script", () => {
   const en = load("en");
   const hi = load("hi");
-  for (const key of Object.keys(en)) {
-    if (key === "switchLanguage" || key === "appName") continue; // a name, and the other language's name
-    assert.doesNotMatch(en[key], /[\u0900-\u097f]/, key);
-    assert.doesNotMatch(hi[key].replace(/\{\w+\}/g, ""), /[A-Za-z]/, key);
+  for (const section of Object.keys(en)) {
+    for (const key of Object.keys(en[section])) {
+      if (key === "switchLanguage" || key === "appName") continue; // a name, and the other language's name
+      assert.doesNotMatch(en[section][key], /[\u0900-\u097f]/, `${section}.${key}`);
+      const text = hi[section][key].replace(/\{\w+\}|\b(QR|JPG|PNG|MB)\b/g, "");
+      assert.doesNotMatch(text, /[A-Za-z]/, `${section}.${key}`);
+    }
   }
 });

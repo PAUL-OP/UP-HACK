@@ -1,64 +1,82 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 import en from "../../messages/en.json";
 import hi from "../../messages/hi.json";
 import { fill } from "./quote";
+import { storedValue } from "./stored";
+
+// One language for the whole site. No provider is needed: any client component
+// can call useText("status") and gets the text of that part of messages/*.json.
 
 export type Language = "hi" | "en";
-export type MessageKey = keyof typeof hi.artisan;
+type Messages = typeof hi;
+export type Section = keyof Messages;
+export type KeyOf<S extends Section> = keyof Messages[S] & string;
+export type MessageKey = KeyOf<"artisan">;
+type Values = Record<string, string | number>;
 
-const MESSAGES: Record<Language, Record<MessageKey, string>> = {
-  hi: hi.artisan,
-  en: en.artisan,
-};
-const STORAGE_KEY = "kalasetu-artisan-language";
+const MESSAGES: Record<Language, Messages> = { hi, en }; // a missing text is a type error
+const choice = storedValue<Language>("kalasetu-language", (raw) => (raw === "hi" || raw === "en" ? raw : null));
+
+export function setLanguage(language: Language) {
+  choice.set(language, language);
+}
 
 /** One message in the given language, for code that is not a component. */
 export function messageIn(language: Language, key: MessageKey): string {
-  return MESSAGES[language][key];
+  return MESSAGES[language].artisan[key];
 }
 
-type LanguageValue = {
-  language: Language;
-  setLanguage: (language: Language) => void;
-  t: (key: MessageKey, values?: Record<string, string | number>) => string;
-};
+/** Until someone chooses, artisan pages are in Hindi and customer pages in English. */
+function useCurrentLanguage(): Language {
+  const start = usePathname()?.startsWith("/artisan") ? "hi" : "en";
+  return choice.use() ?? start;
+}
 
-const LanguageContext = createContext<LanguageValue | null>(null);
-
-/** Artisan screens start in Hindi. The choice is remembered on this phone. */
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setCurrent] = useState<Language>("hi");
-
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(STORAGE_KEY) === "en") setCurrent("en");
-    } catch {
-      // Storage can be blocked. Hindi still works.
-    }
-  }, []);
-
-  function setLanguage(next: Language) {
-    setCurrent(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Not remembered, but the screen still changes.
-    }
-  }
-
-  const value: LanguageValue = {
+/** const { t } = useText("status");  t("title")  t("daysValue", { days: 20 }) */
+export function useText<S extends Section>(section: S) {
+  const language = useCurrentLanguage();
+  const messages = MESSAGES[language][section] as Record<string, string>;
+  return {
     language,
     setLanguage,
-    t: (key, values) => fill(MESSAGES[language][key], values),
+    t: (key: KeyOf<S>, values?: Values) => fill(messages[key], values),
   };
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
-export function useLanguage(): LanguageValue {
-  const value = useContext(LanguageContext);
-  if (!value) throw new Error("useLanguage must be used inside LanguageProvider");
-  return value;
+/** The same for the artisan screens. */
+export function useLanguage() {
+  return useText("artisan");
+}
+
+/** "Dark brown 2" -> "गहरा भूरा 2". The backend names colours in English. */
+export function useColourName() {
+  const { language } = useText("common");
+  const words = MESSAGES[language].colourWords as Record<string, string>;
+  return (name: string) =>
+    language === "en" ? name : name.split(" ").map((word) => words[word.toLowerCase()] ?? word).join(" ");
+}
+
+/** Shows the other language. Put it once in the header of every page. */
+export function LanguageButton({ className = "" }: { className?: string }) {
+  const { language, t } = useText("common");
+  const other = language === "hi" ? "en" : "hi";
+
+  useEffect(() => {
+    document.documentElement.lang = language; // for screen readers and translation tools
+  }, [language]);
+
+  return (
+    <button
+      type="button"
+      lang={other}
+      onClick={() => setLanguage(other)}
+      className={`min-h-12 rounded-full border-2 border-[var(--color-terracotta-dark)] bg-ivory px-4 font-semibold text-[var(--color-terracotta-dark)] ${className}`}
+    >
+      {t("switchLanguage")}
+    </button>
+  );
 }

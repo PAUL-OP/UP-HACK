@@ -126,7 +126,8 @@ try {
   await shot(artisan, "10-confirm");
   await artisan.getByRole("button", { name: "हाँ" }).click();
   await artisan.getByText("दाम भेज दिया!").waitFor();
-  assert.deepEqual((await order(id)).quote, { price_inr: 15000, days: 20 });
+  const sent = (await order(id)).quote;
+  assert.deepEqual([sent.price_inr, sent.days], [15000, 20]);
   report(true, "10 quote confirmed and saved on the same order");
 
   await customer.getByText("Quote Received").waitFor();

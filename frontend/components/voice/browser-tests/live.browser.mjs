@@ -73,7 +73,7 @@ async function test(name, body) {
     console.log("FAIL ", name, "\n     ", error.message.slice(0, 500));
   }
 }
-const newOrder = async () => (await (await post(`${API}/api/orders`, { chart_id: "live", budget_inr: 18000, deadline_days: 30 })).json()).id;
+const newOrder = async () => (await (await post(`${API}/api/orders`, { chart_id: process.env.CHART_ID, budget_inr: 18000, deadline_days: 30 })).json()).id;
 const saved = async (id) => (await fetch(`${API}/api/orders/${id}`)).json();
 
 console.log("Kind of test: SYNTHETIC speech, real Sarvam, desktop Chrome\n");
@@ -91,7 +91,8 @@ await test("voice quote reaches the order, both numbers are read aloud", async (
     await page.getByRole("button", { name: "हाँ" }).click();
     await page.getByText("दाम भेज दिया!").waitFor();
   });
-  assert.deepEqual((await saved(id)).quote, { price_inr: 15500, days: 25 });
+  const { price_inr, days } = (await saved(id)).quote;
+  assert.deepEqual({ price_inr, days }, { price_inr: 15500, days: 25 });
 });
 
 await test("extra charge: asks for the full price, sends nothing", async () => {

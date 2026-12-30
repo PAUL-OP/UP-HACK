@@ -1,0 +1,1929 @@
+diff --git a/frontend/app/accept/[id]/page.tsx b/frontend/app/accept/[id]/page.tsx
+index 47fc849..ae30179 100644
+--- a/frontend/app/accept/[id]/page.tsx
++++ b/frontend/app/accept/[id]/page.tsx
+@@ -17,8 +17,11 @@ import {
+   RugCorner,
+   Skeleton,
+ } from "@/components/ui";
++import { useText } from "@/components/voice/language";
+ 
+ export default function AcceptPage() {
++  const { t } = useText("accept");
++  const { t: c } = useText("common");
+   const params = useParams<{ id: string }>();
+   const router = useRouter();
+   const { state, dispatch } = useOrderState();
+@@ -33,7 +36,7 @@ export default function AcceptPage() {
+         if ("error" in result) {
+           dispatch({
+             type: "setError",
+-            payload: result.error || "Failed to fetch order",
++            payload: t("failed"),
+           });
+         } else {
+           setLocalOrder(result);
+@@ -42,6 +45,7 @@ export default function AcceptPage() {
+       };
+       fetchOrder();
+     }
++    // eslint-disable-next-line react-hooks/exhaustive-deps -- t only changes the wording
+   }, [params.id, state.order, dispatch]);
+ 
+   // Update local order when state order changes
+@@ -62,7 +66,7 @@ export default function AcceptPage() {
+       if ("error" in result) {
+         dispatch({
+           type: "setError",
+-          payload: result.error || "Failed to accept order",
++          payload: t("failed"),
+         });
+         setShowConfirmation(false);
+       } else {
+@@ -71,7 +75,7 @@ export default function AcceptPage() {
+         router.push(`/passport/${result.id}`);
+       }
+     } catch {
+-      dispatch({ type: "setError", payload: "Unable to accept order" });
++      dispatch({ type: "setError", payload: t("failed") });
+       setShowConfirmation(false);
+     }
+   };
+@@ -93,7 +97,7 @@ export default function AcceptPage() {
+             <Skeleton className="h-4 w-56 mx-auto" />
+             <Skeleton className="h-12 w-full" />
+             <p className="text-center text-xs text-indigo-muted">
+-              Loading order...
++              {t("loading")}
+             </p>
+           </Card>
+         </main>
+@@ -104,6 +108,7 @@ export default function AcceptPage() {
+ 
+   const order = localOrder;
+ 
++  const days = order.quote?.days ?? order.deadline_days;
+   // Calculate savings
+   const savings =
+     order.quote && order.quote.price_inr < order.budget_inr
+@@ -122,12 +127,12 @@ export default function AcceptPage() {
+           {/* Heading */}
+           <div className="text-center space-y-1.5 animate-fade-up">
+             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
+-              Accept Order
++              {t("title")}
+             </h1>
+             <p className="text-sm text-indigo-muted">
+-              Review the artisan&apos;s quote before{" "}
++              {t("introStart")}{" "}
+               <span className="italic font-display font-semibold text-peacock-dark text-[15px]">
+-                weaving begins
++                {t("introEnd")}
+               </span>
+             </p>
+           </div>
+@@ -144,17 +149,17 @@ export default function AcceptPage() {
+ 
+               <div className="space-y-1.5">
+                 <h2 className="text-2xl font-display font-bold text-indigo">
+-                  Ready to Accept?
++                  {t("readyTitle")}
+                 </h2>
+                 <p className="text-sm text-indigo-muted">
+-                  An artisan will begin weaving your carpet once you confirm.
++                  {t("readyText")}
+                 </p>
+               </div>
+ 
+               <div className="grid grid-cols-2 gap-3 pt-1">
+                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                    Quoted Price
++                    {t("price")}
+                   </p>
+                   <p className="text-xl font-bold text-indigo tabular-nums mt-0.5">
+                     ₹{(order.quote?.price_inr ?? order.budget_inr).toLocaleString()}
+@@ -162,10 +167,10 @@ export default function AcceptPage() {
+                 </div>
+                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                    Duration
++                    {t("duration")}
+                   </p>
+                   <p className="text-xl font-bold text-indigo tabular-nums mt-0.5">
+-                    {order.quote?.days ?? order.deadline_days} days
++                    {c(days === 1 ? "oneDay" : "daysValue", { days: days })}
+                   </p>
+                 </div>
+               </div>
+@@ -173,7 +178,7 @@ export default function AcceptPage() {
+               {savings > 0 && (
+                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-marigold text-indigo text-xs font-bold tabular-nums border border-marigold-dark/40 shadow-sm">
+                   <Sparkles className="w-3.5 h-3.5" />
+-                  You save ₹{savings.toLocaleString()} under budget
++                  {t("saveUnder", { amount: savings.toLocaleString("en-IN") })}
+                 </div>
+               )}
+             </Card>
+@@ -181,7 +186,7 @@ export default function AcceptPage() {
+ 
+           {state.error && (
+             <ErrorBox
+-              title="Error accepting order"
++              title={t("failedTitle")}
+               message={state.error}
+               onRetry={handleAccept}
+             />
+@@ -191,25 +196,25 @@ export default function AcceptPage() {
+             <div className="animate-stamp-in">
+               <Card variant="framed" className="p-6 text-center space-y-4">
+                 <h3 className="text-xl font-display font-bold text-indigo">
+-                  Confirm Acceptance
++                  {t("confirmTitle")}
+                 </h3>
+                 <p className="text-sm text-indigo-muted tabular-nums leading-relaxed">
+-                  Price:{" "}
++                  {t("priceLabel")}{" "}
+                   <strong className="text-indigo">
+                     ₹
+                     {order.quote?.price_inr.toLocaleString() ||
+                       order.budget_inr.toLocaleString()}
+                   </strong>
+                   <br />
+-                  Duration:{" "}
++                  {t("durationLabel")}{" "}
+                   <strong className="text-indigo">
+-                    {order.quote?.days} days
++                    {c(days === 1 ? "oneDay" : "daysValue", { days: days })}
+                   </strong>
+                 </p>
+ 
+                 {savings > 0 && (
+                   <p className="text-peacock-dark font-bold text-sm tabular-nums">
+-                    You save ₹{savings.toLocaleString()}
++                    {t("save", { amount: savings.toLocaleString("en-IN") })}
+                   </p>
+                 )}
+ 
+@@ -219,7 +224,7 @@ export default function AcceptPage() {
+                     onClick={handleCancel}
+                     className="flex-1"
+                   >
+-                    Cancel
++                    {t("cancel")}
+                   </Button>
+                   <Button
+                     variant="accept"
+@@ -230,7 +235,7 @@ export default function AcceptPage() {
+                     className="flex-[1.4] font-body-hindi"
+                   >
+                     <Check className="w-4 h-4" strokeWidth={2.6} />
+-                    हाँ, स्वीकार करें
++                    {t("confirm")}
+                   </Button>
+                 </div>
+               </Card>
+@@ -247,7 +252,7 @@ export default function AcceptPage() {
+                 disabled={state.isLoading || order.status !== "quoted"}
+               >
+                 <Check className="w-5 h-5" strokeWidth={2.6} />
+-                {state.isLoading ? "Processing..." : "हाँ (Accept)"}
++                {state.isLoading ? t("processing") : t("accept")}
+               </Button>
+             </div>
+           )}
+@@ -257,10 +262,10 @@ export default function AcceptPage() {
+           <div className="animate-fade-up stagger-3">
+             <Card variant="sand" className="p-4 text-center space-y-1">
+               <h3 className="font-display font-bold text-base text-indigo">
+-                By accepting
++                {t("noteTitle")}
+               </h3>
+               <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
+-                You agree to the quoted price and deadline. The artisan will begin weaving and your QR Passport will be issued.
++                {t("note")}
+               </p>
+             </Card>
+           </div>
+diff --git a/frontend/app/design/page.tsx b/frontend/app/design/page.tsx
+index acc73ed..65c8428 100644
+--- a/frontend/app/design/page.tsx
++++ b/frontend/app/design/page.tsx
+@@ -20,8 +20,11 @@ import {
+   RugCorner,
+   RugFringe,
+ } from "@/components/ui";
++import { useText } from "@/components/voice/language";
+ 
+ export default function DesignPage() {
++  const { t } = useText("design");
++  const { t: c } = useText("common");
+   const router = useRouter();
+   const { state, dispatch } = useOrderState();
+   const [imgFailed, setImgFailed] = useState(false);
+@@ -54,7 +57,7 @@ export default function DesignPage() {
+     } catch {
+       dispatch({
+         type: "setError",
+-        payload: "Failed to generate chart. Please try again.",
++        payload: t("failed"),
+       });
+     } finally {
+       dispatch({ type: "setLoader", payload: false });
+@@ -82,14 +85,14 @@ export default function DesignPage() {
+             </div>
+             <div className="space-y-1">
+               <h1 className="font-display font-bold text-xl text-indigo">
+-                No motif selected
++                {t("noMotif")}
+               </h1>
+               <p className="text-sm text-indigo-muted">
+-                Please upload a photo first so we can extract your carpet motif.
++                {t("noMotifText")}
+               </p>
+             </div>
+             <Button onClick={handleBack} className="w-full">
+-              Go Back
++              {c("goBack")}
+             </Button>
+           </Card>
+         </main>
+@@ -100,6 +103,7 @@ export default function DesignPage() {
+ 
+   // A saved result did not come from this photo, so make no claims about it.
+   const isSaved = motif.source === "saved";
++  const name = isSaved ? t("savedName") : motif.motif_name;
+   const confidencePct = Math.round(motif.confidence * 100);
+ 
+   return (
+@@ -114,13 +118,13 @@ export default function DesignPage() {
+           {/* Editorial heading */}
+           <div className="text-center space-y-2 animate-fade-up">
+             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
+-              Is this your{" "}
+-              <span className="italic text-rani font-semibold">design?</span>
++              {t("titleStart")}{" "}
++              <span className="italic text-rani font-semibold">{t("titleEnd")}</span>
+             </h1>
+             {!isSaved && (
+               <p className="text-sm text-indigo-muted">
+                 <span className="marigold-swipe animate-swipe-reveal stagger-1 font-display italic font-semibold text-indigo">
+-                  Extracted cleanly for weaving
++                  {t("extracted")}
+                 </span>
+               </p>
+             )}
+@@ -138,14 +142,14 @@ export default function DesignPage() {
+                 {imgFailed || !motif.motif_url ? (
+                   <ErrorBox
+                     className="text-left"
+-                    message="The motif picture could not be loaded."
++                    message={t("pictureFailed")}
+                     onRetry={motif.motif_url ? () => setImgFailed(false) : undefined}
+                   />
+                 ) : (
+                   <div className="relative mx-auto w-52 h-52 sm:w-56 sm:h-56 rounded-xl overflow-hidden border-[1.5px] border-sand-border bg-parchment p-2 shadow-inner">
+                     <Image
+                       src={imageUrl(motif.motif_url)}
+-                      alt={motif.motif_name}
++                      alt={name}
+                       width={224}
+                       height={224}
+                       unoptimized
+@@ -157,14 +161,14 @@ export default function DesignPage() {
+ 
+                 <div className="space-y-2">
+                   <h2 className="text-2xl font-display font-bold text-indigo">
+-                    {motif.motif_name}
++                    {name}
+                   </h2>
+ 
+                   {!isSaved && (
+                     <>
+                       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-peacock-soft border border-peacock/30 text-xs font-bold text-peacock-dark tabular-nums">
+                         <Sparkles className="w-3.5 h-3.5" strokeWidth={2.2} />
+-                        <span>Confidence: {confidencePct}%</span>
++                        <span>{t("confidence", { percent: confidencePct })}</span>
+                       </div>
+ 
+                       {/* Smooth confidence bar */}
+@@ -184,7 +188,7 @@ export default function DesignPage() {
+ 
+           {state.error && (
+             <ErrorBox
+-              title="Could not generate chart"
++              title={t("failedTitle")}
+               message={state.error}
+               onRetry={handleMakeChart}
+             />
+@@ -198,7 +202,7 @@ export default function DesignPage() {
+               className="flex-1"
+             >
+               <RefreshCw className="w-4 h-4" strokeWidth={2.2} />
+-              Try another
++              {t("tryAnother")}
+             </Button>
+             <Button
+               variant="primary"
+@@ -207,7 +211,7 @@ export default function DesignPage() {
+               className="flex-[1.2]"
+             >
+               <Check className="w-4 h-4" strokeWidth={2.5} />
+-              {state.isLoading ? "Generating..." : "Yes, this is fine"}
++              {state.isLoading ? t("generating") : t("yes")}
+             </Button>
+           </div>
+ 
+@@ -217,13 +221,13 @@ export default function DesignPage() {
+           <div className="animate-fade-up stagger-4">
+             <Card variant="sand" className="p-4 sm:p-5">
+               <h3 className="font-display font-bold text-base text-indigo text-center mb-3">
+-                How it works
++                {t("howTitle")}
+               </h3>
+               <ol className="space-y-2.5 text-xs sm:text-sm text-indigo-muted">
+                 {[
+-                  "We map this motif into a weave-ready knot chart grid.",
+-                  "Our code counts every knot per colour accurately.",
+-                  "We estimate wool weight so artisans can quote fairly.",
++                  t("how1"),
++                  t("how2"),
++                  t("how3"),
+                 ].map((line, i) => (
+                   <li key={i} className="flex items-start gap-2.5">
+                     <span className="shrink-0 w-5 h-5 rounded-full bg-terracotta text-ivory text-[10px] font-bold flex items-center justify-center mt-0.5">
+diff --git a/frontend/app/globals.css b/frontend/app/globals.css
+index 1f24302..ecbb696 100644
+--- a/frontend/app/globals.css
++++ b/frontend/app/globals.css
+@@ -73,11 +73,11 @@
+ 
+ @layer utilities {
+   .font-display {
+-    font-family: var(--font-playfair-display), Georgia, serif;
++    font-family: var(--font-playfair-display), var(--font-noto-sans-devanagari), Georgia, serif;
+   }
+ 
+   .font-body {
+-    font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
++    font-family: var(--font-plus-jakarta-sans), var(--font-noto-sans-devanagari), system-ui, -apple-system, sans-serif;
+   }
+ 
+   .font-body-hindi {
+@@ -350,7 +350,7 @@ html {
+ body {
+   background: var(--color-parchment);
+   color: var(--color-indigo);
+-  font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
++  font-family: var(--font-plus-jakarta-sans), var(--font-noto-sans-devanagari), system-ui, -apple-system, sans-serif;
+   line-height: 1.5;
+   min-height: 100dvh;
+   margin: 0;
+diff --git a/frontend/app/page.tsx b/frontend/app/page.tsx
+index 053096d..6fd2154 100644
+--- a/frontend/app/page.tsx
++++ b/frontend/app/page.tsx
+@@ -28,8 +28,11 @@ import {
+   RugCorner,
+   RugFringe,
+ } from "@/components/ui";
++import { useText } from "@/components/voice/language";
+ 
+ export default function UploadPage() {
++  const { t } = useText("upload");
++  const { t: c } = useText("common");
+   const router = useRouter();
+   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+@@ -84,7 +87,7 @@ export default function UploadPage() {
+       if ("error" in result) {
+         dispatch({
+           type: "setError",
+-          payload: result.error || "Failed to upload image",
++          payload: t("failed"),
+         });
+       } else {
+         dispatch({ type: "setMotif", payload: result });
+@@ -93,7 +96,7 @@ export default function UploadPage() {
+         router.push("/design");
+       }
+     } catch {
+-      dispatch({ type: "setError", payload: "Unable to process image" });
++      dispatch({ type: "setError", payload: t("failed") });
+     } finally {
+       dispatch({ type: "setLoader", payload: false });
+     }
+@@ -128,22 +131,22 @@ export default function UploadPage() {
+           <section className="text-center space-y-3 animate-fade-up">
+             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ivory/90 border border-sand-border shadow-heritage text-[11px] font-bold uppercase tracking-[0.1em] text-terracotta">
+               <LotusGlyph className="w-3.5 h-3.5" color="#D95B32" />
+-              <span>Indian Carpet Craft Studio</span>
++              <span>{t("studio")}</span>
+             </div>
+ 
+             <h1 className="font-display font-bold text-[34px] sm:text-[42px] leading-[1.08] tracking-[-0.02em] text-indigo text-balance">
+-              Upload Your{" "}
++              {t("titleStart")}{" "}
+               <span className="block italic text-rani font-semibold mt-0.5">
+-                Heritage Motif.
++                {t("titleEnd")}
+               </span>
+             </h1>
+ 
+             <FolkDivider activeColor="marigold" className="my-2 max-w-[200px] mx-auto" />
+ 
+             <p className="text-[15px] text-indigo-muted leading-relaxed max-w-xs mx-auto">
+-              Share a photo of a carving or pattern —{" "}
++              {t("introStart")}{" "}
+               <span className="marigold-swipe animate-swipe-reveal stagger-2 font-display italic font-semibold text-indigo text-[16px] mt-1">
+-                we&apos;ll find the main motif
++                {t("introEnd")}
+               </span>
+             </p>
+ 
+@@ -151,13 +154,13 @@ export default function UploadPage() {
+             <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo text-ivory px-4 py-1.5 text-xs font-bold tracking-wide shadow-[0_2px_0_rgba(16,18,47,0.45)]">
+                 <span className="w-1.5 h-1.5 rounded-full bg-marigold" />
+-                I am a customer
++                {c("customer")}
+               </span>
+               <Link
+                 href="/artisan"
+                 className="inline-flex items-center gap-1.5 rounded-full bg-ivory text-indigo border-[1.5px] border-indigo/70 px-4 py-1.5 text-xs font-bold font-body-hindi hover:bg-marigold-soft hover:border-terracotta transition-all duration-200 motion-safe:hover:-translate-y-0.5 shadow-[0_2px_0_rgba(28,31,74,0.12)]"
+               >
+-                मैं कारीगर हूँ
++                {c("artisan")}
+               </Link>
+             </div>
+           </section>
+@@ -188,7 +191,7 @@ export default function UploadPage() {
+                         {/* eslint-disable-next-line @next/next/no-img-element */}
+                         <img
+                           src={previewUrl}
+-                          alt="Selected motif preview"
++                          alt={t("selectedAlt")}
+                           className="w-full h-full object-cover"
+                         />
+                         <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-peacock text-ivory flex items-center justify-center shadow-sm">
+@@ -199,7 +202,7 @@ export default function UploadPage() {
+ 
+                     <div className="space-y-1">
+                       <Label className="text-peacock-dark mb-0.5 text-center">
+-                        Ready to discover motif
++                        {t("ready")}
+                       </Label>
+                       <p className="text-sm font-medium text-indigo break-all px-2">
+                         {uploadedFile.name}
+@@ -215,8 +218,8 @@ export default function UploadPage() {
+                       >
+                         <Sparkles className="w-4 h-4" strokeWidth={2.2} />
+                         {state.isLoading
+-                          ? "Processing..."
+-                          : "Find Motif & Continue"}
++                          ? t("processing")
++                          : t("find")}
+                       </Button>
+                       <button
+                         type="button"
+@@ -224,7 +227,7 @@ export default function UploadPage() {
+                         className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-muted hover:text-coral transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-ivory/70"
+                       >
+                         <X className="w-3.5 h-3.5" />
+-                        Remove file
++                        {t("remove")}
+                       </button>
+                     </div>
+                   </div>
+@@ -251,10 +254,10 @@ export default function UploadPage() {
+ 
+                     <div className="space-y-1">
+                       <Label className="text-center text-xs mb-0">
+-                        {dragOver ? "Release to upload" : "Drop your image here"}
++                        {dragOver ? t("release") : t("drop")}
+                       </Label>
+                       <p className="text-xs text-indigo-muted">
+-                        JPG or PNG · temple carvings, folk art, textiles
++                        {t("fileTypes")}
+                       </p>
+                     </div>
+ 
+@@ -270,10 +273,10 @@ export default function UploadPage() {
+                       className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl font-semibold min-h-[48px] px-6 bg-ivory text-indigo border-[1.5px] border-indigo/80 hover:bg-sand-wash/80 shadow-[0_2px_0_rgba(28,31,74,0.16)] motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-[1px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-terracotta text-[15px]"
+                     >
+                       <Upload className="w-4 h-4 text-terracotta" strokeWidth={2.3} />
+-                      Choose Image
++                      {t("choose")}
+                     </label>
+                     <p className="text-[11px] text-indigo-muted/80">
+-                      or drag and drop directly into the frame
++                      {t("orDrag")}
+                     </p>
+                   </div>
+                 )}
+@@ -285,7 +288,7 @@ export default function UploadPage() {
+           {/* Error Display */}
+           {state.error && (
+             <ErrorBox
+-              title="Could not process image"
++              title={t("failedTitle")}
+               message={state.error}
+               onRetry={handleUpload}
+             />
+@@ -293,26 +296,26 @@ export default function UploadPage() {
+ 
+           {/* 3-icon craft strip */}
+           <section
+-            aria-label="How KALASetu works"
++            aria-label={t("howLabel")}
+             className="grid grid-cols-3 gap-2.5 animate-fade-up stagger-3"
+           >
+             {[
+               {
+                 icon: Sparkles,
+-                label: "Auto Motif",
+-                desc: "Clean extract",
++                label: t("autoMotif"),
++                desc: t("autoMotifNote"),
+                 bg: "bg-terracotta",
+               },
+               {
+                 icon: Grid3X3,
+-                label: "Knot Chart",
+-                desc: "Exact grid",
++                label: t("knotChart"),
++                desc: t("knotChartNote"),
+                 bg: "bg-peacock",
+               },
+               {
+                 icon: Handshake,
+-                label: "Karigar Quote",
+-                desc: "Direct weave",
++                label: t("quote"),
++                desc: t("quoteNote"),
+                 bg: "bg-rani",
+               },
+             ].map((item) => (
+@@ -344,7 +347,7 @@ export default function UploadPage() {
+                 <div className="shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-sand-line bg-ivory p-1.5 shadow-sm">
+                   <Image
+                     src="/placeholder-motif.svg"
+-                    alt="Sample motif"
++                    alt={t("sampleAlt")}
+                     width={64}
+                     height={64}
+                     className="w-full h-full object-contain"
+@@ -353,14 +356,14 @@ export default function UploadPage() {
+                 <div className="min-w-0">
+                   <div className="flex items-center gap-2">
+                     <h3 className="font-display font-semibold text-base text-indigo">
+-                      Sample Motif
++                      {t("sampleTitle")}
+                     </h3>
+                     <span className="text-[9px] font-bold uppercase tracking-[0.08em] px-1.5 py-0.5 rounded bg-marigold/80 text-indigo">
+-                      Ideas
++                      {t("ideas")}
+                     </span>
+                   </div>
+                   <p className="text-xs text-indigo-muted leading-relaxed mt-0.5">
+-                    Temple carvings, block prints, jaali lattices, and natural floral patterns work best.
++                    {t("ideasText")}
+                   </p>
+                 </div>
+               </div>
+diff --git a/frontend/app/passport/[id]/page.tsx b/frontend/app/passport/[id]/page.tsx
+index f00e87b..ea37f3a 100644
+--- a/frontend/app/passport/[id]/page.tsx
++++ b/frontend/app/passport/[id]/page.tsx
+@@ -27,10 +27,19 @@ import {
+   RugFringe,
+   Skeleton,
+ } from "@/components/ui";
++import { useColourName, useText } from "@/components/voice/language";
+ 
+ const POLLING_INTERVAL = 5000; // 5 seconds
++const STATUS_TEXT = {
++  requested: "statusRequested",
++  quoted: "statusQuoted",
++  accepted: "statusAccepted",
++} as const;
+ 
+ export default function PassportPage() {
++  const { t } = useText("passport");
++  const { t: c } = useText("common");
++  const colourName = useColourName();
+   const params = useParams<{ id: string }>();
+   const router = useRouter();
+   const { state, dispatch } = useOrderState();
+@@ -68,7 +77,7 @@ export default function PassportPage() {
+       if ("error" in result) {
+         dispatch({
+           type: "setError",
+-          payload: result.error || "Failed to fetch order",
++          payload: "passport",
+         });
+         setIsLoadingOrder(false);
+       } else {
+@@ -106,7 +115,7 @@ export default function PassportPage() {
+             <Skeleton className="h-32 w-full" />
+             <Skeleton className="h-44 w-44 mx-auto" />
+             <p className="text-center text-xs text-indigo-muted">
+-              Loading order details...
++              {t("loading")}
+             </p>
+           </Card>
+         </main>
+@@ -125,9 +134,9 @@ export default function PassportPage() {
+             variant="heritage"
+             className="w-full max-w-sm p-6 text-center space-y-4"
+           >
+-            <p className="text-sm text-indigo-muted">{state.error}</p>
++            <p className="text-sm text-indigo-muted">{t("failed")}</p>
+             <Button onClick={() => router.push("/")} className="w-full">
+-              Start Over
++              {c("startOver")}
+             </Button>
+           </Card>
+         </main>
+@@ -149,10 +158,10 @@ export default function PassportPage() {
+             className="w-full max-w-sm p-6 text-center space-y-4"
+           >
+             <p className="text-sm text-indigo-muted">
+-              Order not found. Please go back and create an order first.
++              {t("none")}
+             </p>
+             <Button onClick={() => router.push("/")} className="w-full">
+-              Start Over
++              {c("startOver")}
+             </Button>
+           </Card>
+         </main>
+@@ -160,6 +169,7 @@ export default function PassportPage() {
+       </div>
+     );
+   }
++  const days = order.quote?.days ?? order.deadline_days;
+   const totalWoolKg =
+     order.chart?.colours.reduce((sum, c) => sum + c.wool_kg, 0) || 0;
+ 
+@@ -187,8 +197,8 @@ export default function PassportPage() {
+         navigator.canShare({ files: [file] })
+       ) {
+         await navigator.share({
+-          title: "KALASetu Order Passport",
+-          text: "My carpet order verification QR code",
++          title: t("shareTitle"),
++          text: t("shareText"),
+           files: [file],
+         });
+       } else {
+@@ -213,11 +223,11 @@ export default function PassportPage() {
+           {/* Header title */}
+           <div className="text-center space-y-1.5 animate-fade-up">
+             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
+-              Order Passport
++              {t("title")}
+             </h1>
+             <p className="text-xs text-indigo-muted inline-flex items-center justify-center gap-1.5 tabular-nums">
+               <Clock className="w-3.5 h-3.5" />
+-              Updated {new Date().toLocaleTimeString()}
++              {c("updated", { time: new Date().toLocaleTimeString("en-IN") })}
+             </p>
+           </div>
+ 
+@@ -244,14 +254,14 @@ export default function PassportPage() {
+                 <div>
+                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-terracotta flex items-center justify-center gap-1.5">
+                     <LotusGlyph className="w-3 h-3" color="#D95B32" />
+-                    Handloom Verification Certificate
++                    {t("certificate")}
+                     <LotusGlyph className="w-3 h-3" color="#1E8C7F" />
+                   </p>
+                   <h2 className="text-2xl font-display font-bold text-indigo mt-1.5 leading-tight">
+-                    Verification Passport
++                    {t("heading")}
+                   </h2>
+                   <p className="text-xs text-indigo-muted mt-0.5">
+-                    Show this QR code at pickup or delivery
++                    {t("showQr")}
+                   </p>
+                 </div>
+               </div>
+@@ -263,7 +273,7 @@ export default function PassportPage() {
+                 <div className="grid grid-cols-2 gap-3">
+                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                      Order ID
++                      {t("orderId")}
+                     </p>
+                     <p className="font-mono text-xs font-bold text-indigo bg-ivory border border-sand-line px-2 py-1 rounded-md inline-block mt-1">
+                       #{order.id.slice(0, 8).toUpperCase()}
+@@ -271,15 +281,15 @@ export default function PassportPage() {
+                   </div>
+                   <div className="rounded-xl bg-peacock-soft/75 border border-peacock/35 p-3">
+                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                      Status
++                      {t("status")}
+                     </p>
+                     <p className="font-bold text-peacock-dark text-sm mt-1">
+-                      {order.status === "accepted" ? "Confirmed" : order.status}
++                      {t(STATUS_TEXT[order.status])}
+                     </p>
+                   </div>
+                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                      Budget
++                      {t("budget")}
+                     </p>
+                     <p className="font-bold text-indigo tabular-nums mt-0.5">
+                       ₹{order.budget_inr.toLocaleString()}
+@@ -287,28 +297,28 @@ export default function PassportPage() {
+                   </div>
+                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                      Artisan Price
++                      {t("price")}
+                     </p>
+                     <p className="font-bold text-peacock-dark tabular-nums mt-0.5">
+                       {order.quote
+                         ? `₹${order.quote.price_inr.toLocaleString()}`
+-                        : "Pending"}
++                        : t("pending")}
+                     </p>
+                   </div>
+                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                      Duration
++                      {t("duration")}
+                     </p>
+                     <p className="font-bold text-indigo tabular-nums mt-0.5">
+-                      {order.quote?.days ?? order.deadline_days} days
++                      {c(days === 1 ? "oneDay" : "daysValue", { days: days })}
+                     </p>
+                   </div>
+                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                      Total Wool (est.)
++                      {t("wool")}
+                     </p>
+                     <p className="font-bold text-terracotta tabular-nums mt-0.5">
+-                      {totalWoolKg.toFixed(1)} kg
++                      {c("kgValue", { kg: totalWoolKg.toFixed(1) })}
+                     </p>
+                   </div>
+                 </div>
+@@ -318,21 +328,21 @@ export default function PassportPage() {
+                     <FolkDivider activeColor="peacock" className="my-2" />
+                     <div className="space-y-2.5">
+                       <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-indigo text-center">
+-                        Design Summary
++                        {t("design")}
+                       </h3>
+                       <CarpetPreview chart={order.chart} />
+                       <div className="grid grid-cols-2 gap-3 text-center">
+                         <div className="rounded-lg bg-sand-wash/65 border border-sand-border p-2.5">
+                           <p className="text-[10px] uppercase tracking-[0.06em] font-bold text-indigo-muted">
+-                            Grid Size
++                            {t("gridSize")}
+                           </p>
+                           <p className="font-bold text-sm text-indigo tabular-nums mt-0.5">
+-                            {order.chart.grid_width} × {order.chart.grid_height} knots
++                            {t("gridValue", { width: order.chart.grid_width, height: order.chart.grid_height })}
+                           </p>
+                         </div>
+                         <div className="rounded-lg bg-sand-wash/65 border border-sand-border p-2.5">
+                           <p className="text-[10px] uppercase tracking-[0.06em] font-bold text-indigo-muted">
+-                            Total Knots
++                            {t("totalKnots")}
+                           </p>
+                           <p className="font-bold text-sm text-indigo tabular-nums mt-0.5">
+                             {order.chart.total_knots.toLocaleString()}
+@@ -342,7 +352,7 @@ export default function PassportPage() {
+ 
+                       <div className="space-y-2">
+                         <p className="text-[10px] uppercase tracking-[0.08em] font-bold text-indigo-muted">
+-                          Colours
++                          {t("colours")}
+                         </p>
+                         <div className="flex h-2.5 w-full rounded-full overflow-hidden border border-indigo/10">
+                           {order.chart.colours.map((colour, idx) => (
+@@ -366,7 +376,7 @@ export default function PassportPage() {
+                                 style={{ backgroundColor: colour.hex }}
+                               />
+                               <span>
+-                                {colour.name}: {colour.percent}%
++                                {colourName(colour.name)}: {colour.percent}%
+                               </span>
+                             </div>
+                           ))}
+@@ -382,7 +392,7 @@ export default function PassportPage() {
+                 <div className="text-center space-y-3">
+                   <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-indigo inline-flex items-center justify-center gap-1.5">
+                     <QrCode className="w-3.5 h-3.5 text-terracotta" />
+-                    QR Code for Verification
++                    {t("qrTitle")}
+                   </h3>
+ 
+                   {qrCodeDataURL ? (
+@@ -409,7 +419,7 @@ export default function PassportPage() {
+                         />
+                         <Image
+                           src={qrCodeDataURL}
+-                          alt="Order verification QR code"
++                          alt={t("qrAlt")}
+                           width={256}
+                           height={256}
+                           className="w-44 h-44 object-contain"
+@@ -420,15 +430,15 @@ export default function PassportPage() {
+                     <div className="py-6 flex flex-col items-center gap-2">
+                       <Skeleton className="w-44 h-44 rounded-2xl" />
+                       <p className="text-xs text-indigo-muted">
+-                        Generating QR code...
++                        {t("qrLoading")}
+                       </p>
+                     </div>
+                   )}
+ 
+                   <p className="text-xs text-indigo-muted">
+-                    Showing{" "}
++                    {t("showing")}{" "}
+                     <strong className="text-indigo font-mono">
+-                      Order #{order.id.slice(0, 8).toUpperCase()}
++                      {t("orderName", { id: order.id.slice(0, 8).toUpperCase() })}
+                     </strong>
+                   </p>
+                 </div>
+@@ -444,7 +454,7 @@ export default function PassportPage() {
+               onClick={() => router.back()}
+               className="w-full"
+             >
+-              Back to Status
++              {t("backToStatus")}
+             </Button>
+             <Button
+               variant="accept"
+@@ -452,7 +462,7 @@ export default function PassportPage() {
+               className="w-full"
+             >
+               <Download className="w-4 h-4" strokeWidth={2.3} />
+-              Download Passport
++              {t("download")}
+             </Button>
+           </div>
+ 
+@@ -463,7 +473,7 @@ export default function PassportPage() {
+               className="w-full"
+             >
+               <Share2 className="w-4 h-4" strokeWidth={2.2} />
+-              Share Passport
++              {t("share")}
+             </Button>
+           </div>
+ 
+@@ -472,10 +482,10 @@ export default function PassportPage() {
+           <div className="animate-fade-up stagger-4">
+             <Card variant="sand" className="p-4 text-center space-y-1">
+               <h3 className="font-display font-bold text-base text-indigo">
+-                How to use your Passport
++                {t("howTitle")}
+               </h3>
+               <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
+-                Present this QR code at pickup or delivery so the artisan can scan and verify every order detail.
++                {t("how")}
+               </p>
+             </Card>
+           </div>
+diff --git a/frontend/app/request/page.tsx b/frontend/app/request/page.tsx
+index d69f724..7eee1c1 100644
+--- a/frontend/app/request/page.tsx
++++ b/frontend/app/request/page.tsx
+@@ -26,8 +26,12 @@ import {
+   Label,
+   LotusGlyph,
+ } from "@/components/ui";
++import { useColourName, useText } from "@/components/voice/language";
+ 
+ export default function RequestPage() {
++  const { t } = useText("request");
++  const { t: c } = useText("common");
++  const colourName = useColourName();
+   const router = useRouter();
+   const { state, dispatch } = useOrderState();
+ 
+@@ -52,10 +56,10 @@ export default function RequestPage() {
+               <LotusGlyph className="w-6 h-6" color="#D95B32" />
+             </div>
+             <p className="text-sm text-indigo-muted">
+-              No chart available. Please go back and generate a chart first.
++              {t("noChart")}
+             </p>
+             <Button onClick={() => router.back()} className="w-full">
+-              Go Back
++              {c("goBack")}
+             </Button>
+           </Card>
+         </main>
+@@ -94,7 +98,7 @@ export default function RequestPage() {
+     } catch {
+       dispatch({
+         type: "setError",
+-        payload: "Failed to regenerate chart. Please try again.",
++        payload: t("regenerateFailed"),
+       });
+     } finally {
+       dispatch({ type: "setLoader", payload: false });
+@@ -106,12 +110,12 @@ export default function RequestPage() {
+     const deadlineNum = parseInt(deadline, 10);
+ 
+     if (!budgetNum || budgetNum <= 0 || budgetNum > 1000000) {
+-      setLocalError("Please enter a valid budget (₹1 - ₹10,00,000)");
++      setLocalError(t("invalidBudget"));
+       return;
+     }
+ 
+     if (!deadlineNum || deadlineNum < 1 || deadlineNum > 365) {
+-      setLocalError("Please enter a valid deadline (1 - 365 days)");
++      setLocalError(t("invalidDeadline"));
+       return;
+     }
+ 
+@@ -130,7 +134,7 @@ export default function RequestPage() {
+       if ("error" in result) {
+         dispatch({
+           type: "setError",
+-          payload: result.error || "Failed to create order",
++          payload: t("failed"),
+         });
+       } else {
+         dispatch({ type: "setOrder", payload: result });
+@@ -138,7 +142,7 @@ export default function RequestPage() {
+         router.push("/status");
+       }
+     } catch {
+-      dispatch({ type: "setError", payload: "Unable to create order" });
++      dispatch({ type: "setError", payload: t("failed") });
+     } finally {
+       dispatch({ type: "setLoader", payload: false });
+     }
+@@ -160,12 +164,12 @@ export default function RequestPage() {
+           {/* Heading */}
+           <div className="text-center space-y-1.5 animate-fade-up">
+             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
+-              Create Order
++              {t("title")}
+             </h1>
+             <p className="text-sm text-indigo-muted">
+-              Fine-tune dimensions & share your{" "}
++              {t("introStart")}{" "}
+               <span className="italic font-display font-semibold text-terracotta text-[15px]">
+-                budget & timeline
++                {t("introEnd")}
+               </span>
+             </p>
+           </div>
+@@ -176,25 +180,25 @@ export default function RequestPage() {
+               <div className="flex items-center justify-between gap-2">
+                 <h2 className="text-xl font-display font-bold text-indigo flex items-center gap-2">
+                   <Ruler className="w-4 h-4 text-terracotta" strokeWidth={2.3} />
+-                  Your Design
++                  {t("yourDesign")}
+                 </h2>
+                 <span className="text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full bg-marigold text-indigo border border-marigold-dark/30">
+-                  Estimate
++                  {t("estimate")}
+                 </span>
+               </div>
+ 
+               <div className="grid grid-cols-2 gap-2.5">
+                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                    Carpet Size
++                    {t("size")}
+                   </p>
+                   <p className="text-base font-bold text-indigo tabular-nums mt-0.5">
+-                    {widthFt} × {lengthFt} ft
++                    {t("sizeValue", { width: widthFt, length: lengthFt })}
+                   </p>
+                 </div>
+                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                    Knots / Inch
++                    {t("knotsPerInch")}
+                   </p>
+                   <p className="text-base font-bold text-indigo tabular-nums mt-0.5">
+                     {knotsPerInch} × {knotsPerInch}
+@@ -202,7 +206,7 @@ export default function RequestPage() {
+                 </div>
+                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                    Grid Size
++                    {t("gridSize")}
+                   </p>
+                   <p className="text-sm font-bold text-indigo tabular-nums mt-0.5">
+                     {chart.grid_width} × {chart.grid_height}
+@@ -210,7 +214,7 @@ export default function RequestPage() {
+                 </div>
+                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
+                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                    Total Knots
++                    {t("totalKnots")}
+                   </p>
+                   <p className="text-base font-bold text-terracotta tabular-nums mt-0.5">
+                     {chart.total_knots.toLocaleString()}
+@@ -223,10 +227,10 @@ export default function RequestPage() {
+                 <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                   <span className="font-semibold text-indigo flex items-center gap-1.5 min-w-0">
+                     <Palette className="w-4 h-4 text-peacock shrink-0" strokeWidth={2.2} />
+-                    <span>Estimated wool (estimate)</span>
++                    <span>{t("wool")}</span>
+                   </span>
+                   <span className="font-bold text-indigo tabular-nums whitespace-nowrap shrink-0">
+-                    {totalWoolKg.toFixed(1)} kg · {chart.colours.length} colours
++                    {c("kgValue", { kg: totalWoolKg.toFixed(1) })} · {c("coloursValue", { count: chart.colours.length })}
+                   </span>
+                 </div>
+ 
+@@ -235,7 +239,7 @@ export default function RequestPage() {
+                   {chart.colours.map((colour, idx) => (
+                     <div
+                       key={idx}
+-                      title={`${colour.name}: ${colour.percent}%`}
++                      title={`${colourName(colour.name)}: ${colour.percent}%`}
+                       style={{
+                         backgroundColor: colour.hex,
+                         width: `${colour.percent}%`,
+@@ -255,7 +259,7 @@ export default function RequestPage() {
+                         style={{ backgroundColor: colour.hex }}
+                       />
+                       <span>
+-                        {colour.name} {colour.percent}%
++                        {colourName(colour.name)} {colour.percent}%
+                       </span>
+                     </span>
+                   ))}
+@@ -272,12 +276,12 @@ export default function RequestPage() {
+             <Card className="p-5 space-y-4">
+               <h2 className="text-xl font-display font-bold text-indigo flex items-center gap-2">
+                 <SlidersHorizontal className="w-4 h-4 text-peacock" strokeWidth={2.3} />
+-                Customize Your Carpet
++                {t("customize")}
+               </h2>
+ 
+               <div className="grid grid-cols-2 gap-3.5">
+                 <div>
+-                  <Label htmlFor="width">Width (ft)</Label>
++                  <Label htmlFor="width">{t("width")}</Label>
+                   <Input
+                     id="width"
+                     type="number"
+@@ -289,7 +293,7 @@ export default function RequestPage() {
+                   />
+                 </div>
+                 <div>
+-                  <Label htmlFor="length">Length (ft)</Label>
++                  <Label htmlFor="length">{t("length")}</Label>
+                   <Input
+                     id="length"
+                     type="number"
+@@ -304,7 +308,7 @@ export default function RequestPage() {
+ 
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                 <div>
+-                  <Label htmlFor="kpi">Knots per inch</Label>
++                  <Label htmlFor="kpi">{t("kpi")}</Label>
+                   <select
+                     id="kpi"
+                     value={knotsPerInch}
+@@ -312,15 +316,15 @@ export default function RequestPage() {
+                     disabled={state.isLoading}
+                     className="heritage-select w-full min-h-[46px] pl-3.5 rounded-xl border-[1.5px] bg-ivory border-sand-line hover:border-indigo/40 focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/25 text-indigo text-sm font-medium transition-all"
+                   >
+-                    <option value={6}>6 knots/inch</option>
+-                    <option value={8}>8 knots/inch (default)</option>
+-                    <option value={10}>10 knots/inch</option>
+-                    <option value={12}>12 knots/inch</option>
++                    <option value={6}>{t("kpiValue", { count: 6 })}</option>
++                    <option value={8}>{t("kpiValue", { count: 8 })} {t("usual")}</option>
++                    <option value={10}>{t("kpiValue", { count: 10 })}</option>
++                    <option value={12}>{t("kpiValue", { count: 12 })}</option>
+                   </select>
+                 </div>
+ 
+                 <div>
+-                  <Label htmlFor="colours">Max colours</Label>
++                  <Label htmlFor="colours">{t("maxColours")}</Label>
+                   <select
+                     id="colours"
+                     value={maxColours}
+@@ -328,11 +332,11 @@ export default function RequestPage() {
+                     disabled={state.isLoading}
+                     className="heritage-select w-full min-h-[46px] pl-3.5 rounded-xl border-[1.5px] bg-ivory border-sand-line hover:border-indigo/40 focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/25 text-indigo text-sm font-medium transition-all"
+                   >
+-                    <option value={3}>3 colours</option>
+-                    <option value={4}>4 colours</option>
+-                    <option value={5}>5 colours (default)</option>
+-                    <option value={6}>6 colours</option>
+-                    <option value={8}>8 colours</option>
++                    <option value={3}>{c("coloursValue", { count: 3 })}</option>
++                    <option value={4}>{c("coloursValue", { count: 4 })}</option>
++                    <option value={5}>{c("coloursValue", { count: 5 })} {t("usual")}</option>
++                    <option value={6}>{c("coloursValue", { count: 6 })}</option>
++                    <option value={8}>{c("coloursValue", { count: 8 })}</option>
+                   </select>
+                 </div>
+               </div>
+@@ -347,14 +351,14 @@ export default function RequestPage() {
+                   className={`w-4 h-4 ${state.isLoading ? "animate-spin" : ""}`}
+                   strokeWidth={2.2}
+                 />
+-                {state.isLoading ? "Regenerating..." : "Apply & Regenerate Chart"}
++                {state.isLoading ? t("regenerating") : t("regenerate")}
+               </Button>
+             </Card>
+           </div>
+ 
+           {state.error && (
+             <ErrorBox
+-              title="Something went wrong"
++              title={t("failedTitle")}
+               message={state.error}
+               onRetry={handleCreateOrder}
+             />
+@@ -373,11 +377,11 @@ export default function RequestPage() {
+           <div className="animate-fade-up stagger-3">
+             <Card variant="heritage" className="p-5 space-y-4">
+               <h2 className="text-xl font-display font-bold text-indigo">
+-                Your Offer Details
++                {t("offer")}
+               </h2>
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                 <div>
+-                  <Label htmlFor="budget">Budget (₹)</Label>
++                  <Label htmlFor="budget">{t("budget")}</Label>
+                   <Input
+                     id="budget"
+                     type="number"
+@@ -389,7 +393,7 @@ export default function RequestPage() {
+                 </div>
+ 
+                 <div>
+-                  <Label htmlFor="deadline">Deadline (days)</Label>
++                  <Label htmlFor="deadline">{t("deadline")}</Label>
+                   <Input
+                     id="deadline"
+                     type="number"
+@@ -405,7 +409,7 @@ export default function RequestPage() {
+ 
+           <div className="flex gap-3 animate-fade-up stagger-4">
+             <Button variant="secondary" onClick={handleBack} className="flex-1">
+-              Back
++              {c("back")}
+             </Button>
+             <Button
+               variant="primary"
+@@ -413,7 +417,7 @@ export default function RequestPage() {
+               disabled={state.isLoading || !budget || !deadline}
+               className="flex-[1.35]"
+             >
+-              {state.isLoading ? "Submitting..." : "Request Quote"}
++              {state.isLoading ? t("submitting") : t("submit")}
+               <ArrowRight className="w-4 h-4" strokeWidth={2.4} />
+             </Button>
+           </div>
+@@ -423,10 +427,10 @@ export default function RequestPage() {
+           <div className="animate-fade-up stagger-5">
+             <Card variant="sand" className="p-4 text-center space-y-1">
+               <h3 className="font-display font-bold text-base text-indigo">
+-                By sending a request
++                {t("noteTitle")}
+               </h3>
+               <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
+-                A local artisan will hear your request in Hindi and reply with a fair price and weaving timeline.
++                {t("note")}
+               </p>
+             </Card>
+           </div>
+diff --git a/frontend/app/status/page.tsx b/frontend/app/status/page.tsx
+index 6627de0..5fea91d 100644
+--- a/frontend/app/status/page.tsx
++++ b/frontend/app/status/page.tsx
+@@ -16,10 +16,13 @@ import {
+   JourneyStepper,
+   LotusGlyph,
+ } from "@/components/ui";
++import { useText } from "@/components/voice/language";
+ 
+ const POLLING_INTERVAL = 5000; // 5 seconds
+ 
+ export default function StatusPage() {
++  const { t } = useText("status");
++  const { t: c } = useText("common");
+   const router = useRouter();
+   const { state, dispatch } = useOrderState();
+ 
+@@ -33,7 +36,7 @@ export default function StatusPage() {
+       if ("error" in result) {
+         dispatch({
+           type: "setError",
+-          payload: result.error || "Failed to fetch order",
++          payload: "status",
+         });
+       } else {
+         dispatch({ type: "setOrder", payload: result });
+@@ -66,10 +69,10 @@ export default function StatusPage() {
+               <LotusGlyph className="w-6 h-6" color="#D95B32" />
+             </div>
+             <p className="text-sm text-indigo-muted">
+-              No order found. Please go back and create an order first.
++              {t("none")}
+             </p>
+             <Button onClick={() => router.push("/")} className="w-full">
+-              Start Over
++              {c("startOver")}
+             </Button>
+           </Card>
+         </main>
+@@ -95,11 +98,11 @@ export default function StatusPage() {
+   const getStatusLabel = (status: string) => {
+     switch (status) {
+       case "requested":
+-        return "Request Sent";
++        return t("requested");
+       case "quoted":
+-        return "Quote Received";
++        return t("quoted");
+       case "accepted":
+-        return "Order Accepted";
++        return t("accepted");
+       default:
+         return status.charAt(0).toUpperCase() + status.slice(1);
+     }
+@@ -131,10 +134,10 @@ export default function StatusPage() {
+           {/* Heading */}
+           <div className="text-center space-y-1.5 animate-fade-up">
+             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
+-              Order Status
++              {t("title")}
+             </h1>
+             <p className="text-sm text-indigo-muted">
+-              Live updates from our artisan network
++              {t("intro")}
+             </p>
+           </div>
+ 
+@@ -155,16 +158,16 @@ export default function StatusPage() {
+ 
+                 <p className="text-xs text-indigo-muted flex items-center justify-center gap-1.5 tabular-nums">
+                   <Clock className="w-3.5 h-3.5" />
+-                  Updated {new Date().toLocaleTimeString()}
++                  {c("updated", { time: new Date().toLocaleTimeString("en-IN") })}
+                 </p>
+               </div>
+ 
+               {/* 3-Step Heritage Stepper */}
+               <div className="grid grid-cols-3 gap-2 pt-1">
+                 {[
+-                  { label: "Requested", icon: MessageSquareText },
+-                  { label: "Quoted", icon: IndianRupee },
+-                  { label: "Accepted", icon: Check },
++                  { label: t("stepRequested"), icon: MessageSquareText },
++                  { label: t("stepQuoted"), icon: IndianRupee },
++                  { label: t("stepAccepted"), icon: Check },
+                 ].map((s, idx) => {
+                   const done = idx < stepIndex || (idx === 2 && order.status === "accepted");
+                   const active = idx === stepIndex && order.status !== "accepted";
+@@ -201,7 +204,7 @@ export default function StatusPage() {
+               {order.status === "requested" && (
+                 <div className="rounded-xl bg-parchment border border-dashed border-sand-line px-3.5 py-2.5 text-center text-xs text-indigo-muted flex items-center justify-center gap-2">
+                   <span className="w-2 h-2 rounded-full bg-marigold-dark animate-pulse-lotus" />
+-                  <span>Waiting for artisan — checking every 5 seconds</span>
++                  <span>{t("waiting")}</span>
+                 </div>
+               )}
+             </Card>
+@@ -209,8 +212,8 @@ export default function StatusPage() {
+ 
+           {state.error && (
+             <ErrorBox
+-              title="Error checking order status"
+-              message={state.error}
++              title={t("failedTitle")}
++              message={t("failed")}
+               onRetry={() => {}}
+             />
+           )}
+@@ -219,13 +222,13 @@ export default function StatusPage() {
+           <div className="animate-fade-up stagger-2">
+             <Card className="p-5 sm:p-6 space-y-4">
+               <h2 className="text-xl font-display font-bold text-indigo">
+-                Order Details
++                {t("details")}
+               </h2>
+ 
+               <div className="grid grid-cols-2 gap-3">
+                 <div className="rounded-xl bg-parchment border border-sand-border p-3.5">
+                   <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-indigo-muted">
+-                    Budget
++                    {t("budget")}
+                   </p>
+                   <p className="text-lg font-bold text-indigo tabular-nums mt-0.5">
+                     ₹{order.budget_inr.toLocaleString()}
+@@ -233,10 +236,10 @@ export default function StatusPage() {
+                 </div>
+                 <div className="rounded-xl bg-parchment border border-sand-border p-3.5">
+                   <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-indigo-muted">
+-                    Deadline
++                    {t("deadline")}
+                   </p>
+                   <p className="text-lg font-bold text-indigo tabular-nums mt-0.5">
+-                    {order.deadline_days} days
++                    {c(order.deadline_days === 1 ? "oneDay" : "daysValue", { days: order.deadline_days })}
+                   </p>
+                 </div>
+               </div>
+@@ -247,16 +250,16 @@ export default function StatusPage() {
+                   <div className="rounded-2xl bg-peacock-soft/80 border-[1.5px] border-peacock/40 p-4 space-y-3">
+                     <div className="flex items-center justify-between">
+                       <h3 className="font-display font-bold text-lg text-indigo">
+-                        Artisan Quote
++                        {t("quote")}
+                       </h3>
+                       <span className="text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full bg-peacock text-ivory">
+-                        Ready
++                        {t("ready")}
+                       </span>
+                     </div>
+                     <div className="grid grid-cols-2 gap-3">
+                       <div className="bg-ivory rounded-xl p-3 border border-peacock/20">
+                         <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                          Price
++                          {t("price")}
+                         </p>
+                         <p className="text-xl font-bold text-peacock-dark tabular-nums mt-0.5">
+                           ₹{order.quote.price_inr.toLocaleString()}
+@@ -264,10 +267,10 @@ export default function StatusPage() {
+                       </div>
+                       <div className="bg-ivory rounded-xl p-3 border border-peacock/20">
+                         <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+-                          Days
++                          {t("days")}
+                         </p>
+                         <p className="text-xl font-bold text-peacock-dark tabular-nums mt-0.5">
+-                          {order.quote.days} days
++                          {c(order.quote.days === 1 ? "oneDay" : "daysValue", { days: order.quote.days })}
+                         </p>
+                       </div>
+                     </div>
+@@ -279,7 +282,7 @@ export default function StatusPage() {
+ 
+           <div className="flex gap-3 animate-fade-up stagger-3">
+             <Button variant="secondary" onClick={handleBack} className="flex-1">
+-              Back
++              {c("back")}
+             </Button>
+             {order.status === "quoted" && (
+               <Button
+@@ -288,7 +291,7 @@ export default function StatusPage() {
+                 className="flex-[1.35]"
+               >
+                 <Check className="w-4 h-4" strokeWidth={2.6} />
+-                Accept (हाँ)
++                {t("accept")}
+               </Button>
+             )}
+           </div>
+@@ -298,10 +301,10 @@ export default function StatusPage() {
+           <div className="animate-fade-up stagger-4">
+             <Card variant="sand" className="p-4 text-center space-y-1">
+               <h3 className="font-display font-bold text-base text-indigo">
+-                What happens next?
++                {t("nextTitle")}
+               </h3>
+               <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
+-                Once you accept the artisan&apos;s quote, you&apos;ll receive a woven Craft Passport with a scannable QR code for verification.
++                {t("next")}
+               </p>
+             </Card>
+           </div>
+diff --git a/frontend/components/chart/DesignOptions.tsx b/frontend/components/chart/DesignOptions.tsx
+index a2325e5..2ce79ad 100644
+--- a/frontend/components/chart/DesignOptions.tsx
++++ b/frontend/components/chart/DesignOptions.tsx
+@@ -2,6 +2,7 @@
+ 
+ import { useId, type ReactNode } from "react";
+ import { cn } from "@/lib/utils";
++import { useText } from "@/components/voice/language";
+ 
+ /** The names match POST /api/chart, so a choice can be sent as it is. */
+ export interface DesignChoice {
+@@ -12,31 +13,21 @@ export interface DesignChoice {
+   border: boolean;
+ }
+ 
+-// All visible text of this file. Can move to messages/ later.
+-const TEXT = {
+-  type: "Carpet type",
+-  size: (width: number, length: number) => `${width} × ${length} ft`,
+-  background: "Background colour",
+-  border: "Border",
+-  withBorder: "With border",
+-  withoutBorder: "No border",
+-};
+-
+ const CARPET_TYPES = [
+-  { name: "Floor", width_ft: 5, length_ft: 7 },
+-  { name: "Runner", width_ft: 2.5, length_ft: 8 },
+-  { name: "Wall hanging", width_ft: 2, length_ft: 3 },
+-];
++  { name: "floor", width_ft: 5, length_ft: 7 },
++  { name: "runner", width_ft: 2.5, length_ft: 8 },
++  { name: "wall", width_ft: 2, length_ft: 3 },
++] as const;
+ 
+ const BACKGROUNDS = [
+-  { name: "Original", hex: null },
+-  { name: "Cream", hex: "#FAF0DC" },
+-  { name: "Maroon", hex: "#6B1420" },
+-  { name: "Blue", hex: "#143C78" },
+-  { name: "Green", hex: "#1E5A3C" },
+-  { name: "Yellow", hex: "#D7A032" },
+-  { name: "Black", hex: "#1E1A1C" },
+-];
++  { name: "original", hex: null },
++  { name: "cream", hex: "#FAF0DC" },
++  { name: "maroon", hex: "#6B1420" },
++  { name: "blue", hex: "#143C78" },
++  { name: "green", hex: "#1E5A3C" },
++  { name: "yellow", hex: "#D7A032" },
++  { name: "black", hex: "#1E1A1C" },
++] as const;
+ 
+ export const DEFAULT_DESIGN_CHOICE: DesignChoice = {
+   width_ft: 5,
+@@ -53,12 +44,13 @@ export interface DesignOptionsProps {
+ 
+ /** Shows the choices and reports them. The page decides when to make a chart. */
+ export function DesignOptions({ value, onChange, disabled }: DesignOptionsProps) {
++  const { t } = useText("chart");
+   const id = useId(); // keeps the radio groups apart if it is used twice
+   const change = (part: Partial<DesignChoice>) => onChange({ ...value, ...part });
+ 
+   return (
+     <div className="space-y-4">
+-      <Group title={TEXT.type} columns="grid-cols-3" disabled={disabled}>
++      <Group title={t("type")} columns="grid-cols-3" disabled={disabled}>
+         {CARPET_TYPES.map(({ name, width_ft, length_ft }) => (
+           <Option
+             key={name}
+@@ -71,13 +63,13 @@ export function DesignOptions({ value, onChange, disabled }: DesignOptionsProps)
+               className="mb-1 rounded-[2px] border-2 border-terracotta bg-terracotta-soft"
+               style={{ width: width_ft * 5, height: length_ft * 5 }}
+             />
+-            <span className="mt-auto font-semibold">{name}</span>
+-            <span className="text-indigo-muted tabular-nums">{TEXT.size(width_ft, length_ft)}</span>
++            <span className="mt-auto font-semibold">{t(name)}</span>
++            <span className="text-indigo-muted tabular-nums">{t("size", { width: width_ft, length: length_ft })}</span>
+           </Option>
+         ))}
+       </Group>
+ 
+-      <Group title={TEXT.background} columns="grid-cols-4" disabled={disabled}>
++      <Group title={t("background")} columns="grid-cols-4" disabled={disabled}>
+         {BACKGROUNDS.map(({ name, hex }) => (
+           <Option
+             key={name}
+@@ -93,12 +85,12 @@ export function DesignOptions({ value, onChange, disabled }: DesignOptionsProps)
+               )}
+               style={hex ? { backgroundColor: hex } : undefined}
+             />
+-            <span className="font-semibold">{name}</span>
++            <span className="font-semibold">{t(name)}</span>
+           </Option>
+         ))}
+       </Group>
+ 
+-      <Group title={TEXT.border} columns="grid-cols-2" disabled={disabled}>
++      <Group title={t("border")} columns="grid-cols-2" disabled={disabled}>
+         {[true, false].map((border) => (
+           <Option
+             key={String(border)}
+@@ -106,7 +98,7 @@ export function DesignOptions({ value, onChange, disabled }: DesignOptionsProps)
+             checked={value.border === border}
+             onSelect={() => change({ border })}
+           >
+-            <span className="font-semibold">{border ? TEXT.withBorder : TEXT.withoutBorder}</span>
++            <span className="font-semibold">{border ? t("withBorder") : t("withoutBorder")}</span>
+           </Option>
+         ))}
+       </Group>
+diff --git a/frontend/components/chart/KnotChart.tsx b/frontend/components/chart/KnotChart.tsx
+index d805ebf..b40c9f9 100644
+--- a/frontend/components/chart/KnotChart.tsx
++++ b/frontend/components/chart/KnotChart.tsx
+@@ -4,29 +4,19 @@ import { useEffect, useRef } from "react";
+ import type { Chart } from "@/lib/api";
+ import { Button } from "@/components/ui/Button";
+ import { ChartImage, imageUrl } from "./ChartImage";
+-
+-// All visible text of this file. Can move to messages/ later.
+-const TEXT = {
+-  previewTitle: "Your carpet",
+-  previewAlt: "Preview of the whole carpet",
+-  previewFailed: "The carpet picture could not be loaded.",
+-  zoomTitle: "Knot chart, close up",
+-  zoomHint: "Each small square is one knot. Drag to look around.",
+-  zoomAlt: "Part of the knot chart with single knots",
+-  zoomFailed: "The knot chart could not be loaded.",
+-  openChart: "Open full chart",
+-};
++import { useText } from "@/components/voice/language";
+ 
+ const KNOT_PX = 8; // size of one knot on screen in the close-up
+ 
+ /** The whole carpet. Also used on the passport page. */
+ export function CarpetPreview({ chart }: { chart: Chart }) {
++  const { t } = useText("chart");
+   return (
+     <div className="overflow-hidden rounded-lg border border-indigo/20">
+       <ChartImage
+         src={chart.preview_url}
+-        alt={TEXT.previewAlt}
+-        errorMessage={TEXT.previewFailed}
++        alt={t("previewAlt")}
++        errorMessage={t("previewFailed")}
+         width={chart.grid_width}
+         height={chart.grid_height}
+       />
+@@ -36,22 +26,23 @@ export function CarpetPreview({ chart }: { chart: Chart }) {
+ 
+ /** The carpet, a close-up of its knot chart, and a link to the full chart. */
+ export function KnotChart({ chart }: { chart: Chart }) {
++  const { t } = useText("chart");
+   return (
+     <div className="space-y-4 pt-2">
+       <section className="space-y-2">
+-        <h3 className="text-sm font-medium text-indigo-ink">{TEXT.previewTitle}</h3>
++        <h3 className="text-sm font-medium text-indigo-ink">{t("previewTitle")}</h3>
+         <CarpetPreview chart={chart} />
+       </section>
+ 
+       <section className="space-y-2">
+-        <h3 className="text-sm font-medium text-indigo-ink">{TEXT.zoomTitle}</h3>
++        <h3 className="text-sm font-medium text-indigo-ink">{t("zoomTitle")}</h3>
+         <CloseUp key={chart.chart_url} chart={chart} />
+-        <p className="text-xs text-slate-600">{TEXT.zoomHint}</p>
++        <p className="text-xs text-slate-600">{t("zoomHint")}</p>
+       </section>
+ 
+       <Button asChild variant="secondary" className="w-full">
+         <a href={imageUrl(chart.chart_url)} target="_blank" rel="noreferrer">
+-          {TEXT.openChart}
++          {t("openChart")}
+         </a>
+       </Button>
+     </div>
+@@ -59,6 +50,7 @@ export function KnotChart({ chart }: { chart: Chart }) {
+ }
+ 
+ function CloseUp({ chart }: { chart: Chart }) {
++  const { t } = useText("chart");
+   const frame = useRef<HTMLDivElement>(null);
+   const { grid_width: width, grid_height: height } = chart;
+ 
+@@ -76,7 +68,7 @@ function CloseUp({ chart }: { chart: Chart }) {
+     <div
+       ref={frame}
+       role="region"
+-      aria-label={TEXT.zoomTitle}
++      aria-label={t("zoomTitle")}
+       tabIndex={0}
+       className="h-72 overflow-auto rounded-lg border border-indigo/20 bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+     >
+@@ -84,8 +76,8 @@ function CloseUp({ chart }: { chart: Chart }) {
+       <div style={{ width: width * KNOT_PX + 1 }}>
+         <ChartImage
+           src={chart.chart_url}
+-          alt={TEXT.zoomAlt}
+-          errorMessage={TEXT.zoomFailed}
++          alt={t("zoomAlt")}
++          errorMessage={t("zoomFailed")}
+           width={width * KNOT_PX + 1}
+           height={height * KNOT_PX + 1}
+         />
+diff --git a/frontend/components/chart/WoolTable.tsx b/frontend/components/chart/WoolTable.tsx
+index 0e8f32e..6a40b14 100644
+--- a/frontend/components/chart/WoolTable.tsx
++++ b/frontend/components/chart/WoolTable.tsx
+@@ -1,21 +1,15 @@
+-import type { Chart } from "@/lib/api";
++"use client";
+ 
+-// All visible text of this file. Can move to messages/ later.
+-const TEXT = {
+-  title: "Wool for each colour",
+-  colour: "Colour",
+-  knots: "Knots",
+-  percent: "%",
+-  kg: "kg",
+-  total: "Total",
+-  estimate: (kgPerSqm: number) => `estimate (assumes ${kgPerSqm} kg per square metre)`,
+-};
++import type { Chart } from "@/lib/api";
++import { useColourName, useText } from "@/components/voice/language";
+ 
+ const toGrams = (kg: number) => Math.round(kg * 1000);
+ const showKg = (grams: number) => (grams / 1000).toFixed(3);
+ 
+ /** Knots and wool per colour. The total is always the sum of the rows. */
+ export function WoolTable({ chart }: { chart: Chart }) {
++  const { t } = useText("chart");
++  const colourName = useColourName();
+   const { colours } = chart;
+   // Add whole grams, so the total matches the rows exactly as they are shown.
+   const totalGrams = colours.reduce((sum, colour) => sum + toGrams(colour.wool_kg), 0);
+@@ -23,14 +17,14 @@ export function WoolTable({ chart }: { chart: Chart }) {
+ 
+   return (
+     <section className="space-y-2 pt-2">
+-      <h3 className="text-sm font-medium text-indigo-ink">{TEXT.title}</h3>
++      <h3 className="text-sm font-medium text-indigo-ink">{t("woolTitle")}</h3>
+       <table className="w-full text-xs text-indigo-ink tabular-nums">
+         <thead>
+           <tr className="border-b border-indigo/20 text-slate-600">
+-            <th scope="col" className="py-1.5 text-left font-medium">{TEXT.colour}</th>
+-            <th scope="col" className="py-1.5 pl-2 text-right font-medium">{TEXT.knots}</th>
+-            <th scope="col" className="py-1.5 pl-2 text-right font-medium">{TEXT.percent}</th>
+-            <th scope="col" className="py-1.5 pl-2 text-right font-medium">{TEXT.kg}</th>
++            <th scope="col" className="py-1.5 text-left font-medium">{t("colour")}</th>
++            <th scope="col" className="py-1.5 pl-2 text-right font-medium">{t("knots")}</th>
++            <th scope="col" className="py-1.5 pl-2 text-right font-medium">{t("percent")}</th>
++            <th scope="col" className="py-1.5 pl-2 text-right font-medium">{t("kg")}</th>
+           </tr>
+         </thead>
+         <tbody>
+@@ -43,7 +37,7 @@ export function WoolTable({ chart }: { chart: Chart }) {
+                     className="size-5 shrink-0 rounded border border-indigo/30"
+                     style={{ backgroundColor: colour.hex }}
+                   />
+-                  {colour.name}
++                  {colourName(colour.name)}
+                 </span>
+               </th>
+               <td className="py-1.5 pl-2 text-right">{colour.knots.toLocaleString()}</td>
+@@ -54,7 +48,7 @@ export function WoolTable({ chart }: { chart: Chart }) {
+         </tbody>
+         <tfoot>
+           <tr className="font-semibold">
+-            <th scope="row" className="pt-2 text-left">{TEXT.total}</th>
++            <th scope="row" className="pt-2 text-left">{t("total")}</th>
+             <td className="pt-2 pl-2 text-right">{totalKnots.toLocaleString()}</td>
+             <td />
+             <td className="pt-2 pl-2 text-right">{showKg(totalGrams)}</td>
+@@ -62,7 +56,7 @@ export function WoolTable({ chart }: { chart: Chart }) {
+         </tfoot>
+       </table>
+       {chart.is_estimate && (
+-        <p className="text-right text-xs text-slate-600">{TEXT.estimate(chart.wool_kg_per_sqm)}</p>
++        <p className="text-right text-xs text-slate-600">{t("woolEstimate", { kg: chart.wool_kg_per_sqm })}</p>
+       )}
+     </section>
+   );
+diff --git a/frontend/components/ui/ErrorBox.tsx b/frontend/components/ui/ErrorBox.tsx
+index 3a69acd..9463457 100644
+--- a/frontend/components/ui/ErrorBox.tsx
++++ b/frontend/components/ui/ErrorBox.tsx
+@@ -3,6 +3,7 @@
+ import { cn } from "@/lib/utils";
+ import { AlertCircle } from "lucide-react";
+ import { Button } from "./Button";
++import { useText } from "@/components/voice/language";
+ 
+ export interface ErrorBoxProps {
+   message: string;
+@@ -16,9 +17,10 @@ export function ErrorBox({
+   message,
+   title,
+   onRetry,
+-  retryLabel = "Try again",
++  retryLabel,
+   className,
+ }: ErrorBoxProps) {
++  const { t: c } = useText("common");
+   return (
+     <div
+       role="alert"
+@@ -43,7 +45,7 @@ export function ErrorBox({
+             className="mt-3"
+             onClick={onRetry}
+           >
+-            {retryLabel}
++            {retryLabel ?? c("retry")}
+           </Button>
+         )}
+       </div>
+diff --git a/frontend/components/ui/HeritageChrome.tsx b/frontend/components/ui/HeritageChrome.tsx
+index 57b2fca..232a9db 100644
+--- a/frontend/components/ui/HeritageChrome.tsx
++++ b/frontend/components/ui/HeritageChrome.tsx
+@@ -4,6 +4,7 @@ import Link from "next/link";
+ import { ArrowLeft, Check } from "lucide-react";
+ import { cn } from "@/lib/utils";
+ import { SampleBadge } from "./SampleBadge";
++import { LanguageButton, useText } from "@/components/voice/language";
+ 
+ /** Tiny 8-petal folk marigold/lotus glyph used in marquee & accents */
+ export function LotusGlyph({
+@@ -142,19 +143,20 @@ export function RugFringe({ className }: { className?: string }) {
+ 
+ /** Top marigold announcement ribbon */
+ export function BazaarMarquee() {
++  const { t: c } = useText("common");
+   const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+   const items = isMock
+     ? [
+-        "Sample data — preview mode",
+-        "Uttar Pradesh Handloom Heritage",
+-        "Bhadohi & Mirzapur Craft",
+-        "Code-computed knot charts",
++        c("bannerSample"),
++        c("bannerHeritage"),
++        c("bannerPlaces"),
++        c("bannerCharts"),
+       ]
+     : [
+-        "Uttar Pradesh Handloom Heritage",
+-        "Photo to handwoven carpet",
+-        "Direct with local karigars",
+-        "True knot charts & wool estimates",
++        c("bannerHeritage"),
++        c("bannerPhoto"),
++        c("bannerDirect"),
++        c("bannerWool"),
+       ];
+ 
+   const row = (prefix: string) => (
+@@ -177,7 +179,7 @@ export function BazaarMarquee() {
+   return (
+     <div
+       role="region"
+-      aria-label="Heritage banner"
++      aria-label={c("bannerLabel")}
+       className="w-full h-7 bg-marigold border-b border-marigold-dark/40 overflow-hidden flex items-center select-none"
+     >
+       <div className="animate-marquee">
+@@ -198,10 +200,11 @@ export interface HeritageHeaderProps {
+ /** Clean ivory editorial header with lotus-accented wordmark (inspired by 1.jpeg & 4.jpeg) */
+ export function HeritageHeader({
+   onBack,
+-  backLabel = "Back",
++  backLabel,
+   showSampleBadge = true,
+   rightSlot,
+ }: HeritageHeaderProps) {
++  const { t: c } = useText("common");
+   const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+ 
+   return (
+@@ -212,15 +215,15 @@ export function HeritageHeader({
+             <button
+               type="button"
+               onClick={onBack}
+-              aria-label={backLabel}
++              aria-label={backLabel ?? c("back")}
+               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 -ml-2 rounded-lg text-sm font-semibold text-indigo hover:bg-sand-wash/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+             >
+               <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
+-              <span className="hidden sm:inline">{backLabel}</span>
++              <span className="hidden sm:inline">{backLabel ?? c("back")}</span>
+             </button>
+           ) : (
+-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta">
+-              ODOP · UP
++            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta whitespace-nowrap">
++              {c("region")}
+             </span>
+           )}
+         </div>
+@@ -239,18 +242,19 @@ export function HeritageHeader({
+               className="absolute -top-0.5 right-0 w-1.5 h-1.5 rounded-full bg-rani transition-transform duration-300 group-hover:scale-125"
+             />
+           </span>
+-          <span className="text-[8px] font-bold uppercase tracking-[0.22em] text-indigo-muted mt-0.5">
+-            Kala · Karigar · Carpet
++          <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-indigo-muted mt-0.5 whitespace-nowrap hidden sm:inline">
++            {c("tagline")}
+           </span>
+         </Link>
+ 
+-        <div className="min-w-[72px] flex items-center justify-end">
++        <div className="min-w-[72px] flex items-center justify-end gap-1">
++          <LanguageButton className="!min-h-11 shrink-0 !border !px-2.5 text-xs" />
+           {rightSlot ?? ((showSampleBadge && isMock) ? <SampleBadge /> : (
+             <Link
+               href="/artisan"
+               className="text-[11px] font-bold text-indigo hover:text-terracotta font-body-hindi transition-colors px-2 py-1 rounded-lg hover:bg-sand-wash/70 whitespace-nowrap"
+             >
+-              कारीगर
++              {c("artisanShort")}
+             </Link>
+           ))}
+         </div>
+@@ -260,21 +264,22 @@ export function HeritageHeader({
+ }
+ 
+ const JOURNEY_STEPS = [
+-  { key: "upload", label: "Upload" },
+-  { key: "design", label: "Design" },
+-  { key: "order", label: "Order" },
+-  { key: "passport", label: "Passport" },
++  { key: "upload", label: "stepUpload" },
++  { key: "design", label: "stepDesign" },
++  { key: "order", label: "stepOrder" },
++  { key: "passport", label: "stepPassport" },
+ ] as const;
+ 
+ export type JourneyStep = (typeof JOURNEY_STEPS)[number]["key"];
+ 
+ /** Compact woven-thread 4-step journey bar for customer pages */
+ export function JourneyStepper({ current }: { current: JourneyStep }) {
++  const { t: c } = useText("common");
+   const currentIdx = JOURNEY_STEPS.findIndex((s) => s.key === current);
+ 
+   return (
+     <nav
+-      aria-label="Order journey"
++      aria-label={c("journey")}
+       className="w-full max-w-md mx-auto px-4 pt-4 pb-1"
+     >
+       <ol className="flex items-center justify-between gap-1">
+@@ -320,7 +325,7 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
+                       : "text-indigo-muted"
+                   )}
+                 >
+-                  {step.label}
++                  {c(step.label)}
+                 </span>
+               </div>
+               {idx < JOURNEY_STEPS.length - 1 && (
+@@ -342,12 +347,13 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
+ 
+ /** Subtle heritage footer with UP textile note & artisan portal shortcut */
+ export function HeritageFooter() {
++  const { t: c } = useText("common");
+   return (
+     <footer className="mt-auto border-t border-sand-border/80 bg-ivory/60">
+       <div className="max-w-md mx-auto px-4 py-5 flex flex-col items-center gap-2 text-center">
+         <div className="flex items-center gap-2 text-xs font-semibold text-indigo-muted">
+           <LotusGlyph className="w-3.5 h-3.5" color="#D95B32" />
+-          <span>Crafted for Uttar Pradesh&apos;s weaving heritage</span>
++          <span>{c("footerNote")}</span>
+           <LotusGlyph className="w-3.5 h-3.5" color="#1E8C7F" />
+         </div>
+         <div className="flex items-center gap-3 text-[11px] font-semibold">
+@@ -355,14 +361,14 @@ export function HeritageFooter() {
+             href="/"
+             className="text-indigo-muted hover:text-terracotta transition-colors"
+           >
+-            Start new design
++            {c("newDesign")}
+           </Link>
+           <span className="text-sand-line" aria-hidden="true">•</span>
+           <Link
+             href="/artisan"
+             className="text-indigo hover:text-terracotta font-body-hindi transition-colors"
+           >
+-            कारीगर पोर्टल (Artisan)
++            {c("artisanPortal")}
+           </Link>
+         </div>
+       </div>
+diff --git a/frontend/components/ui/SampleBadge.tsx b/frontend/components/ui/SampleBadge.tsx
+index 2139bdb..af4320a 100644
+--- a/frontend/components/ui/SampleBadge.tsx
++++ b/frontend/components/ui/SampleBadge.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ import { cn } from "@/lib/utils";
++import { useText } from "@/components/voice/language";
+ 
+ export interface SampleBadgeProps {
+   className?: string;
+@@ -8,6 +9,7 @@ export interface SampleBadgeProps {
+ }
+ 
+ export function SampleBadge({ className, children }: SampleBadgeProps) {
++  const { t: c } = useText("common");
+   return (
+     <span
+       className={cn(
+@@ -16,7 +18,7 @@ export function SampleBadge({ className, children }: SampleBadgeProps) {
+       )}
+     >
+       <span className="w-1.5 h-1.5 bg-indigo rounded-full animate-pulse-lotus" />
+-      {children || "Sample"}
++      {children || c("sample")}
+     </span>
+   );
+ }
