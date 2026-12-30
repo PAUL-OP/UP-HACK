@@ -7,11 +7,41 @@
       "grid_height": 672,
       "total_knots": 322560,
       "colours": [
-        { "hex": "#D95B32", "name": "Terracotta", "knots": 64512, "percent": 20, "wool_kg": 320 },
-        { "hex": "#1C1F4A", "name": "Indigo", "knots": 129024, "percent": 40, "wool_kg": 640 },
-        { "hex": "#F6C33D", "name": "Marigold", "knots": 64512, "percent": 20, "wool_kg": 320 },
-        { "hex": "#1E8C7F", "name": "Teal", "knots": 32256, "percent": 10, "wool_kg": 160 },
-        { "hex": "#D83F7D", "name": "Pink", "knots": 32256, "percent": 10, "wool_kg": 160 }
+        {
+          "hex": "#D95B32",
+          "name": "Terracotta",
+          "knots": 64512,
+          "percent": 20,
+          "wool_kg": 2.6
+        },
+        {
+          "hex": "#1C1F4A",
+          "name": "Indigo",
+          "knots": 129024,
+          "percent": 40,
+          "wool_kg": 5.2
+        },
+        {
+          "hex": "#F6C33D",
+          "name": "Marigold",
+          "knots": 64512,
+          "percent": 20,
+          "wool_kg": 2.6
+        },
+        {
+          "hex": "#1E8C7F",
+          "name": "Teal",
+          "knots": 32256,
+          "percent": 10,
+          "wool_kg": 1.3
+        },
+        {
+          "hex": "#D83F7D",
+          "name": "Pink",
+          "knots": 32256,
+          "percent": 10,
+          "wool_kg": 1.3
+        }
       ],
       "wool_kg_per_sqm": 4.0,
       "is_estimate": true
