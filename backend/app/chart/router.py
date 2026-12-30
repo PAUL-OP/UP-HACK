@@ -5,6 +5,7 @@ Our own code does all of it. No AI is used here.
 """
 
 import logging
+import re
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
@@ -55,7 +56,14 @@ def _build(motif, body: ChartRequest):
             "Please choose a smaller size or fewer knots per inch."
         )
 
-    grid, colours = make_knots(make_layout(motif, *size, body.knots_per_inch), body.max_colours)
+    carpet = make_layout(
+        motif,
+        *size,
+        body.knots_per_inch,
+        background_colour=_hex_to_bgr(body.background_colour),
+        border=body.border,
+    )
+    grid, colours = make_knots(carpet, body.max_colours)
     wool = add_wool(colours, *size)
 
     chart_id = storage.new_chart_id()
@@ -76,6 +84,16 @@ def _build(motif, body: ChartRequest):
         is_estimate=wool["is_estimate"],
     )
     return chart, draw_preview(grid, colours), draw_chart(grid, colours)
+
+
+def _hex_to_bgr(colour):
+    """Turn "#RRGGBB" into (blue, green, red), the order OpenCV uses."""
+    if colour is None:
+        return None
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", colour):
+        raise ValueError("background_colour must look like #1F5FBF.")
+    red, green, blue = bytes.fromhex(colour[1:])
+    return blue, green, red
 
 
 @router.get("/chart/{chart_id}/preview")

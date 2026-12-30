@@ -190,3 +190,63 @@ def test_failed_save_gives_500_with_a_message(design_id, monkeypatch):
 @pytest.mark.parametrize("chart_id", ["unknown", "c" * 32, "..%2F..%2Fmain"])
 def test_unknown_image_gives_404(chart_id, kind):
     assert client.get(f"/api/chart/{chart_id}/{kind}").status_code == 404
+
+
+# --- Carpet type, background colour and border -------------------------------
+
+CARPET_TYPES = {"floor": (5, 7), "runner": (2.5, 8), "wall_hanging": (2, 3)}
+BACKGROUNDS = {  # the same six as frontend/components/chart/DesignOptions.tsx
+    "original": None, "cream": "#FAF0DC", "maroon": "#6B1420", "blue": "#143C78",
+    "green": "#1E5A3C", "yellow": "#D7A032", "black": "#1E1A1C",
+}
+
+
+def pictures(reply):
+    return [client.get(reply[key]).content for key in ("preview_url", "chart_url")]
+
+
+def without_ids(reply):
+    return {k: v for k, v in reply.items() if k not in ("chart_id", "preview_url", "chart_url")}
+
+
+def test_leaving_the_options_out_changes_nothing(design_id, reply):
+    spelled_out = ask(design_id, background_colour=None, border=True).json()
+    assert without_ids(spelled_out) == without_ids(reply)
+    assert pictures(spelled_out) == pictures(reply)
+
+
+@pytest.mark.parametrize("border", [True, False])
+@pytest.mark.parametrize("background", BACKGROUNDS)
+@pytest.mark.parametrize("carpet", CARPET_TYPES)
+def test_every_option(design_id, carpet, background, border):
+    width, length = CARPET_TYPES[carpet]
+    colour = BACKGROUNDS[background]
+    response = ask(
+        design_id, width_ft=width, length_ft=length, background_colour=colour, border=border
+    )
+    assert response.status_code == 200, response.text
+    reply = response.json()
+
+    grid = (round(width * 96), round(length * 96))
+    assert (reply["grid_width"], reply["grid_height"]) == grid
+    assert reply["total_knots"] == grid[0] * grid[1]
+    assert sum(c["knots"] for c in reply["colours"]) == reply["total_knots"]
+    assert len(reply["colours"]) >= 2, "the motif has disappeared"
+
+    preview = open_image(reply["preview_url"])
+    if colour:
+        assert reply["colours"][0]["hex"].upper() == colour  # the most used colour
+        # The corner between tiles is background. This also catches BGR/RGB mix-ups.
+        blue, green, red = (int(v) for v in preview[0, 0])
+        assert f"#{red:02X}{green:02X}{blue:02X}" == colour
+
+    # The border has a straight line of one colour across the carpet.
+    has_line = any((row == row[0]).all() and (row[0] != preview[0, 0]).any() for row in preview)
+    assert has_line is border
+
+
+@pytest.mark.parametrize("bad", ["", "red", "#FFF", "143C78", "#GGGGGG", "#143C7800", "#143C78\n"])
+def test_bad_background_gives_400_with_a_reason(design_id, bad):
+    response = ask(design_id, background_colour=bad)
+    assert response.status_code == 400
+    assert "background_colour" in response.json()["detail"]

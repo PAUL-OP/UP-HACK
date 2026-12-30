@@ -25,6 +25,8 @@ class ChartRequest(BaseModel):
     length_ft: float
     knots_per_inch: int
     max_colours: int
+    background_colour: Optional[str] = None  # "#RRGGBB"; None keeps the motif's own
+    border: bool = True
 
 
 class ColourInfo(BaseModel):

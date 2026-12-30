@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 30 Dec 2026, 11:35 PM IST
+Updated: 31 Dec 2026, 12:43 AM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -30,12 +30,20 @@ Updated: 30 Dec 2026, 11:35 PM IST
     motif shows no confidence and no "Extracted cleanly for weaving".
   - Next.js is 15.5.31. `frontend/design-inspiration/` is deleted.
   - Tested: build, and one full order in Edge at 390 px with the real backend.
+- `POST /api/chart` takes two optional fields: `background_colour` ("#RRGGBB") and
+  `border` (default true). Without them the result is the same as before.
+- `frontend/components/chart/DesignOptions.tsx`: carpet type, 6 backgrounds plus
+  "Original", border on/off. It is not on any page yet.
+  - Tested: all 42 combinations in pytest and in Edge at 390 px.
+  - A background close to the motif's own colour makes the motif hard to see.
 
 ## In progress
 ## Next step
 - Step 5: a printable chart. Then the video and the README.
 
 ## Blocked or needed from others
+- Arihant: put `DesignOptions` on a page, and add `background_colour` and `border`
+  to `ChartInput` in `lib/api.ts`. The choice can be sent to `makeChart` as it is.
 - Arihant: `frontend/test-flow.js` line 48 uses `design-inspiration/1.jpg`, which
   does not exist. It needs another test photo.
 - Pranjal: chart images are on local disk, which Render wipes on each deploy.

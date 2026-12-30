@@ -130,7 +130,8 @@ Do not rename or remove fields without telling everyone.
 POST /api/motif   image file ->
   {design_id, motif_name, motif_url, confidence, source: "live"|"saved"}
 
-POST /api/chart   {design_id, width_ft, length_ft, knots_per_inch, max_colours} ->
+POST /api/chart   {design_id, width_ft, length_ft, knots_per_inch, max_colours,
+                   background_colour?: "#RRGGBB" | null, border?: true|false} ->
   {chart_id, preview_url, chart_url, width_ft, length_ft,
    grid_width, grid_height, total_knots,
    colours: [{hex, name, knots, percent, wool_kg}], wool_kg_per_sqm, is_estimate}
@@ -148,6 +149,9 @@ Order = {id, chart_id, chart, budget_inr, deadline_days,
          status: "requested"|"quoted"|"accepted",
          quote: {price_inr, days} | null, created_at}
 ```
+
+`background_colour` and `border` are optional. Without them the carpet keeps the
+motif's own background and has a border.
 
 **Check for the chart:** a 5 x 7 ft carpet at 8 knots per inch each way is a
 480 x 672 grid, which is 322,560 knots.
