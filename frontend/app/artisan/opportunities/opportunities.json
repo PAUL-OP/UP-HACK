@@ -1,0 +1,132 @@
+[
+  {
+    "id": "pm-vishwakarma",
+    "type": "scheme",
+    "name": {
+      "en": "PM Vishwakarma Scheme",
+      "hi": "पीएम विश्वकर्मा योजना"
+    },
+    "who": {
+      "en": "Traditional artisans and craftspeople working with hands and tools in 18 notified trades (one member per family; government employees excluded).",
+      "hi": "18 सूचीबद्ध पारंपरिक शिल्पों में हाथ और औज़ार से काम करने वाले कारीगर (प्रति परिवार एक सदस्य; सरकारी कर्मचारी शामिल नहीं)।"
+    },
+    "benefit": {
+      "en": "ID card and certificate, skill training with ₹500/day stipend, ₹15,000 toolkit e-voucher, and collateral-free loan up to ₹3 lakh at 5% interest (in two tranches).",
+      "hi": "पहचान पत्र व प्रमाणपत्र, ₹500/दिन भत्ते के साथ प्रशिक्षण, ₹15,000 का टूलकिट ई-वाउचर, और 5% ब्याज पर ₹3 लाख तक का बिना गारंटी ऋण (दो किस्तों में)।"
+    },
+    "documents": {
+      "en": "Aadhaar card, Aadhaar-linked mobile number, bank passbook/account details, and ration card (if available).",
+      "hi": "आधार कार्ड, आधार से जुड़ा मोबाइल नंबर, बैंक पासबुक/खाता विवरण, और राशन कार्ड (यदि उपलब्ध हो)।"
+    },
+    "last_date": {
+      "en": "Check the official site",
+      "hi": "आधिकारिक वेबसाइट देखें"
+    },
+    "official_url": "https://www.pmvishwakarma.gov.in/",
+    "checked_date": "2026-12-31"
+  },
+  {
+    "id": "up-odop",
+    "type": "scheme",
+    "name": {
+      "en": "UP One District One Product (ODOP)",
+      "hi": "उत्तर प्रदेश एक जिला एक उत्पाद (ODOP)"
+    },
+    "who": {
+      "en": "Artisans, craftspeople, and micro/small units in Uttar Pradesh making their district's designated ODOP product (including hand-knotted carpets).",
+      "hi": "उत्तर प्रदेश के कारीगर और छोटे उद्योग जो अपने जिले के चिह्नित ODOP उत्पाद (जैसे हाथ से बुने कालीन) बनाते हैं।"
+    },
+    "benefit": {
+      "en": "Margin money subsidy on bank loans (up to 25% for projects up to ₹25 lakh), training and toolkit support, and access to exhibitions and Common Facility Centres.",
+      "hi": "बैंक ऋण पर मार्जिन मनी सब्सिडी (₹25 लाख तक की परियोजना पर 25% तक), प्रशिक्षण व टूलकिट सहायता, और प्रदर्शनियों व साझा सुविधा केंद्रों की सुविधा।"
+    },
+    "documents": {
+      "en": "Aadhaar card, Uttar Pradesh domicile/address proof, bank account details, and project report (for loan subsidy).",
+      "hi": "आधार कार्ड, उत्तर प्रदेश निवासी/पता प्रमाण, बैंक खाता विवरण, और परियोजना रिपोर्ट (ऋण सब्सिडी के लिए)।"
+    },
+    "last_date": {
+      "en": "Check the official site",
+      "hi": "आधिकारिक वेबसाइट देखें"
+    },
+    "official_url": "https://odopup.in/",
+    "checked_date": "2026-12-31"
+  },
+  {
+    "id": "pehchan-card",
+    "type": "scheme",
+    "name": {
+      "en": "Pehchan Card (Development Commissioner - Handicrafts)",
+      "hi": "पहचान कार्ड (विकास आयुक्त - हस्तशिल्प)"
+    },
+    "who": {
+      "en": "Genuine Indian handicraft artisans across the country, including carpet weavers.",
+      "hi": "देश भर के वास्तविक भारतीय हस्तशिल्प कारीगर, जिनमें कालीन बुनकर भी शामिल हैं।"
+    },
+    "benefit": {
+      "en": "Free Aadhaar-linked artisan ID card; gateway to Ministry of Textiles training, toolkit support, national awards, and computerized stall allotment at craft bazaars.",
+      "hi": "निःशुल्क आधार-लिंक्ड कारीगर पहचान पत्र; वस्त्र मंत्रालय के प्रशिक्षण, टूलकिट, राष्ट्रीय पुरस्कार और शिल्प मेलों में स्टॉल आवंटन का माध्यम।"
+    },
+    "documents": {
+      "en": "Aadhaar card, Aadhaar-linked mobile number, and craft/address details (check the official portal or nearest Handicrafts Service Centre).",
+      "hi": "आधार कार्ड, आधार से जुड़ा मोबाइल नंबर, और शिल्प/पते का विवरण (आधिकारिक पोर्टल या नज़दीकी हस्तशिल्प सेवा केंद्र पर जाँचें)।"
+    },
+    "last_date": {
+      "en": "Check the official site",
+      "hi": "आधिकारिक वेबसाइट देखें"
+    },
+    "official_url": "https://indian.handicrafts.gov.in/",
+    "checked_date": "2026-12-31"
+  },
+  {
+    "id": "surajkund-mela",
+    "type": "mela",
+    "name": {
+      "en": "Surajkund International Crafts Mela",
+      "hi": "सूरजकुंड अंतरराष्ट्रीय शिल्प मेला"
+    },
+    "who": {
+      "en": "Verified handicraft artisans and weavers selected to exhibit and sell directly to visitors (run by Haryana Tourism and Surajkund Mela Authority).",
+      "hi": "सत्यापित हस्तशिल्प कारीगर और बुनकर जो सीधे ग्राहकों को बेचने के लिए चुने जाते हैं (हरियाणा पर्यटन व सूरजकुंड मेला प्राधिकरण द्वारा आयोजित)।"
+    },
+    "benefit": {
+      "en": "Direct sales platform at one of India's largest annual crafts fairs, with broad domestic and international visitor reach.",
+      "hi": "भारत के सबसे बड़े वार्षिक शिल्प मेलों में से एक में सीधे बिक्री का मंच और देश-विदेश के ग्राहकों तक पहुँच।"
+    },
+    "documents": {
+      "en": "Check the official site for stall application requirements (typically artisan ID / Pehchan card).",
+      "hi": "स्टॉल आवेदन के लिए आधिकारिक वेबसाइट देखें (आमतौर पर कारीगर/पहचान कार्ड)।"
+    },
+    "last_date": {
+      "en": "Check the official site",
+      "hi": "आधिकारिक वेबसाइट देखें"
+    },
+    "official_url": "https://haryanatourism.gov.in/",
+    "checked_date": "2026-12-31"
+  },
+  {
+    "id": "dilli-haat",
+    "type": "mela",
+    "name": {
+      "en": "Dilli Haat Craft Bazaar",
+      "hi": "दिल्ली हाट शिल्प बाजार"
+    },
+    "who": {
+      "en": "Registered handicraft artisans (allotted on rotation through official portals, managed by Delhi Tourism / DTTDC and DC Handicrafts).",
+      "hi": "पंजीकृत हस्तशिल्प कारीगर (आधिकारिक पोर्टल से बारी-बारी स्टॉल आवंटन; दिल्ली पर्यटन व हस्तशिल्प विभाग द्वारा संचालित)।"
+    },
+    "benefit": {
+      "en": "Permanent open-air craft bazaar in New Delhi where artisans sell directly without middlemen.",
+      "hi": "नई दिल्ली में स्थायी शिल्प बाजार, जहाँ कारीगर बिना बिचौलिए के सीधे अपने उत्पाद बेच सकते हैं।"
+    },
+    "documents": {
+      "en": "Check the official site for current stall booking requirements (typically Pehchan card and Aadhaar).",
+      "hi": "स्टॉल बुकिंग की ताज़ा शर्तों के लिए आधिकारिक वेबसाइट देखें (आमतौर पर पहचान कार्ड और आधार)।"
+    },
+    "last_date": {
+      "en": "Check the official site",
+      "hi": "आधिकारिक वेबसाइट देखें"
+    },
+    "official_url": "https://delhitourism.gov.in/",
+    "checked_date": "2026-12-31"
+  }
+]
