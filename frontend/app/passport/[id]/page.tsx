@@ -21,11 +21,7 @@ export default function PassportPage() {
 
   const generateQrCode = useCallback(async (orderId: string) => {
     try {
-      const qrData = JSON.stringify({
-        orderId,
-        timestamp: new Date().toISOString(),
-        verificationUrl: `${window.location.origin}/passport/${orderId}`,
-      });
+      const qrData = `${window.location.origin}/passport/${orderId}`;
       const dataURL = await QRCode.toDataURL(qrData, {
         width: 256,
         margin: 2,
@@ -167,7 +163,7 @@ export default function PassportPage() {
       {/* Header */}
       <header className="p-4 sm:p-6 lg:p-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-playfair-bold text-indigo-ink">
+          <h1 className="text-2xl font-display text-indigo-ink">
             Order Passport
           </h1>
           <div className="text-sm text-slate-500">
@@ -196,7 +192,7 @@ export default function PassportPage() {
                   />
                 </svg>
               </div>
-              <h2 className="text-xl font-playfair-bold text-indigo-ink">
+              <h2 className="text-xl font-display text-indigo-ink">
                 Verification Passport
               </h2>
               <p className="text-sm text-slate-500">

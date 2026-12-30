@@ -91,7 +91,7 @@ export default function AcceptPage() {
     <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
       {/* Header */}
       <header className="p-4 sm:p-6 lg:p-8">
-        <h1 className="text-2xl font-playfair-bold text-indigo-ink">
+        <h1 className="text-2xl font-display text-indigo-ink">
           Accept Order
         </h1>
       </header>
@@ -116,7 +116,7 @@ export default function AcceptPage() {
                   />
                 </svg>
               </div>
-              <h2 className="text-xl font-playfair-bold text-indigo-ink">
+              <h2 className="text-xl font-display text-indigo-ink">
                 Ready to Accept?
               </h2>
               <p className="text-sm text-slate-500">
@@ -136,7 +136,7 @@ export default function AcceptPage() {
           {showConfirmation && (
             <Card className="p-6">
               <div className="text-center space-y-4">
-                <h3 className="text-lg font-playfair-bold text-indigo-ink">
+                <h3 className="text-lg font-display text-indigo-ink">
                   Confirm Acceptance
                 </h3>
                 <p className="text-sm text-slate-600">
@@ -167,7 +167,7 @@ export default function AcceptPage() {
                     }}
                     className="flex-1"
                   >
-                    हाँ, अग्रीत करें
+                    हाँ, स्वीकार करें
                   </Button>
                 </div>
               </div>
@@ -179,7 +179,7 @@ export default function AcceptPage() {
               variant="accept"
               onClick={() => setShowConfirmation(true)}
               className="w-full"
-              disabled={state.isLoading}
+              disabled={state.isLoading || order.status !== "quoted"}
             >
               {state.isLoading ? "Processing..." : "हाँ (Accept)"}
             </Button>

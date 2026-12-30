@@ -65,18 +65,7 @@ export default function RequestPage() {
       dispatch({ type: "setDesignDimensions", payload: { width_ft: widthFt, length_ft: lengthFt } });
       dispatch({ type: "setKnotsPerInch", payload: knotsPerInch });
     } catch {
-      // Fallback: update chart locally with new dimensions
-      dispatch({
-        type: "setChart",
-        payload: {
-          ...chart,
-          grid_width: widthFt * knotsPerInch * 12,
-          grid_height: lengthFt * knotsPerInch * 12,
-          total_knots: widthFt * lengthFt * knotsPerInch * knotsPerInch * 144,
-        },
-      });
-      dispatch({ type: "setDesignDimensions", payload: { width_ft: widthFt, length_ft: lengthFt } });
-      dispatch({ type: "setKnotsPerInch", payload: knotsPerInch });
+      dispatch({ type: "setError", payload: "Failed to regenerate chart. Please try again." });
     } finally {
       dispatch({ type: "setLoader", payload: false });
     }
@@ -130,7 +119,7 @@ export default function RequestPage() {
     <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
       {/* Header */}
       <header className="p-4 sm:p-6 lg:p-8">
-        <h1 className="text-2xl font-playfair-bold text-indigo-ink">
+        <h1 className="text-2xl font-display text-indigo-ink">
           Create Order
         </h1>
       </header>
@@ -141,7 +130,7 @@ export default function RequestPage() {
           {/* Design Summary */}
           <Card className="p-6">
             <div className="space-y-4">
-              <h2 className="text-xl font-playfair-bold text-indigo-ink">
+              <h2 className="text-xl font-display text-indigo-ink">
                 Your Design
               </h2>
               <div className="bg-sand-wash rounded-lg p-4 space-y-2">
@@ -161,7 +150,19 @@ export default function RequestPage() {
                   <span className="font-medium">Colours:</span> {chart.colours.length}
                 </p>
                 <p className="text-sm text-slate-600">
-                  <span className="font-medium">Estimated wool:</span> {(chart.wool_kg_per_sqm * widthFt * lengthFt).toFixed(1)} kg
+                  <span className="font-medium">Estimated wool (estimate):</span> {chart.colours.reduce((s, c) => s + c.wool_kg, 0).toFixed(1)} kg
+                </p>
+                <p className="text-sm text-slate-600 break-all">
+                  <span className="font-medium">Chart preview:</span>{" "}
+                  <a href={chart.preview_url} target="_blank" rel="noreferrer" className="underline text-terracotta">
+                    {chart.preview_url}
+                  </a>
+                </p>
+                <p className="text-sm text-slate-600 break-all">
+                  <span className="font-medium">Chart file:</span>{" "}
+                  <a href={chart.chart_url} target="_blank" rel="noreferrer" className="underline text-terracotta">
+                    {chart.chart_url}
+                  </a>
                 </p>
               </div>
             </div>
@@ -170,7 +171,7 @@ export default function RequestPage() {
           {/* Customization Controls */}
           <Card className="p-6">
             <div className="space-y-4">
-              <h2 className="text-xl font-playfair-bold text-indigo-ink">
+              <h2 className="text-xl font-display text-indigo-ink">
                 Customize Your Carpet
               </h2>
 

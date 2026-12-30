@@ -99,7 +99,7 @@ export default function StatusPage() {
     <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
       {/* Header */}
       <header className="p-4 sm:p-6 lg:p-8">
-        <h1 className="text-2xl font-playfair-bold text-indigo-ink">
+        <h1 className="text-2xl font-display text-indigo-ink">
           Order Status
         </h1>
       </header>
@@ -129,7 +129,7 @@ export default function StatusPage() {
 
           <Card className="p-6">
             <div className="space-y-4">
-              <h2 className="text-lg font-playfair-bold text-indigo-ink">
+              <h2 className="text-lg font-display text-indigo-ink">
                 Order Details
               </h2>
 
