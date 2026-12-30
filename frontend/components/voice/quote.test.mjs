@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import * as quote from "./quote.ts";
+import { MAX_PRODUCTS, readNote, readPrice, readProducts, readShop, readSize } from "./shop.ts";
 
 const { MAX_DAYS, MAX_PRICE_INR, MIN_PRICE_INR, fill, formatNumber, isConfirmed, mergeDraft, readProfile, readText, readTypedNumber, readYears, whatToAsk } = quote;
 
@@ -88,6 +89,33 @@ test("a damaged saved profile counts as no profile", () => {
     JSON.stringify({ ...good, experience_years: -1 }), JSON.stringify({ ...good, experience_years: "15" })]) {
     assert.equal(readProfile(raw), null, raw);
   }
+});
+
+test("texts for the storefront: no phone numbers, not too long", () => {
+  assert.equal(readNote("  मेरे पिता   से सीखा "), "मेरे पिता से सीखा");
+  assert.equal(readNote(""), "");
+  assert.equal(readNote("5 रंग, 20 दिन, 2026"), "5 रंग, 20 दिन, 2026");
+  for (const text of ["क".repeat(301), "98765 43210", "९८७६५४३२१०", "987-654-3210"]) assert.equal(readNote(text), null, text);
+});
+
+test("size and price of a product can be empty, but not wrong", () => {
+  assert.deepEqual(readSize("", ""), [null, null]);
+  assert.deepEqual(readSize("5", "७"), [5, 7]);
+  for (const [w, l] of [["5", ""], ["", "7"], ["0", "7"], ["5", "51"], ["x", "7"]]) assert.equal(readSize(w, l), undefined);
+  assert.equal(readPrice(""), null);
+  assert.equal(readPrice("15000"), 15000);
+  for (const text of ["5", "-1", "abc"]) assert.equal(readPrice(text), undefined);
+});
+
+test("a damaged storefront or product does not break the page", () => {
+  assert.equal(readShop("{"), null);
+  assert.equal(readShop("[]"), null);
+  assert.deepEqual(readShop(JSON.stringify({ craft: "x", story: 5, photo: "javascript:alert(1)", custom: "yes", phone: "1" })),
+    { craft: "other", story: "", photo: null, custom: false, workshop: false, apprentice: false });
+  assert.equal(readProducts("null"), null);
+  const good = { id: "a", name: "कालीन", text: "", craft: "knotted", material: "wool", width_ft: 5, length_ft: 7, price_inr: 15000, custom: true, past: false, photo: null };
+  assert.deepEqual(readProducts(JSON.stringify([good, null, { id: "b" }, 7])), [good]);
+  assert.equal(readProducts(JSON.stringify(Array(40).fill(good))).length, MAX_PRODUCTS);
 });
 
 test("numbers use Indian commas", () => {
@@ -178,7 +206,7 @@ test("each language uses its own script", () => {
   const hi = load("hi");
   for (const section of Object.keys(en)) {
     for (const key of Object.keys(en[section])) {
-      if (key === "switchLanguage" || key === "appName") continue; // a name, and the other language's name
+      if (["englishShort", "english", "hindi", "appName"].includes(key)) continue; // names, the same in both
       assert.doesNotMatch(en[section][key], /[\u0900-\u097f]/, `${section}.${key}`);
       const text = hi[section][key].replace(/\{\w+\}|\b(QR|JPG|PNG|MB)\b/g, "");
       assert.doesNotMatch(text, /[A-Za-z]/, `${section}.${key}`);
