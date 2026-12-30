@@ -9,12 +9,14 @@
 
 **Not yet.** An artisan can open an order, hear it in Hindi, speak a quote, check
 it and send it without typing. This was shown in desktop Chrome with
-computer-made speech and the real Sarvam, **not with a person or on a phone**.
+computer-made speech and the real Sarvam. Later the same morning Shivam spoke
+seven sentences with the real Sarvam, and all seven gave the expected result.
+**It has not been tried on a phone, or with any other speaker.**
 
 ## After waking up
 
-1. [ ] Test your own voice on the laptop: seven sentences, about 10 minutes.
-       Commands and table: `testing.md`, "Test with your own voice".
+1. [x] Test your own voice: seven sentences, all as expected (30 Dec). Next, ask
+       two or more other people. Table: `testing.md`, "Test with your own voice".
 2. [ ] Test on an Android phone with a USB cable: `testing.md`, "Test on a phone".
 3. [ ] Listen to the Hindi voice and choose the clearest one.
 4. [ ] Send `issues-for-team.md` to Pranjal, Arihant and Lakshya.
@@ -35,7 +37,8 @@ computer-made speech and the real Sarvam, **not with a person or on a phone**.
 | Typed way for every voice step | PASS |
 | Hindi and English text | PASS |
 | Abstract, 2 to 3 pages | PASS |
-| A person speaking | NOT TESTED |
+| A person speaking: one speaker, seven sentences | PASS |
+| Other speakers, accents, artisans, loom noise | NOT TESTED |
 | Android, iPhone | NOT TESTED |
 | Inside the team's app | BLOCKED: no Next.js app yet |
 | Real chart and carpet size on screen | BLOCKED: not in orders |
@@ -65,7 +68,8 @@ More detail: `release-audit.md`.
 | Browser, phone and desktop size, with accessibility checks | 28 | 0 |
 | Type check, two production builds | passed | |
 
-Nothing was skipped. **Not performed:** human voice, phones, Supabase, deployment.
+Nothing was skipped. **Not performed:** other speakers, phones, Supabase,
+deployment.
 
 ## Real Sarvam
 
@@ -78,7 +82,10 @@ Nothing was skipped. **Not performed:** human voice, phones, Supabase, deploymen
 | Listening | 0.2 to 0.4 s |
 | Wrong key | 403, and the screen offers typing |
 
-All of this is computer-made speech. It is not an accuracy figure for people.
+All of this is computer-made speech.
+
+**Human speech:** Shivam spoke the same seven sentences by hand, 7 of 7 as
+expected. One speaker and seven cases are far too few for an accuracy figure.
 
 ## Commits
 
@@ -96,7 +103,8 @@ All of this is computer-made speech. It is not an accuracy figure for people.
 | `d0790c3` | docs: add voice test report, release audit, team issues and status |
 
 Two small commits for this report come after them. `00735fb` changed only a
-timestamp, by mistake. The next one adds the report. The work was done during this
+timestamp, by mistake. The next one adds the report. Later commits
+record new test results. The work was done during this
 night and committed at its end, so the commit times are close together.
 
 ## Start the artisan screens

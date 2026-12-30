@@ -6,7 +6,7 @@
 |---|---|
 | Mock (a stand-in for Sarvam) | PASS: pytest and 28 browser tests |
 | Synthetic speech, real Sarvam | PASS, below |
-| Human speech | **NOT TESTED** |
+| Human speech, real Sarvam | PASS for one speaker and seven sentences, below. Other speakers **NOT TESTED** |
 | Android phone, iPhone | **NOT TESTED** |
 
 ## Real Sarvam, synthetic speech
@@ -43,10 +43,23 @@ accuracy figure.
 
 **Speed:** making audio 0.3 to 0.7 s (2 to 3 s at one busy moment), listening
 0.2 to 0.9 s. In Chrome the answer came 0.4 s after stopping. All audio files
-were decoded without errors by ffmpeg. Nobody has listened to them yet.
+were decoded without errors by ffmpeg. Whether the voice is
+clear and pleasant was not judged.
 
 The Sarvam docs were read again on 30 Dec 2026. Addresses, header, model names,
 fields, audio formats and the 30 second limit (we stop at 20) match the code.
+
+## Real Sarvam, human speech
+
+On 30 Dec 2026 Shivam spoke the seven sentences in "Test with your own voice" to
+the app with the real Sarvam. **All seven gave the expected result.**
+
+- One speaker, a team member who knew the sentences, and seven test cases.
+- Shivam ran this by hand and reported the result. The exact text Sarvam heard,
+  the times, the device and the noise in the room were not written down.
+- It shows that the voice step works with a real voice. It is **not** an accuracy
+  figure and says nothing about other speakers, accents, artisans or a room with
+  looms.
 
 ## Set up the key
 
@@ -76,15 +89,15 @@ not in `main` yet. When it is, leave that line out.
    **हाँ** only once, at the end.
 6. Press Ctrl+C in PowerShell to stop. The test orders are then deleted.
 
-| # | Say | Should show | What you got |
-|---|---|---|---|
-| 1 | पंद्रह हजार रुपये, बीस दिन | ₹15,000, 20 दिन | |
-| 2 | डेढ़ लाख रुपये, दो महीने | ₹1,50,000, 60 दिन | |
-| 3 | आधा लाख रुपये, तीस दिन | ₹50,000, 30 दिन | |
-| 4 | Fifteen thousand rupees, twenty days | ₹15,000, 20 दिन | |
-| 5 | पंद्रह से बीस हजार | Asks again | |
-| 6 | पाँच सौ रुपये प्रतिदिन | Asks again | |
-| 7 | पंद्रह हजार रुपये, भाड़ा अलग | Asks for the full price | |
+| # | Say | Should show | Shivam, 30 Dec 2026 | Next speaker |
+|---|---|---|---|---|
+| 1 | पंद्रह हजार रुपये, बीस दिन | ₹15,000, 20 दिन | As expected | |
+| 2 | डेढ़ लाख रुपये, दो महीने | ₹1,50,000, 60 दिन | As expected | |
+| 3 | आधा लाख रुपये, तीस दिन | ₹50,000, 30 दिन | As expected | |
+| 4 | Fifteen thousand rupees, twenty days | ₹15,000, 20 दिन | As expected | |
+| 5 | पंद्रह से बीस हजार | Asks again | As expected | |
+| 6 | पाँच सौ रुपये प्रतिदिन | Asks again | As expected | |
+| 7 | पंद्रह हजार रुपये, भाड़ा अलग | Asks for the full price | As expected | |
 
 ## Test on a phone
 

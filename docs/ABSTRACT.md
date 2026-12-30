@@ -103,14 +103,15 @@ recordings. A recording goes to Sarvam only to be turned into text.
 
 **What we checked.** Automatic tests cover the motif, layout, orders and voice
 code and the artisan screens. With the real Sarvam service, computer-made Hindi
-speech went from the microphone step to a saved quote in a desktop browser. This
-shows that the parts work together. It does not show how well real people are
-understood.
+speech went from the microphone step to a saved quote in a desktop browser. One
+team member also spoke seven test sentences, and all seven gave the expected
+result. This shows that the parts work. One speaker is far too few to say how
+well people in general are understood.
 
-**Limits.** No artisan has tried the app yet. We have not measured real voices,
-local accents or a room with working looms. Our rules do not know every way of
-saying a price. The wool figure is not validated. There is no login, and payments
-are not part of this version.
+**Limits.** No artisan has tried the app yet. We have not measured different
+speakers, local accents or a room with working looms. Our rules do not know every
+way of saying a price. The wool figure is not validated. There is no login, and
+payments are not part of this version.
 
 ## 6. Cultural impact we aim for
 

@@ -12,7 +12,8 @@
 | ListenButton reads the request in Hindi | PASS | Browser with fake; real Sarvam made the audio |
 | ...clear to a Hindi speaker | NOT TESTED | Somebody has to listen |
 | MicButton returns price and days | PASS | Chrome, real Sarvam, synthetic speech |
-| ...with a person speaking | NOT TESTED | |
+| ...with a person speaking | PASS, small test | One speaker (Shivam), seven sentences, real Sarvam, all as expected. By hand, reported by Shivam |
+| ...with other speakers, accents, artisans, loom noise | NOT TESTED | |
 | ...on Android, on iPhone | NOT TESTED | Steps in `testing.md` |
 | Confirm screen, large numbers, हाँ / नहीं | PASS | Browser |
 | Hear the numbers, record again, correct by typing | PASS | Browser |
@@ -29,7 +30,7 @@
 | Orders in Supabase | NOT TESTED | No Supabase project was used |
 | Customer to artisan, whole flow | BLOCKED | Customer screens and chart are missing |
 | Abstract, 2 to 3 pages | PASS | `docs/ABSTRACT.pdf` |
-| **Done when: a quote without typing** | **PARTLY** | PASS in desktop Chrome with synthetic speech. NOT TESTED with a person on a phone |
+| **Done when: a quote without typing** | **PARTLY** | Whole flow PASS in desktop Chrome with synthetic speech. Price and days PASS with one human speaker. NOT TESTED on a phone |
 
 ## Independent review
 
@@ -58,7 +59,10 @@ after a lost reply and weak spots in the browser tests, which are fixed too.
 | Browser with real Sarvam, last run | 2 | 0 | 0 |
 
 **Blocked:** the screens inside the team's app, the chart, the customer flow, the
-QR page. **Not performed:** human voice, phones, Supabase, deployment.
+QR page. **Not performed:** other speakers, phones, Supabase,
+deployment.
+
+By hand: one speaker, seven sentences with the real Sarvam, 7 as expected.
 
 The number of tests says nothing about how well real speech is understood.
 

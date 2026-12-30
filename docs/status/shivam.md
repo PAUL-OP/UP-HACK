@@ -1,10 +1,11 @@
 # Status: Shivam
-Updated: 30 Dec 2026, 05:59 AM IST
+Updated: 30 Dec 2026, 06:13 AM IST
 
 Branch `shivam/voice`, pull request 2 is open for review. The "Done when" of AGENTS.md
 (an artisan can send a quote without typing) works in desktop Chrome with
-**synthetic** speech and the real Sarvam. It is
-**not yet shown** with a person speaking into a phone.
+**synthetic** speech and the real Sarvam. One person (Shivam) also spoke seven
+sentences with the real Sarvam, all as expected. It is **not yet shown** on a phone
+or with other speakers.
 
 Morning summary: `docs/shivam/FINAL_REPORT.md`. Full checklist: `docs/shivam/release-audit.md`. Sarvam results and phone steps:
 `docs/shivam/testing.md`. Problems for others: `docs/shivam/issues-for-team.md`.
@@ -25,7 +26,9 @@ Last run:
 - `browser-tests/run.mjs`: type check, two production builds, 28 tests passed.
 - Real Sarvam, synthetic speech: 24 of 24 and 35 of 35 clips as expected.
 - Test commands and how to start the screens: `docs/shivam/testing.md`.
-- **Not tested:** a person's voice, any phone, Supabase, Arihant's app.
+- Human speech, by hand: one speaker, seven sentences, 7 as expected. This is not
+  an accuracy figure.
+- **Not tested:** other speakers, any phone, Supabase, Arihant's app.
 
 ## Choices the team should know
 - The artisan is asked for the **full** price. When the rules notice a cost on
@@ -49,7 +52,7 @@ Nothing half finished.
 
 ## Next step
 1. Arihant reviews the pull request. Fix what comes up.
-2. Test on an Android phone and an iPhone with real speakers.
+2. Test on an Android phone and an iPhone, with several speakers.
 3. Choose the reading voice (`SARVAM_TTS_SPEAKER`).
 4. Bring the table in section 5 of the abstract up to date before submitting.
 
