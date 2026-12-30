@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 29 Dec 2026, 10:53 PM IST
+Updated: 30 Dec 2026, 1:00 PM IST
 
 ## Done and tested
 - Step 1, `backend/app/chart/layout.py`: `make_layout()` turns a motif into a
@@ -8,15 +8,18 @@ Updated: 29 Dec 2026, 10:53 PM IST
 - Step 2, `backend/app/chart/knots.py`: `make_knots()` turns the carpet into a
   grid of colour numbers and a list of colours. Knots add up exactly (322,560
   for 5x7 ft at 8 knots per inch). Layout and knots together took under 1 second.
-- Run both test files from `backend/` with `python -m pytest tests`.
-- Tested only with motifs drawn in code, including a noisy, photo-like one. Not
-  yet tested with a real cleaned motif.
+- Step 3, `backend/app/chart/wool.py`: `add_wool()` gives kg per colour and the
+  total. A 5x7 ft carpet needs about 13.01 kg. This is an estimate: the 4.0 kg
+  per square metre is our assumption.
+- Run the tests from `backend/` with `python -m pytest tests`.
+- Layout and knots also ran on the 5 saved motifs in `pranjal/motif`. The knots
+  added up, but photo backgrounds show up as boxes around most of the motifs.
 
 ## In progress
 ## Next step
-- Step 3, `wool.py`: use the knots per colour to work out kg per colour.
+- `POST /api/chart` in `backend/app/chart/router.py` (needs `main` and
+  `pranjal/motif`), then step 4, the `KnotChart` and `WoolTable` components.
 
 ## Blocked or needed from others
-- From Pranjal: one or two real cleaned motifs to test with. A plain or
-  transparent background works best, because uneven light behind the motif shows
-  up as boxes.
+- From Pranjal: `load_motif` merged into `main`, and motifs on a plain or
+  transparent background.
