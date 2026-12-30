@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { Playfair_Display } from "next/font/google";
-import { Plus_Jakarta_Sans } from "next/font/google";
-import { Noto_Sans_Devanagari } from "next/font/google";
+import { Playfair_Display, Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
 import { OrderProvider } from "@/lib/order-context";
 import "./globals.css";
 
 const playfairDisplay = Playfair_Display({
   variable: "--font-playfair-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -27,8 +25,9 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
-  title: "KALASetu",
-  description: "Turn a photo of a motif into a handcrafted carpet design",
+  title: "KALASetu — Handwoven Carpet Designs from Your Motifs",
+  description:
+    "Turn a photo of a temple carving, block print, or motif into a weave-ready carpet chart with local Uttar Pradesh artisans.",
 };
 
 export default function RootLayout({
@@ -39,26 +38,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="scroll-smooth [font-family:var(--font-plus-jakarta-sans)]"
+      className={`${playfairDisplay.variable} ${plusJakartaSans.variable} ${notoSansDevanagari.variable} scroll-smooth`}
     >
-      <head>
-        <link
-          rel="preconnect"
-          href="https://fonts.googleapis.com"
-          crossOrigin="anonymous"
+      <body className="antialiased bg-parchment text-indigo font-body min-h-[100dvh] relative">
+        {/* Subtle khadi paper grain texture across the whole canvas */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 bg-khadi-grain"
         />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-      </head>
-      <body
-        className={`${playfairDisplay.variable} ${plusJakartaSans.variable} ${notoSansDevanagari.variable} antialiased bg-parchment text-indigo font-body min-h-screen`}
-      >
-        <OrderProvider>
-          {children}
-        </OrderProvider>
+        <div className="relative z-10 min-h-[100dvh]">
+          <OrderProvider>{children}</OrderProvider>
+        </div>
       </body>
     </html>
   );
