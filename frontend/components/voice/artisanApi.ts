@@ -137,14 +137,14 @@ export async function sendRecording(
 
 export type ProfileQuestion = "name" | "place" | "years";
 
-/** One spoken answer for the profile. "text" is null when it was not clear. */
+/** One spoken answer for the profile, or a longer story. "text" is null when it was not clear. */
 export async function sendAnswer(
   audio: Blob,
-  ask: ProfileQuestion,
+  ask: ProfileQuestion | "story",
   language: Language,
 ): Promise<{ transcript: string; text: string | null }> {
   if (USE_MOCKS) {
-    const text = { name: messageIn(language, "sampleName"), place: messageIn(language, "samplePlace"), years: "15" }[ask];
+    const text = { name: messageIn(language, "sampleName"), place: messageIn(language, "samplePlace"), years: "15", story: messageIn(language, "sampleStory") }[ask];
     return { transcript: text, text };
   }
   const form = new FormData();
