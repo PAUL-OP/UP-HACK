@@ -7,8 +7,6 @@ colours look to a person. Every rule treats left/right and up/down the same way,
 so a symmetrical carpet gives a symmetrical grid.
 """
 
-import colorsys
-
 import cv2
 import numpy as np
 
@@ -27,6 +25,29 @@ BLEND_SLACK = 1.05  # how far from a perfect mix of two colours still counts as 
 
 LONG_LINE = 1 / 4  # a thin line this long, compared with the shorter side, is kept
 DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
+
+# Simple names with sample colours. A colour gets the name of the closest sample
+# in Lab. Names that cover many shades have several samples.
+COLOUR_NAMES = {
+    "White": ["#FFFFFF"],
+    "Off-white": ["#F5F0EB", "#EFE3DC"],
+    "Cream": ["#FAF0DC", "#F5E6C0"],
+    "Beige": ["#D9C4A0", "#C8B08A"],
+    "Grey": ["#D3D3D3", "#A6A6A6", "#808080", "#555555"],
+    "Black": ["#000000", "#1E1A1C"],
+    "Brown": ["#8B5A2B", "#6B4423", "#4A2F1B", "#4E1F0E", "#A0784F"],
+    "Maroon": ["#800000", "#5C0A14"],
+    "Red": ["#A01E28", "#C8102E", "#E03030"],
+    "Pink": ["#F4B6C2", "#E87A9B", "#D2B1AB", "#C71585", "#FF00FF"],
+    "Mauve": ["#8E6A7E", "#B08FA3", "#5F4650"],
+    "Purple": ["#6A2C91", "#3F1D5C", "#9B6FC4"],
+    "Orange": ["#E07020", "#F39A3D"],
+    "Yellow": ["#D7A032", "#F2C82E", "#F7E06E"],
+    "Olive": ["#7A7434", "#55512A"],
+    "Green": ["#2E7D32", "#1E5A3C", "#7DB46C"],
+    "Teal": ["#0F7C7C", "#0B4F55", "#5FB5B0"],
+    "Blue": ["#143C78", "#1F5FBF", "#0A1F44", "#7FAEDB", "#0000FF", "#000080"],
+}
 
 
 def make_knots(carpet, max_colours=8):
@@ -61,6 +82,22 @@ def _check_input(carpet, max_colours):
         raise ValueError(
             f"max_colours must be a whole number from 1 to {MOST_COLOURS}, got {max_colours!r}"
         )
+
+
+def _to_lab(bgr_colours):
+    """Turn a list of (blue, green, red) colours into Lab."""
+    colours = np.array(bgr_colours, np.float32)[None] / 255
+    return cv2.cvtColor(colours, cv2.COLOR_BGR2LAB)[0]
+
+
+SAMPLE_NAMES = [name for name, samples in COLOUR_NAMES.items() for _ in samples]
+SAMPLE_LAB = _to_lab(
+    [
+        [int(code[i : i + 2], 16) for i in (5, 3, 1)]
+        for samples in COLOUR_NAMES.values()
+        for code in samples
+    ]
+)
 
 
 # --- Looking at the picture -------------------------------------------------
@@ -321,33 +358,8 @@ def _number_colours(grid, palette):
 
 
 def _simple_name(bgr):
-    """A simple English name, from hue (in degrees), strength and brightness."""
-    blue, green, red = (int(v) / 255 for v in bgr)
-    hue, strength, brightness = colorsys.rgb_to_hsv(red, green, blue)
-    hue *= 360
-    if brightness < 0.2:
-        return "Black"
-    if strength < 0.06 and brightness > 0.93:
-        return "White"
-    if strength < 0.25 and brightness > 0.8 and 20 <= hue <= 75:
-        return "Cream"
-    if strength < 0.12:
-        return "Grey"
-    if hue < 15 or hue >= 345:
-        return "Pink" if strength < 0.5 and brightness > 0.7 else "Red"
-    if hue < 50 and brightness < 0.65:
-        return "Brown"
-    if hue < 35:
-        return "Orange"
-    if hue < 70:
-        return "Yellow"
-    if hue < 165:
-        return "Green"
-    if hue < 190:
-        return "Teal"
-    if hue < 255:
-        return "Blue"
-    return "Purple" if hue < 300 else "Pink"
+    """The name in COLOUR_NAMES whose sample looks most like this colour."""
+    return SAMPLE_NAMES[np.linalg.norm(SAMPLE_LAB - _to_lab([bgr])[0], axis=1).argmin()]
 
 
 def _name_colours(palette):
@@ -355,11 +367,11 @@ def _name_colours(palette):
     names, first_with_name = [], {}
     for bgr in palette:
         base = _simple_name(bgr)
-        brightness = int(bgr[0]) * 0.11 + int(bgr[1]) * 0.59 + int(bgr[2]) * 0.3
+        brightness = _to_lab([bgr])[0][0]
         name = base
         if base not in first_with_name:
             first_with_name[base] = brightness
-        elif base not in ("White", "Black"):
+        elif base not in ("White", "Off-white", "Black"):
             shade = "Light" if brightness > first_with_name[base] else "Dark"
             name = f"{shade} {base.lower()}"
         plain, count = name, 2

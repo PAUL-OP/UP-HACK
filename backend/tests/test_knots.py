@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 import pytest
 
-from app.chart.knots import make_knots
+from app.chart.knots import COLOUR_NAMES, make_knots
 from app.chart.layout import make_layout
 
 OUTPUT = Path(__file__).parent / "output"
@@ -221,7 +221,7 @@ def test_repeated_names_are_made_different():
     grid, colours = make_knots(carpet)
     assert_valid(carpet, grid, colours)
     assert len(colours) == 4
-    assert all("red" in c["name"].lower() for c in colours)
+    assert sum("red" in c["name"].lower() for c in colours) >= 2
 
 
 @pytest.mark.parametrize(
@@ -260,3 +260,52 @@ def test_save_before_and_after(kind, request):
     OUTPUT.mkdir(exist_ok=True)
     assert cv2.imwrite(str(OUTPUT / f"knots_{name}_before.png"), carpet)
     assert cv2.imwrite(str(OUTPUT / f"knots_{name}_after.png"), after)
+
+
+def name_of(hex_code):
+    """The name given to a carpet of one colour."""
+    bgr = [int(hex_code[i : i + 2], 16) for i in (5, 3, 1)]
+    _, colours = make_knots(np.full((20, 20, 3), bgr, np.uint8))
+    assert colours[0]["hex"] == hex_code
+    return colours[0]["name"]
+
+
+@pytest.mark.parametrize(
+    "hex_code, name",
+    [
+        ("#F1E1DA", "Off-white"), ("#5E4449", "Mauve"), ("#8D070A", "Maroon"),
+        ("#FAF0DC", "Cream"), ("#A01E28", "Red"), ("#143C78", "Blue"), ("#D7A032", "Yellow"),
+        ("#FFFFFF", "White"), ("#000000", "Black"), ("#808080", "Grey"),
+        ("#D2B48C", "Beige"), ("#795F36", "Brown"), ("#4E1B0A", "Brown"),
+        ("#FF0000", "Red"), ("#0000FF", "Blue"), ("#000080", "Blue"),
+        ("#FFA500", "Orange"), ("#FFC0CB", "Pink"), ("#008000", "Green"),
+        ("#FF00FF", "Pink"), ("#800080", "Purple"), ("#40E0D0", "Teal"),
+    ],
+)
+def test_simple_colour_names(hex_code, name):
+    assert name_of(hex_code) == name
+
+
+def test_every_sample_gets_its_own_name():
+    for name, samples in COLOUR_NAMES.items():
+        for sample in samples:
+            assert name_of(sample) == name
+
+
+SAVED = Path(__file__).parents[1] / "app" / "motif" / "saved"
+
+
+@pytest.mark.parametrize(
+    "file, expected",
+    [
+        ("floral_arch.png", {"Cream", "Brown", "Red"}),
+        ("horn_and_drums.png", {"Yellow", "Orange", "Brown"}),
+        ("red_medallion.png", {"Maroon", "Pink", "Off-white", "Mauve", "Black"}),
+        ("star_medallion.png", {"Black", "Grey", "Mauve", "Maroon"}),
+    ],
+)
+def test_names_on_saved_motifs(file, expected):
+    carpet = make_layout(cv2.imread(str(SAVED / file)), 5, 7, 8)
+    grid, colours = make_knots(carpet)
+    assert_valid(carpet, grid, colours)  # also checks that no name repeats
+    assert expected <= {c["name"] for c in colours}
