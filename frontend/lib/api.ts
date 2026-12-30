@@ -3,7 +3,8 @@
  * Typed client covering 7 endpoints from AGENTS.md §5
  */
 
-const API_TIMEOUT = 8000;
+const MOTIF_TIMEOUT_MS = 100000;  // 100s for motif upload (slow, image + Gemini)
+const CHART_TIMEOUT_MS = 30000;   // 30s for chart generation
 
 export type Colour = {
   hex: string;
@@ -86,6 +87,12 @@ export const buildChart = (input: ChartInput): Chart => {
   const chosen = colourDefs.slice(0, Math.max(1, Math.min(8, maxColours)));
   const totalPercent = chosen.reduce((sum, c) => sum + c.percent, 0);
 
+  // Wool is priced per square metre. The carpet area is in square feet, so
+  // convert: 1 sq ft = 0.09290304 sq m. 4.0 kg/sqm over 5 x 7 ft = 13 kg.
+  const woolKgPerSqm = 4.0;
+  const areaSqM = widthFt * lengthFt * 0.09290304;
+  const totalWoolKg = woolKgPerSqm * areaSqM;
+
   const colours = chosen.map((c) => {
     const knots = Math.round((totalKnots * c.percent) / totalPercent);
     return {
@@ -93,7 +100,7 @@ export const buildChart = (input: ChartInput): Chart => {
       name: c.name,
       knots,
       percent: Math.round((c.percent / totalPercent) * 100),
-      wool_kg: Number(((4.0 * widthFt * lengthFt * c.percent) / totalPercent).toFixed(1)),
+      wool_kg: Number(((totalWoolKg * c.percent) / totalPercent).toFixed(1)),
     };
   });
 
@@ -111,7 +118,7 @@ export const buildChart = (input: ChartInput): Chart => {
 };
 
 export const getApiBase = (): string => {
-  return process.env.NEXT_PUBLIC_API_BASE_URL || "";
+  return process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "";
 };
 
 const checkMocksEnabled = (): boolean => {
@@ -120,10 +127,11 @@ const checkMocksEnabled = (): boolean => {
 
 const fetchWithTimeout = async <T>(
   url: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  timeoutMs = CHART_TIMEOUT_MS
 ): Promise<T> => {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(url, {
@@ -139,7 +147,10 @@ const fetchWithTimeout = async <T>(
       };
       try {
         const data = await response.json();
-        errorData = { error: data.error || data.message || `HTTP ${response.status}`, message: data.message };
+        errorData = {
+          error: data.detail || data.error || data.message || `HTTP ${response.status}`,
+          message: data.detail || data.message,
+        };
       } catch {
         errorData = { error: `HTTP ${response.status}` };
       }
@@ -190,13 +201,13 @@ export const uploadMotif = async (file: File): Promise<ApiResponse<MotifResponse
   }
 
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("image", file);
 
   try {
     return await fetchWithTimeout<MotifResponse>(`${getApiBase()}/api/motif`, {
       method: "POST",
       body: formData,
-    });
+    }, MOTIF_TIMEOUT_MS);
   } catch (err) {
     return err as { error: string; message?: string };
   }
