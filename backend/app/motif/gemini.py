@@ -19,7 +19,7 @@ from app.config import settings
 VISION_MODEL = os.getenv("GEMINI_VISION_MODEL", "gemini-helium")
 IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
 
-FIND_TIMEOUT_S = 25
+FIND_TIMEOUT_S = 50
 CLEAN_TIMEOUT_S = 60
 MIN_CONFIDENCE = 0.3
 
