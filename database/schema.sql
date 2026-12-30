@@ -23,6 +23,7 @@ create table if not exists orders (
     chart jsonb,
     budget_inr integer not null check (budget_inr > 0),
     deadline_days integer not null check (deadline_days > 0),
+    customer jsonb,
     status text not null default 'requested'
         check (status in ('requested', 'quoted', 'accepted')),
     quote jsonb,

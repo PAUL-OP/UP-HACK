@@ -135,19 +135,22 @@ POST /api/chart   {design_id, width_ft, length_ft, knots_per_inch, max_colours} 
    grid_width, grid_height, total_knots,
    colours: [{hex, name, knots, percent, wool_kg}], wool_kg_per_sqm, is_estimate}
 
-POST /api/orders               {chart_id, budget_inr, deadline_days} -> Order
+POST /api/orders               {chart_id, budget_inr, deadline_days, customer?} -> Order
 GET  /api/orders               -> Order[]
 GET  /api/orders/{id}          -> Order
-POST /api/orders/{id}/quote    {price_inr, days} -> Order
+POST /api/orders/{id}/quote    {price_inr, days, artisan?} -> Order
 POST /api/orders/{id}/accept   -> Order
 
 POST /api/voice/speak   {text, language} -> audio
 POST /api/voice/quote   audio file -> {transcript, price_inr, days}
 
-Order = {id, chart_id, chart, budget_inr, deadline_days,
+Customer = {name, city}                              # optional, max 80 chars each
+Artisan  = {name, place, experience_years}           # optional, max 80 chars, 0-80 yrs
+Order = {id, chart_id, chart, budget_inr, deadline_days, customer: Customer | null,
          status: "requested"|"quoted"|"accepted",
-         quote: {price_inr, days} | null, created_at}
+         quote: {price_inr, days, artisan: Artisan | null} | null, created_at}
 ```
+*(No phone numbers or addresses in `customer` or `artisan`.)*
 
 **Check for the chart:** a 5 x 7 ft carpet at 8 knots per inch each way is a
 480 x 672 grid, which is 322,560 knots.

@@ -6,7 +6,7 @@ Do not rename or remove fields without telling the whole team.
 from datetime import datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # ---------- Motif ----------
@@ -50,15 +50,30 @@ class ChartResponse(BaseModel):
 
 
 # ---------- Orders ----------
+class CustomerInfo(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(min_length=1, max_length=80)
+    city: str = Field(min_length=1, max_length=80)
+
+
+class ArtisanInfo(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(min_length=1, max_length=80)
+    place: str = Field(min_length=1, max_length=80)
+    experience_years: int = Field(ge=0, le=80)
+
+
 class OrderCreate(BaseModel):
     chart_id: str
     budget_inr: int
     deadline_days: int
+    customer: Optional[CustomerInfo] = None
 
 
 class Quote(BaseModel):
     price_inr: int
     days: int
+    artisan: Optional[ArtisanInfo] = None
 
 
 class Order(BaseModel):
@@ -67,6 +82,7 @@ class Order(BaseModel):
     chart: Optional[ChartResponse] = None
     budget_inr: int
     deadline_days: int
+    customer: Optional[CustomerInfo] = None
     status: Literal["requested", "quoted", "accepted"]
     quote: Optional[Quote] = None
     created_at: datetime
