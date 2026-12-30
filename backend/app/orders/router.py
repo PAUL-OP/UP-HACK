@@ -47,6 +47,7 @@ def create_order(body: OrderCreate) -> Order:
         chart=chart,
         budget_inr=body.budget_inr,
         deadline_days=body.deadline_days,
+        customer=body.customer,
         status="requested",
         quote=None,
         created_at=datetime.now(timezone.utc),
