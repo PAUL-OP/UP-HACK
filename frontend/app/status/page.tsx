@@ -2,12 +2,20 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Check, Clock, IndianRupee, MessageSquareText } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { getOrder } from "@/lib/api";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { ErrorBox } from "@/components/ui/ErrorBox";
-import { FolkDivider } from "@/components/ui/FolkDivider";
+import {
+  BazaarMarquee,
+  Button,
+  Card,
+  ErrorBox,
+  FolkDivider,
+  HeritageFooter,
+  HeritageHeader,
+  JourneyStepper,
+  LotusGlyph,
+} from "@/components/ui";
 
 const POLLING_INTERVAL = 5000; // 5 seconds
 
@@ -22,7 +30,10 @@ export default function StatusPage() {
       const result = await getOrder(state.order!.id);
 
       if ("error" in result) {
-        dispatch({ type: "setError", payload: result.error || "Failed to fetch order" });
+        dispatch({
+          type: "setError",
+          payload: result.error || "Failed to fetch order",
+        });
       } else {
         dispatch({ type: "setOrder", payload: result });
 
@@ -42,17 +53,26 @@ export default function StatusPage() {
 
   if (!state.order) {
     return (
-      <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
-        <main className="flex-1 flex items-center justify-center p-4">
-          <Card className="p-6">
-            <p className="text-center text-slate-600">
+      <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
+        <BazaarMarquee />
+        <HeritageHeader onBack={() => router.push("/")} />
+        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
+          <Card
+            variant="heritage"
+            className="w-full max-w-sm p-6 text-center space-y-4 animate-fade-up"
+          >
+            <div className="w-12 h-12 mx-auto rounded-full bg-marigold-soft border border-marigold flex items-center justify-center">
+              <LotusGlyph className="w-6 h-6" color="#D95B32" />
+            </div>
+            <p className="text-sm text-indigo-muted">
               No order found. Please go back and create an order first.
             </p>
-            <Button onClick={() => router.push("/")} className="mt-4 w-full">
+            <Button onClick={() => router.push("/")} className="w-full">
               Start Over
             </Button>
           </Card>
         </main>
+        <HeritageFooter />
       </div>
     );
   }
@@ -61,13 +81,13 @@ export default function StatusPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "requested":
-        return "bg-yellow-100 text-yellow-800";
+        return "bg-marigold-soft text-indigo border border-marigold-dark/40";
       case "quoted":
-        return "bg-blue-100 text-blue-800";
+        return "bg-rani-soft text-rani border border-rani/35";
       case "accepted":
-        return "bg-green-100 text-green-800";
+        return "bg-peacock-soft text-peacock-dark border border-peacock/40";
       default:
-        return "bg-slate-100 text-slate-800";
+        return "bg-sand-wash text-indigo border border-sand-line";
     }
   };
 
@@ -95,29 +115,96 @@ export default function StatusPage() {
     router.back();
   };
 
+  const stepIndex =
+    order.status === "accepted" ? 2 : order.status === "quoted" ? 1 : 0;
+
   return (
-    <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
-      {/* Header */}
-      <header className="p-4 sm:p-6 lg:p-8">
-        <h1 className="text-2xl font-display text-indigo-ink">
-          Order Status
-        </h1>
-      </header>
+    <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
+      <BazaarMarquee />
+      <HeritageHeader onBack={handleBack} />
+      <JourneyStepper current="order" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-md space-y-8">
-          <Card className="p-6">
-            <div className="text-center space-y-4">
-              <div className={`inline-block px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(order.status)}`}>
-                {getStatusLabel(order.status)}
+      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
+        <div className="w-full max-w-md space-y-5">
+          {/* Heading */}
+          <div className="text-center space-y-1.5 animate-fade-up">
+            <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
+              Order Status
+            </h1>
+            <p className="text-sm text-indigo-muted">
+              Live updates from our artisan network
+            </p>
+          </div>
+
+          {/* Status Hero + 3-Step Order Tracker */}
+          <div className="animate-fade-up stagger-1">
+            <Card variant="heritage" className="p-5 sm:p-6 space-y-5">
+              <div className="text-center space-y-2.5">
+                <div
+                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.06em] ${getStatusColor(
+                    order.status
+                  )}`}
+                >
+                  {order.status === "requested" && (
+                    <span className="w-2 h-2 rounded-full bg-terracotta animate-pulse-lotus" />
+                  )}
+                  {getStatusLabel(order.status)}
+                </div>
+
+                <p className="text-xs text-indigo-muted flex items-center justify-center gap-1.5 tabular-nums">
+                  <Clock className="w-3.5 h-3.5" />
+                  Updated {new Date().toLocaleTimeString()}
+                </p>
               </div>
 
-              <p className="text-sm text-slate-500">
-                Updated {new Date().toLocaleTimeString()}
-              </p>
-            </div>
-          </Card>
+              {/* 3-Step Heritage Stepper */}
+              <div className="grid grid-cols-3 gap-2 pt-1">
+                {[
+                  { label: "Requested", icon: MessageSquareText },
+                  { label: "Quoted", icon: IndianRupee },
+                  { label: "Accepted", icon: Check },
+                ].map((s, idx) => {
+                  const done = idx < stepIndex || (idx === 2 && order.status === "accepted");
+                  const active = idx === stepIndex && order.status !== "accepted";
+                  return (
+                    <div
+                      key={s.label}
+                      className={`rounded-xl border p-2.5 text-center transition-all duration-300 ${
+                        done
+                          ? "bg-peacock-soft border-peacock/40 text-peacock-dark"
+                          : active
+                          ? "bg-marigold-soft border-marigold-dark/45 text-indigo shadow-sm"
+                          : "bg-parchment border-sand-border text-indigo-muted/70"
+                      }`}
+                    >
+                      <div
+                        className={`w-7 h-7 mx-auto rounded-full flex items-center justify-center mb-1 ${
+                          done
+                            ? "bg-peacock text-ivory"
+                            : active
+                            ? "bg-marigold text-indigo"
+                            : "bg-sand-wash text-indigo-muted"
+                        }`}
+                      >
+                        <s.icon className="w-3.5 h-3.5" strokeWidth={2.3} />
+                      </div>
+                      <span className="text-[11px] font-bold block">
+                        {s.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {order.status === "requested" && (
+                <div className="rounded-xl bg-parchment border border-dashed border-sand-line px-3.5 py-2.5 text-center text-xs text-indigo-muted flex items-center justify-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-marigold-dark animate-pulse-lotus" />
+                  <span>Waiting for artisan — checking every 5 seconds</span>
+                </div>
+              )}
+            </Card>
+          </div>
 
           {state.error && (
             <ErrorBox
@@ -127,82 +214,100 @@ export default function StatusPage() {
             />
           )}
 
-          <Card className="p-6">
-            <div className="space-y-4">
-              <h2 className="text-lg font-display text-indigo-ink">
+          {/* Order Details */}
+          <div className="animate-fade-up stagger-2">
+            <Card className="p-5 sm:p-6 space-y-4">
+              <h2 className="text-xl font-display font-bold text-indigo">
                 Order Details
               </h2>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-slate-500">Budget</p>
-                  <p className="font-medium text-indigo-ink">₹{order.budget_inr.toLocaleString()}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-parchment border border-sand-border p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-indigo-muted">
+                    Budget
+                  </p>
+                  <p className="text-lg font-bold text-indigo tabular-nums mt-0.5">
+                    ₹{order.budget_inr.toLocaleString()}
+                  </p>
                 </div>
-                <div>
-                  <p className="text-sm text-slate-500">Deadline</p>
-                  <p className="font-medium text-indigo-ink">{order.deadline_days} days</p>
+                <div className="rounded-xl bg-parchment border border-sand-border p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-indigo-muted">
+                    Deadline
+                  </p>
+                  <p className="text-lg font-bold text-indigo tabular-nums mt-0.5">
+                    {order.deadline_days} days
+                  </p>
                 </div>
               </div>
 
               {order.quote && (
-                <>
-                  <FolkDivider />
-                  <div className="space-y-2">
-                    <h3 className="font-medium text-indigo-ink">Artisan Quote</h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-sm text-slate-500">Price</p>
-                        <p className="font-medium text-green-600">
+                <div className="animate-stamp-in">
+                  <FolkDivider activeColor="peacock" className="my-3" />
+                  <div className="rounded-2xl bg-peacock-soft/80 border-[1.5px] border-peacock/40 p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-display font-bold text-lg text-indigo">
+                        Artisan Quote
+                      </h3>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full bg-peacock text-ivory">
+                        Ready
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-ivory rounded-xl p-3 border border-peacock/20">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+                          Price
+                        </p>
+                        <p className="text-xl font-bold text-peacock-dark tabular-nums mt-0.5">
                           ₹{order.quote.price_inr.toLocaleString()}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-slate-500">Days</p>
-                        <p className="font-medium text-green-600">
+                      <div className="bg-ivory rounded-xl p-3 border border-peacock/20">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
+                          Days
+                        </p>
+                        <p className="text-xl font-bold text-peacock-dark tabular-nums mt-0.5">
                           {order.quote.days} days
                         </p>
                       </div>
                     </div>
                   </div>
-                </>
+                </div>
               )}
-            </div>
-          </Card>
+            </Card>
+          </div>
 
-          <div className="flex gap-4">
-            <Button
-              variant="secondary"
-              onClick={handleBack}
-              className="flex-1"
-            >
+          <div className="flex gap-3 animate-fade-up stagger-3">
+            <Button variant="secondary" onClick={handleBack} className="flex-1">
               Back
             </Button>
             {order.status === "quoted" && (
               <Button
                 variant="accept"
                 onClick={handleAccept}
-                className="flex-1"
+                className="flex-[1.35]"
               >
+                <Check className="w-4 h-4" strokeWidth={2.6} />
                 Accept (हाँ)
               </Button>
             )}
           </div>
 
-          <FolkDivider />
+          <FolkDivider activeColor="marigold" className="my-1" />
 
-          <Card className="p-4">
-            <div className="text-center">
-              <h3 className="font-medium text-indigo-ink mb-2">
+          <div className="animate-fade-up stagger-4">
+            <Card variant="sand" className="p-4 text-center space-y-1">
+              <h3 className="font-display font-bold text-base text-indigo">
                 What happens next?
               </h3>
-              <p className="text-sm text-slate-500">
-                When the artisan accepts your order, you&apos;ll receive a QR code
-                for verification.
+              <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
+                Once you accept the artisan&apos;s quote, you&apos;ll receive a woven Craft Passport with a scannable QR code for verification.
               </p>
-            </div>
-          </Card>
+            </Card>
+          </div>
         </div>
       </main>
+
+      <HeritageFooter />
     </div>
   );
 }

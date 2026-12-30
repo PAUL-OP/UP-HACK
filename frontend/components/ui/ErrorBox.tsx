@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { AlertCircle } from "lucide-react";
 import { Button } from "./Button";
 
 export interface ErrorBoxProps {
@@ -20,40 +21,26 @@ export function ErrorBox({
 }: ErrorBoxProps) {
   return (
     <div
+      role="alert"
       className={cn(
-        "bg-error-bg border border-error-border rounded-xl p-3.5",
-        "flex items-start gap-3",
+        "animate-error-in bg-error-bg border-[1.5px] border-error-border/80 rounded-2xl p-4",
+        "flex items-start gap-3 shadow-[0_4px_12px_-4px_rgba(200,62,43,0.18)]",
         className
       )}
     >
-      <div className="flex-shrink-0 mt-0.5">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
-        </svg>
+      <div className="flex-shrink-0 mt-0.5 text-coral">
+        <AlertCircle className="w-5 h-5" strokeWidth={2.2} />
       </div>
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         {title && (
-          <h3 className="text-sm font-semibold text-foreground mb-1">
-            {title}
-          </h3>
+          <h3 className="text-sm font-bold text-indigo mb-0.5">{title}</h3>
         )}
-        <p className="text-sm text-foreground">{message}</p>
+        <p className="text-sm text-indigo/90 leading-relaxed">{message}</p>
         {onRetry && (
           <Button
             variant="secondary"
             size="sm"
-            className="mt-2"
+            className="mt-3"
             onClick={onRetry}
           >
             {retryLabel}

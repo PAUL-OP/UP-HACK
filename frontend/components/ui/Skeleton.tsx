@@ -11,7 +11,7 @@ export function Skeleton({ className, children }: SkeletonProps) {
   return (
     <div
       className={cn(
-        "animate-pulse bg-sand-wash rounded-xl",
+        "animate-shimmer-warm rounded-xl",
         className
       )}
     >

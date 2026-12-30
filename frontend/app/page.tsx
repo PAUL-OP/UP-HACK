@@ -1,23 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useOrderState } from "@/lib/order-context";
-import { uploadMotif } from "@/lib/api";
-import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import Link from "next/link";
-import { Label } from "@/components/ui/Label";
-import { Card } from "@/components/ui/Card";
-import { ErrorBox } from "@/components/ui/ErrorBox";
-import { SampleBadge } from "@/components/ui/SampleBadge";
-import { FolkDivider } from "@/components/ui/FolkDivider";
+import {
+  CheckCircle2,
+  Grid3X3,
+  Handshake,
+  ImagePlus,
+  Sparkles,
+  Upload,
+  X,
+} from "lucide-react";
+import { useOrderState } from "@/lib/order-context";
+import { uploadMotif } from "@/lib/api";
+import {
+  BazaarMarquee,
+  Button,
+  Card,
+  ErrorBox,
+  FolkDivider,
+  HeritageFooter,
+  HeritageHeader,
+  Label,
+  LotusGlyph,
+  RugCorner,
+  RugFringe,
+} from "@/components/ui";
 
 export default function UploadPage() {
   const router = useRouter();
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const { state, dispatch } = useOrderState();
+
+  useEffect(() => {
+    if (!uploadedFile) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(uploadedFile);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [uploadedFile]);
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -28,6 +55,7 @@ export default function UploadPage() {
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    setDragOver(false);
     const file = e.dataTransfer.files?.[0];
     if (file) {
       setUploadedFile(file);
@@ -54,7 +82,10 @@ export default function UploadPage() {
       const result = await uploadMotif(uploadedFile);
 
       if ("error" in result) {
-        dispatch({ type: "setError", payload: result.error || "Failed to upload image" });
+        dispatch({
+          type: "setError",
+          payload: result.error || "Failed to upload image",
+        });
       } else {
         dispatch({ type: "setMotif", payload: result });
         dispatch({ type: "setUploadedFile", payload: uploadedFile });
@@ -74,180 +105,271 @@ export default function UploadPage() {
   };
 
   return (
-    <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
-      {/* Header */}
-      <header className="p-4 sm:p-6 lg:p-8">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl sm:text-3xl font-display text-indigo-ink">
-            KALASetu
-          </h1>
-          <SampleBadge />
+    <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col relative overflow-x-clip">
+      <BazaarMarquee />
+      <HeritageHeader />
+
+      {/* Decorative ambient Indian heritage wash & subtle corner motifs */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute -top-20 -right-24 w-72 h-72 rounded-full bg-terracotta/10 blur-3xl" />
+        <div className="absolute top-1/3 -left-24 w-64 h-64 rounded-full bg-marigold/18 blur-3xl" />
+        <div className="absolute bottom-12 right-6 opacity-15 hidden sm:block animate-float-gentle">
+          <LotusGlyph className="w-20 h-20" color="#D95B32" />
         </div>
-      </header>
+        <div className="absolute top-44 left-8 opacity-15 hidden sm:block animate-float-gentle stagger-3">
+          <LotusGlyph className="w-14 h-14" color="#1E8C7F" />
+        </div>
+      </div>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-md space-y-8">
-          <div className="text-center space-y-4">
-            <h2 className="text-3xl font-display text-indigo-ink">
-              Upload Your Motif
-            </h2>
-            <p className="text-lg text-slate-600">
-              Share a photo of your design — we&apos;ll find the main motif
+      <main className="relative z-10 flex-1 flex flex-col items-center px-4 pt-6 pb-10 sm:pt-10 bg-blockprint">
+        <div className="w-full max-w-md space-y-6">
+          {/* Editorial Hero inspired by design-inspiration/1.jpeg & 2.jpeg */}
+          <section className="text-center space-y-3 animate-fade-up">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ivory/90 border border-sand-border shadow-heritage text-[11px] font-bold uppercase tracking-[0.1em] text-terracotta">
+              <LotusGlyph className="w-3.5 h-3.5" color="#D95B32" />
+              <span>Indian Carpet Craft Studio</span>
+            </div>
+
+            <h1 className="font-display font-bold text-[34px] sm:text-[42px] leading-[1.08] tracking-[-0.02em] text-indigo text-balance">
+              Upload Your{" "}
+              <span className="block italic text-rani font-semibold mt-0.5">
+                Heritage Motif.
+              </span>
+            </h1>
+
+            <FolkDivider activeColor="marigold" className="my-2 max-w-[200px] mx-auto" />
+
+            <p className="text-[15px] text-indigo-muted leading-relaxed max-w-xs mx-auto">
+              Share a photo of a carving or pattern —{" "}
+              <span className="marigold-swipe animate-swipe-reveal stagger-2 font-display italic font-semibold text-indigo text-[16px] mt-1">
+                we&apos;ll find the main motif
+              </span>
             </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <span className="rounded-full bg-indigo-ink text-white px-4 py-1 text-sm font-medium">
+
+            {/* Customer / Artisan switcher */}
+            <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo text-ivory px-4 py-1.5 text-xs font-bold tracking-wide shadow-[0_2px_0_rgba(16,18,47,0.45)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-marigold" />
                 I am a customer
               </span>
               <Link
                 href="/artisan"
-                className="rounded-full bg-ivory text-indigo border border-indigo px-4 py-1 text-sm font-medium hover:bg-sand-wash"
+                className="inline-flex items-center gap-1.5 rounded-full bg-ivory text-indigo border-[1.5px] border-indigo/70 px-4 py-1.5 text-xs font-bold font-body-hindi hover:bg-marigold-soft hover:border-terracotta transition-all duration-200 motion-safe:hover:-translate-y-0.5 shadow-[0_2px_0_rgba(28,31,74,0.12)]"
               >
                 मैं कारीगर हूँ
               </Link>
             </div>
-          </div>
+          </section>
 
-          {/* Upload Area */}
-          <Card className="p-6 sm:p-8">
-            <div
-              className={`border-2 border-dashed rounded-xl p-8 sm:p-12 text-center transition-all ${
-                dragOver
-                  ? "border-terracotta bg-terracotta/5"
-                  : uploadedFile
-                  ? "border-green-400 bg-green-50"
-                  : "border-slate-300"
-              }`}
-              onDrop={handleDrop}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-            >
-              {uploadedFile ? (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-center space-x-3">
-                    <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-green-600"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M5 13l4 10 10-10M12 15l4-4"
+          {/* Upload Card framed like a folk tapestry panel */}
+          <div className="animate-fade-up stagger-2">
+            <Card variant="heritage" className="p-4 sm:p-6 relative">
+              <RugCorner position="tl" className="top-3.5 opacity-70" />
+              <RugCorner position="tr" className="top-3.5 opacity-70" />
+
+              <div
+                className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center transition-all duration-300 ease-out ${
+                  dragOver
+                    ? "border-terracotta bg-terracotta-soft/70 scale-[1.01] shadow-[inset_0_0_0_1px_rgba(217,91,50,0.2)]"
+                    : uploadedFile
+                    ? "border-peacock bg-peacock-soft/60"
+                    : "border-sand-line bg-parchment/55 hover:border-terracotta/70 hover:bg-terracotta-soft/25"
+                }`}
+                onDrop={handleDrop}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+              >
+                {uploadedFile ? (
+                  <div className="space-y-4 animate-stamp-in">
+                    {previewUrl && (
+                      <div className="relative w-32 h-32 mx-auto rounded-xl overflow-hidden border-2 border-peacock/40 shadow-heritage bg-ivory">
+                        {/* Using img for blob object URL preview */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={previewUrl}
+                          alt="Selected motif preview"
+                          className="w-full h-full object-cover"
                         />
-                      </svg>
-                    </div>
-                    <div className="text-left">
-                      <Label>Ready to upload</Label>
-                      <p className="text-sm text-slate-600 mt-1 break-all">
+                        <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-peacock text-ivory flex items-center justify-center shadow-sm">
+                          <CheckCircle2 className="w-4 h-4" strokeWidth={2.5} />
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="space-y-1">
+                      <Label className="text-peacock-dark mb-0.5 text-center">
+                        Ready to discover motif
+                      </Label>
+                      <p className="text-sm font-medium text-indigo break-all px-2">
                         {uploadedFile.name}
                       </p>
                     </div>
+
+                    <div className="space-y-2.5 pt-1">
+                      <Button
+                        variant="primary"
+                        onClick={handleUpload}
+                        disabled={state.isLoading}
+                        className="w-full"
+                      >
+                        <Sparkles className="w-4 h-4" strokeWidth={2.2} />
+                        {state.isLoading
+                          ? "Processing..."
+                          : "Find Motif & Continue"}
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={handleRemove}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-muted hover:text-coral transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-ivory/70"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        Remove file
+                      </button>
+                    </div>
                   </div>
-                  <Button
-                    variant="primary"
-                    onClick={handleUpload}
-                    disabled={state.isLoading}
-                  >
-                    {state.isLoading ? "Processing..." : "Find Motif & Continue"}
-                  </Button>
-                  <button
-                    onClick={handleRemove}
-                    className="text-sm text-slate-500 hover:text-slate-700 underline-offset-2 hover:underline"
-                  >
-                    Remove file
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="w-16 h-16 mx-auto rounded-full bg-marigold flex items-center justify-center">
-                    <svg
-                      className="w-8 h-8 text-indigo-ink"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                ) : (
+                  <div className="space-y-4">
+                    <div className="relative w-16 h-16 mx-auto">
+                      <div
+                        className={`w-16 h-16 rounded-2xl rotate-6 bg-marigold border-[1.5px] border-indigo/20 shadow-[0_6px_14px_-4px_rgba(246,195,61,0.7)] flex items-center justify-center transition-transform duration-300 ${
+                          dragOver ? "scale-110 -rotate-3" : ""
+                        }`}
+                      >
+                        <div className="-rotate-6 text-indigo">
+                          {dragOver ? (
+                            <Upload className="w-7 h-7" strokeWidth={2.2} />
+                          ) : (
+                            <ImagePlus className="w-7 h-7" strokeWidth={2.1} />
+                          )}
+                        </div>
+                      </div>
+                      <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-terracotta text-ivory flex items-center justify-center text-[10px] font-bold shadow-sm">
+                        +
+                      </span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-center text-xs mb-0">
+                        {dragOver ? "Release to upload" : "Drop your image here"}
+                      </Label>
+                      <p className="text-xs text-indigo-muted">
+                        JPG or PNG · temple carvings, folk art, textiles
+                      </p>
+                    </div>
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileInput}
+                      className="hidden"
+                      id="motif-upload"
+                    />
+                    <label
+                      htmlFor="motif-upload"
+                      className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl font-semibold min-h-[48px] px-6 bg-ivory text-indigo border-[1.5px] border-indigo/80 hover:bg-sand-wash/80 shadow-[0_2px_0_rgba(28,31,74,0.16)] motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-[1px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-terracotta text-[15px]"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M7 16a4 4 0 11-8 0 4 4 0 018 0zM5 20v-5.59l-2 2V20h4z"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <Label>Drop your image here</Label>
-                    <p className="text-sm text-slate-500 mt-1">
-                      JPG or PNG only
+                      <Upload className="w-4 h-4 text-terracotta" strokeWidth={2.3} />
+                      Choose Image
+                    </label>
+                    <p className="text-[11px] text-indigo-muted/80">
+                      or drag and drop directly into the frame
                     </p>
                   </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileInput}
-                    className="hidden"
-                    id="motif-upload"
-                  />
-                   <label
-                    htmlFor="motif-upload"
-                    className="cursor-pointer rounded-xl font-semibold transition-all duration-100 motion-safe:active:translate-y-px bg-ivory text-indigo border border-indigo hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-terracotta inline-flex items-center justify-center h-[48px] px-4"
-                  >
-                    Choose Image
-                  </label>
-                  <p className="text-xs text-slate-400">
-                    or drag and drop to the area above
-                  </p>
-                </div>
-              )}
-            </div>
-          </Card>
+                )}
+              </div>
+            </Card>
+            <RugFringe className="mt-0.5 opacity-80" />
+          </div>
 
           {/* Error Display */}
           {state.error && (
             <ErrorBox
-              title="Oops! Something went wrong"
+              title="Could not process image"
               message={state.error}
               onRetry={handleUpload}
             />
           )}
 
-          {/* Divider */}
-          <FolkDivider />
-
-          {/* Sample Motif */}
-          <Card className="p-4 sm:p-6">
-            <div className="flex items-center space-x-3">
-              <Image
-                src="/placeholder-motif.svg"
-                alt="Sample motif"
-                width={64}
-                height={64}
-                className="w-16 h-16"
-              />
-              <div>
-                <h3 className="font-medium text-indigo-ink">
-                  Sample Motif
-                </h3>
-                <p className="text-sm text-slate-500">
-                  Temple carvings, block prints, natural patterns
-                </p>
+          {/* 3-icon craft strip inspired by design-inspiration/2.jpeg */}
+          <section
+            aria-label="How KALASetu works"
+            className="grid grid-cols-3 gap-2.5 animate-fade-up stagger-3"
+          >
+            {[
+              {
+                icon: Sparkles,
+                label: "Auto Motif",
+                desc: "Clean extract",
+                bg: "bg-terracotta",
+              },
+              {
+                icon: Grid3X3,
+                label: "Knot Chart",
+                desc: "Exact grid",
+                bg: "bg-peacock",
+              },
+              {
+                icon: Handshake,
+                label: "Karigar Quote",
+                desc: "Direct weave",
+                bg: "bg-rani",
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="flex flex-col items-center text-center p-2.5 rounded-2xl bg-ivory/80 border border-sand-border shadow-heritage"
+              >
+                <span
+                  className={`w-9 h-9 rounded-full ${item.bg} text-ivory flex items-center justify-center mb-1.5 shadow-sm`}
+                >
+                  <item.icon className="w-4 h-4" strokeWidth={2.2} />
+                </span>
+                <span className="text-[11px] font-bold text-indigo leading-tight">
+                  {item.label}
+                </span>
+                <span className="text-[10px] text-indigo-muted mt-0.5">
+                  {item.desc}
+                </span>
               </div>
-            </div>
-          </Card>
+            ))}
+          </section>
+
+          <FolkDivider activeColor="terracotta" className="my-1" />
+
+          {/* Sample Motif Card */}
+          <div className="animate-fade-up stagger-4">
+            <Card variant="sand" className="p-4">
+              <div className="flex items-center gap-3.5">
+                <div className="shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-sand-line bg-ivory p-1.5 shadow-sm">
+                  <Image
+                    src="/placeholder-motif.svg"
+                    alt="Sample motif"
+                    width={64}
+                    height={64}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-display font-semibold text-base text-indigo">
+                      Sample Motif
+                    </h3>
+                    <span className="text-[9px] font-bold uppercase tracking-[0.08em] px-1.5 py-0.5 rounded bg-marigold/80 text-indigo">
+                      Ideas
+                    </span>
+                  </div>
+                  <p className="text-xs text-indigo-muted leading-relaxed mt-0.5">
+                    Temple carvings, block prints, jaali lattices, and natural floral patterns work best.
+                  </p>
+                </div>
+              </div>
+            </Card>
+          </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="p-4 sm:p-6 lg:p-8">
-        <div className="text-center text-sm text-slate-500">
-          <p>
-            Made with ❤️ for Uttar Pradesh&apos;s rich textile heritage
-          </p>
-        </div>
-      </footer>
+      <HeritageFooter />
     </div>
   );
 }

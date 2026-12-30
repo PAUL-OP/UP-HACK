@@ -1,17 +1,29 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { Check, RefreshCw, Sparkles } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { makeChart } from "@/lib/api";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { ErrorBox } from "@/components/ui/ErrorBox";
-import { FolkDivider } from "@/components/ui/FolkDivider";
+import {
+  BazaarMarquee,
+  Button,
+  Card,
+  ErrorBox,
+  FolkDivider,
+  HeritageFooter,
+  HeritageHeader,
+  JourneyStepper,
+  LotusGlyph,
+  RugCorner,
+  RugFringe,
+} from "@/components/ui";
 
 export default function DesignPage() {
   const router = useRouter();
   const { state, dispatch } = useOrderState();
+  const [imgFailed, setImgFailed] = useState(false);
 
   // Get motif from either selection path
   const motif = state.selectedMotif || state.motif;
@@ -39,7 +51,10 @@ export default function DesignPage() {
       dispatch({ type: "setChart", payload: result });
       router.push("/request");
     } catch {
-      dispatch({ type: "setError", payload: "Failed to generate chart. Please try again." });
+      dispatch({
+        type: "setError",
+        payload: "Failed to generate chart. Please try again.",
+      });
     } finally {
       dispatch({ type: "setLoader", payload: false });
     }
@@ -56,94 +71,160 @@ export default function DesignPage() {
 
   if (!motif) {
     return (
-      <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
-        <main className="flex-1 flex items-center justify-center p-4">
-          <Card className="p-6">
-            <p className="text-center text-slate-600">
-              No motif selected. Please upload an image first.
-            </p>
-            <Button onClick={handleBack} className="mt-4 w-full">
+      <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
+        <BazaarMarquee />
+        <HeritageHeader onBack={() => router.push("/")} />
+        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
+          <Card variant="heritage" className="w-full max-w-sm p-6 text-center space-y-4 animate-fade-up">
+            <div className="w-12 h-12 mx-auto rounded-full bg-marigold-soft border border-marigold flex items-center justify-center">
+              <LotusGlyph className="w-6 h-6" color="#D95B32" />
+            </div>
+            <div className="space-y-1">
+              <h1 className="font-display font-bold text-xl text-indigo">
+                No motif selected
+              </h1>
+              <p className="text-sm text-indigo-muted">
+                Please upload a photo first so we can extract your carpet motif.
+              </p>
+            </div>
+            <Button onClick={handleBack} className="w-full">
               Go Back
             </Button>
           </Card>
         </main>
+        <HeritageFooter />
       </div>
     );
   }
 
+  const confidencePct = Math.round(motif.confidence * 100);
+
   return (
-    <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
-      {/* Header */}
-      <header className="p-4 sm:p-6 lg:p-8">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-display text-indigo-ink">
-            Is this your design?
-          </h1>
-        </div>
-      </header>
+    <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
+      <BazaarMarquee />
+      <HeritageHeader onBack={handleBack} />
+      <JourneyStepper current="design" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-md space-y-8">
-          <Card className="p-6">
-            <div className="text-center space-y-4">
-              <Image
-                src={motif.motif_url || "/placeholder-motif.svg"}
-                alt={motif.motif_name}
-                width={192}
-                height={192}
-                className="w-48 h-48 object-cover rounded-lg mx-auto"
-              />
-              <h2 className="text-xl font-display text-indigo-ink">
-                {motif.motif_name}
-              </h2>
-              <p className="text-sm text-slate-500">
-                Confidence: {Math.round(motif.confidence * 100)}%
-              </p>
+      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
+        <div className="w-full max-w-md space-y-6">
+          {/* Editorial heading */}
+          <div className="text-center space-y-2 animate-fade-up">
+            <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
+              Is this your{" "}
+              <span className="italic text-rani font-semibold">design?</span>
+            </h1>
+            <p className="text-sm text-indigo-muted">
+              <span className="marigold-swipe animate-swipe-reveal stagger-1 font-display italic font-semibold text-indigo">
+                Extracted cleanly for weaving
+              </span>
+            </p>
+          </div>
+
+          {/* Woven carpet tapestry motif preview (inspired by design-inspiration/3.jpeg) */}
+          <div className="animate-stamp-in stagger-2 px-1">
+            <div className="relative rounded-2xl bg-ivory p-5 sm:p-6 heritage-double-frame">
+              <RugCorner position="tl" />
+              <RugCorner position="tr" />
+              <RugCorner position="bl" />
+              <RugCorner position="br" />
+
+              <div className="text-center space-y-4">
+                <div className="relative mx-auto w-52 h-52 sm:w-56 sm:h-56 rounded-xl overflow-hidden border-[1.5px] border-sand-border bg-parchment p-2 shadow-inner">
+                  <Image
+                    src={
+                      imgFailed || !motif.motif_url
+                        ? "/placeholder-motif.svg"
+                        : motif.motif_url
+                    }
+                    alt={motif.motif_name}
+                    width={224}
+                    height={224}
+                    onError={() => setImgFailed(true)}
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <h2 className="text-2xl font-display font-bold text-indigo">
+                    {motif.motif_name}
+                  </h2>
+
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-peacock-soft border border-peacock/30 text-xs font-bold text-peacock-dark tabular-nums">
+                    <Sparkles className="w-3.5 h-3.5" strokeWidth={2.2} />
+                    <span>Confidence: {confidencePct}%</span>
+                  </div>
+
+                  {/* Smooth confidence bar */}
+                  <div className="max-w-[180px] mx-auto h-1.5 rounded-full bg-sand-wash overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-peacock to-forest animate-progress-fill stagger-3"
+                      style={{ width: `${Math.min(100, Math.max(5, confidencePct))}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-          </Card>
+            <RugFringe className="mt-1" />
+          </div>
 
           {state.error && (
             <ErrorBox
-              title="Oops! Something went wrong"
+              title="Could not generate chart"
               message={state.error}
               onRetry={handleMakeChart}
             />
           )}
 
-          <div className="flex gap-4">
+          {/* Decision CTAs */}
+          <div className="flex gap-3 animate-fade-up stagger-3">
             <Button
               variant="secondary"
               onClick={handleTryAnother}
               className="flex-1"
             >
+              <RefreshCw className="w-4 h-4" strokeWidth={2.2} />
               Try another
             </Button>
             <Button
               variant="primary"
               onClick={handleMakeChart}
               disabled={state.isLoading}
-              className="flex-1"
+              className="flex-[1.2]"
             >
+              <Check className="w-4 h-4" strokeWidth={2.5} />
               {state.isLoading ? "Generating..." : "Yes, this is fine"}
             </Button>
           </div>
 
-          <FolkDivider />
+          <FolkDivider activeColor="peacock" className="my-1" />
 
-          <Card className="p-4">
-            <div className="text-center">
-              <h3 className="font-medium text-indigo-ink mb-2">
+          {/* How it works card */}
+          <div className="animate-fade-up stagger-4">
+            <Card variant="sand" className="p-4 sm:p-5">
+              <h3 className="font-display font-bold text-base text-indigo text-center mb-3">
                 How it works
               </h3>
-              <p className="text-sm text-slate-500">
-                We&apos;ll create a knot chart showing the design, count the knots per colour,
-                and calculate the wool needed for your carpet.
-              </p>
-            </div>
-          </Card>
+              <ol className="space-y-2.5 text-xs sm:text-sm text-indigo-muted">
+                {[
+                  "We map this motif into a weave-ready knot chart grid.",
+                  "Our code counts every knot per colour accurately.",
+                  "We estimate wool weight so artisans can quote fairly.",
+                ].map((line, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className="shrink-0 w-5 h-5 rounded-full bg-terracotta text-ivory text-[10px] font-bold flex items-center justify-center mt-0.5">
+                      {i + 1}
+                    </span>
+                    <span className="leading-snug">{line}</span>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          </div>
         </div>
       </main>
+
+      <HeritageFooter />
     </div>
   );
 }
