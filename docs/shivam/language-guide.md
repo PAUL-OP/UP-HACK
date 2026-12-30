@@ -39,5 +39,17 @@ verified by anyone.
 Tested in a separate copy: type check, build, and a walk through all pages at 360 px
 in both languages with sample data. No English was left except names, "QR", "JPG".
 
-Texts for the new customer form are ready too: `request.customerTitle`,
-`customerName`, `customerCity`, `customerNote`, `invalidCustomer`.
+## Arihant: the second patch, customer name and artisan
+
+`customer-order.patch` goes on top of the first one (5 of your files, 58 new lines):
+
+    git apply --3way docs/shivam/customer-order.patch
+
+- Request page: name and city, sent as `customer`. Digits are refused, so that
+  nobody sends a phone or house number.
+- Status, accept and passport pages: `<ArtisanIntro artisan={order.quote.artisan} />`
+  shows who gave the price. An older quote without a name says so.
+- `lib/api.ts`: the optional `customer` and `artisan` fields from AGENTS.md.
+
+**Your decision:** the passport opens for anyone with the QR code. The patch shows the
+artisan's name, place and years there, and not the customer's name.

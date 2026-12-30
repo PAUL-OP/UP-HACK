@@ -1,4 +1,34 @@
-# Final report: Shivam's part, 30 Dec 2026
+# Final report: Shivam's part, 31 Dec 2026
+
+## Done
+| Phase | State |
+|---|---|
+| 1. Hindi and English for the whole site | PASS on artisan pages. Customer pages: tested patch, waiting for Arihant |
+| 2. Artisan profile by voice or typing | PASS |
+| 3. Customer on the order, artisan on the quote | PASS on the artisan side and in the API. Customer pages: tested patch, waiting for Arihant |
+| 4. Artisan home page and links | PASS. Both linked pages open |
+| 5. Marketplace | Not built. AGENTS.md does not include it, and most parts need a login. See `marketplace-plan.md` |
+
+## Tests, 31 Dec 2026
+| Suite | Passed | Failed |
+|---|---|---|
+| Backend | 1462 | 0 |
+| Frontend unit tests | 17 | 0 |
+| Browser, with a stand-in for Sarvam | 34 | 0 |
+| Browser, real Sarvam, synthetic speech | 3 | 0 |
+| Whole flow with both patches, real Sarvam | 22 | 1: live motif, no Gemini key here |
+
+One build in this night failed on Google Fonts and passed when repeated. `run.mjs` now
+tries a second time. Screenshots are in `screenshots/`; the people in them are made up.
+
+**Not tested:** phones, other speakers, Supabase, the deployed site.
+
+## Start it
+See "Test with your own voice" in `testing.md`.
+
+---
+
+# 30 December 2026 (history)
 
 > Written in the morning. Pull request 2 has since been merged. For the evening
 > integration test see `release-audit.md`.

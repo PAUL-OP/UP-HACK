@@ -1,4 +1,29 @@
-# Issues for the team, from Shivam's integration test
+# Issues for the team, from Shivam
+
+## 31 December 2026: open now
+
+**Arihant**
+1. Two ready patches for your pages: `customer-language.patch` (Hindi and English)
+   and `customer-order.patch` (customer's name and city, and who gave the price). How
+   and what: `language-guide.md`. Until they are in, the customer pages are English
+   only, orders carry no customer name, and the customer does not see the artisan.
+2. The build still fails now and then because of Google Fonts (seen again on 31 Dec).
+   Build again if it happens on Vercel.
+
+**Pranjal**
+1. The API contract in AGENTS.md needs one more line. The code is in my folder:
+   `POST /api/voice/answer  audio file, asked_for: "name"|"place"|"years", language -> {transcript, text | null}`
+2. If the Supabase `orders` table was made before the `customer` column, it needs
+   `alter table orders add column if not exists customer jsonb;`. I have not run anything there.
+
+**Lakshya and Pranjal:** `/artisan/wool` and `/artisan/opportunities` are linked from
+the artisan's home page. I did not change your pages.
+
+**Everyone:** which marketplace parts are possible is in `marketplace-plan.md`.
+
+## 30 December 2026, evening (history)
+
+A1, A2 and P1 below are fixed in `main`. L2 is done.
 
 30 Dec 2026, evening. I merged `main`, `arihant/frontend` (b60976f),
 `lakshya/chart` (7403e66) and `pranjal/motif` (5498e39) in a separate worktree. No

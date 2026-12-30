@@ -1,5 +1,17 @@
 # Voice: what was tested, and how to test it yourself
 
+## Profile answers, 31 Dec 2026 (real Sarvam, synthetic speech)
+
+| Said | Heard | Filled in |
+|---|---|---|
+| मेरा नाम रामलाल यादव है | मेरा नाम रामलाल यादव है। | रामलाल यादव |
+| मैं भदोही से हूँ | मैं भदोही से हूँ। | भदोही |
+| पंद्रह साल | 15 साल। | 15 |
+
+Three sentences are a check that the parts work, not an accuracy figure. Names are easy
+to mishear, so the artisan sees, can correct and must confirm every answer. **No
+person has tried this step yet.** Current totals are in `FINAL_REPORT.md`.
+
 ## Results by kind of test (30 Dec 2026)
 
 | Kind | Result |
@@ -70,18 +82,19 @@ to `roopa_hi_market` or `ritu_hi_customer` too, and choose the clearest.
 
 ## Test with your own voice, on the laptop
 
-This is the real app. Until every branch is in `main`, run it from a folder where
-they are merged (on Shivam's laptop: `D:\UP WALA HACK\KALASetu-integration`).
-Port 8001 is used because 8000 is often taken. Use two **PowerShell** windows.
+This is the real app. Port 8001 is used because 8000 is often taken. Use two
+**PowerShell** windows.
 
 Window 1, the backend:
 
-    cd "D:\UP WALA HACK\KALASetu-integration\backend"
-    & "D:\UP WALA HACK\UP-HACK\backend\.venv\Scripts\python.exe" -m uvicorn app.main:app --port 8001 --env-file "D:\UP WALA HACK\UP-HACK\backend\.env"
+    cd "D:\UP WALA HACK\UP-HACK\backend"
+    $env:FRONTEND_URL = "http://localhost:3000"
+    .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8001 --env-file .env
 
 Window 2, the frontend:
 
-    cd "D:\UP WALA HACK\KALASetu-integration\frontend"
+    cd "D:\UP WALA HACK\UP-HACK\frontend"
+    npm.cmd ci
     $env:NEXT_PUBLIC_API_URL = "http://localhost:8001"
     npm.cmd run build
     npm.cmd start
@@ -91,7 +104,8 @@ http://localhost:8001/docs. Ctrl+C in each window stops it.
 
 1. As a customer, upload a photo, accept the design and send a request.
 2. In a second window open the artisan address, open the order and tap **सुनें**.
-3. Tap **अपना दाम बताएँ**, tap the microphone and choose Allow.
+3. Tap **अपना दाम बताएँ**. The first time, it asks for your name, place and years.
+   Then tap the microphone and choose Allow.
 4. Say one sentence and tap the button again. Compare with the table. Tap
    **नहीं** to say the next one.
 5. Tap **हाँ** at the end. The customer's status page then shows the quote.
