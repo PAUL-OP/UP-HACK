@@ -4,6 +4,9 @@ POST /api/voice/speak   {text, language} -> audio (MP3)
 POST /api/voice/quote   audio file -> {transcript, price_inr, days}
                         optional form field asked_for: "price" or "days", when
                         the screen asked only for that one
+POST /api/voice/answer  audio file, asked_for: "name", "place" or "years",
+                        language -> {transcript, text}. For the artisan's
+                        profile. text is null when the answer is not clear.
 
 If Sarvam is not available we answer 503. We never return a made-up quote: the
 screen uses the phone's own voice, or lets the artisan type.
@@ -16,8 +19,11 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
 
+from pydantic import BaseModel
+
 from app.schemas import SpeakRequest, VoiceQuoteResponse
 from app.voice import sarvam
+from app.voice.answers import Question, clean_answer
 from app.voice.meaning import heard_a_number, parse_quote
 from app.voice.validate import MAX_BYTES, AudioError, check_audio
 
@@ -64,25 +70,49 @@ async def speak(body: SpeakRequest) -> Response:
     return Response(content=audio, media_type="audio/mpeg")
 
 
+async def _read_recording(audio: UploadFile) -> tuple[bytes, str, str]:
+    """Return (bytes, filename, MIME type), or answer 400."""
+    # Read one byte more than the limit so we can tell if the file is too big.
+    recording = await audio.read(MAX_BYTES + 1)
+    try:
+        return recording, *check_audio(recording)
+    except AudioError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+async def _listen(recording: bytes, filename: str, mime: str, language: str) -> str:
+    """Return what was said, or answer 503."""
+    try:
+        return await asyncio.wait_for(
+            sarvam.speech_to_text(recording, filename, mime, language), timeout=LISTEN_LIMIT_S
+        )
+    except (sarvam.VoiceAIError, asyncio.TimeoutError) as error:
+        logger.warning("voice: listening failed (%s)", error or "timeout")
+        raise HTTPException(status_code=503, detail="Voice is not available right now.")
+
+
+class VoiceAnswerResponse(BaseModel):
+    transcript: str
+    text: Optional[str] = None
+
+
+@router.post("/voice/answer", response_model=VoiceAnswerResponse)
+async def voice_answer(
+    audio: UploadFile = File(...),
+    asked_for: Question = Form(...),
+    language: Literal["hi", "en"] = Form("hi"),
+) -> VoiceAnswerResponse:
+    transcript = await _listen(*await _read_recording(audio), language)
+    return VoiceAnswerResponse(transcript=transcript, text=clean_answer(transcript, asked_for))
+
+
 @router.post("/voice/quote", response_model=VoiceQuoteResponse)
 async def voice_quote(
     audio: UploadFile = File(...),
     asked_for: Optional[Literal["price", "days"]] = Form(None),
 ) -> VoiceQuoteResponse:
-    # Read one byte more than the limit so we can tell if the file is too big.
-    recording = await audio.read(MAX_BYTES + 1)
-    try:
-        filename, mime = check_audio(recording)
-    except AudioError as error:
-        raise HTTPException(status_code=400, detail=str(error))
-
-    try:
-        transcript = await asyncio.wait_for(
-            sarvam.speech_to_text(recording, filename, mime, "hi"), timeout=LISTEN_LIMIT_S
-        )
-    except (sarvam.VoiceAIError, asyncio.TimeoutError) as error:
-        logger.warning("voice: quote failed (%s)", error or "timeout")
-        raise HTTPException(status_code=503, detail="Voice is not available right now.")
+    recording, filename, mime = await _read_recording(audio)
+    transcript = await _listen(recording, filename, mime, "hi")
 
     price_inr, days = parse_quote(transcript, asked_for)
     if transcript and not heard_a_number(transcript):
