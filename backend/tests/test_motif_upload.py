@@ -91,7 +91,7 @@ def test_load_motif_for_chart_code():
 def test_saved_index_entries_exist_and_load():
     from app.motif import saved
     index = saved._load_index()
-    assert len(index) == 4
+    assert len(index) == 7
     assert not (saved.SAVED_DIR / "stone_carving.png").exists()
     for entry in index.values():
         path = saved.SAVED_DIR / entry["file"]
