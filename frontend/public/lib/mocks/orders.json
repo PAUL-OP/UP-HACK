@@ -1,0 +1,56 @@
+[
+  {
+    "id": "mock-order-1",
+    "chart_id": "mock-chart-001",
+    "chart": {
+      "chart_id": "mock-chart-001",
+      "design_id": "mock-001",
+      "preview_url": "https://example.com/mock-chart-preview.png",
+      "chart_url": "https://example.com/mock-chart.png",
+      "grid_width": 480,
+      "grid_height": 672,
+      "total_knots": 322560,
+      "colours": [
+        { "hex": "#D95B32", "name": "Terracotta", "knots": 64512, "percent": 20, "wool_kg": 320 },
+        { "hex": "#1C1F4A", "name": "Indigo", "knots": 129024, "percent": 40, "wool_kg": 640 },
+        { "hex": "#F6C33D", "name": "Marigold", "knots": 64512, "percent": 20, "wool_kg": 320 },
+        { "hex": "#1E8C7F", "name": "Teal", "knots": 32256, "percent": 10, "wool_kg": 160 },
+        { "hex": "#D83F7D", "name": "Pink", "knots": 32256, "percent": 10, "wool_kg": 160 }
+      ],
+      "wool_kg_per_sqm": 4.0,
+      "is_estimate": true
+    },
+    "budget_inr": 15000,
+    "deadline_days": 14,
+    "status": "requested",
+    "quote": null,
+    "created_at": "2026-12-30T10:00:00.000Z"
+  },
+  {
+    "id": "mock-order-2",
+    "chart_id": "mock-chart-001",
+    "chart": {
+      "chart_id": "mock-chart-001",
+      "design_id": "mock-001",
+      "preview_url": "https://example.com/mock-chart-preview.png",
+      "chart_url": "https://example.com/mock-chart.png",
+      "grid_width": 480,
+      "grid_height": 672,
+      "total_knots": 322560,
+      "colours": [
+        { "hex": "#D95B32", "name": "Terracotta", "knots": 64512, "percent": 20, "wool_kg": 320 },
+        { "hex": "#1C1F4A", "name": "Indigo", "knots": 129024, "percent": 40, "wool_kg": 640 },
+        { "hex": "#F6C33D", "name": "Marigold", "knots": 64512, "percent": 20, "wool_kg": 320 },
+        { "hex": "#1E8C7F", "name": "Teal", "knots": 32256, "percent": 10, "wool_kg": 160 },
+        { "hex": "#D83F7D", "name": "Pink", "knots": 32256, "percent": 10, "wool_kg": 160 }
+      ],
+      "wool_kg_per_sqm": 4.0,
+      "is_estimate": true
+    },
+    "budget_inr": 15000,
+    "deadline_days": 14,
+    "status": "accepted",
+    "quote": { "price_inr": 12000, "days": 10 },
+    "created_at": "2026-12-30T10:30:00.000Z"
+  }
+]

@@ -1,102 +1,240 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useOrderState } from "@/lib/order-context";
+import { uploadMotif } from "@/lib/api";
+import { Button } from "@/components/ui/Button";
 import Image from "next/image";
+import { Label } from "@/components/ui/Label";
+import { Card } from "@/components/ui/Card";
+import { ErrorBox } from "@/components/ui/ErrorBox";
+import { SampleBadge } from "@/components/ui/SampleBadge";
+import { FolkDivider } from "@/components/ui/FolkDivider";
 
-export default function Home() {
+export default function UploadPage() {
+  const router = useRouter();
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const { state, dispatch } = useOrderState();
+
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setUploadedFile(file);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      setUploadedFile(file);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragOver(false);
+  };
+
+  const handleUpload = async () => {
+    if (!uploadedFile) return;
+
+    dispatch({ type: "setLoader", payload: true });
+    dispatch({ type: "clearError" });
+
+    try {
+      const result = await uploadMotif(uploadedFile);
+
+      if ("error" in result) {
+        dispatch({ type: "setError", payload: result.error || "Failed to upload image" });
+      } else {
+        dispatch({ type: "setMotif", payload: result });
+        dispatch({ type: "setUploadedFile", payload: uploadedFile });
+        dispatch({ type: "proceedToDesign" });
+        router.push("/design");
+      }
+    } catch {
+      dispatch({ type: "setError", payload: "Unable to process image" });
+    } finally {
+      dispatch({ type: "setLoader", payload: false });
+    }
+  };
+
+  const handleRemove = () => {
+    setUploadedFile(null);
+    dispatch({ type: "reset" });
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-parchment text-indigo-ink flex flex-col">
+      {/* Header */}
+      <header className="p-4 sm:p-6 lg:p-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl sm:text-3xl font-playfair-bold text-indigo-ink">
+            KALASetu
+          </h1>
+          <SampleBadge />
+        </div>
+      </header>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div className="w-full max-w-md space-y-8">
+          <div className="text-center space-y-4">
+            <h2 className="text-3xl font-playfair-bold text-indigo-ink">
+              Upload Your Motif
+            </h2>
+            <p className="text-lg text-slate-600">
+              Share a photo of your design — we&apos;ll find the main motif
+            </p>
+          </div>
+
+          {/* Upload Area */}
+          <Card className="p-6 sm:p-8">
+            <div
+              className={`border-2 border-dashed rounded-xl p-8 sm:p-12 text-center transition-all ${
+                dragOver
+                  ? "border-terracotta bg-terracotta/5"
+                  : uploadedFile
+                  ? "border-green-400 bg-green-50"
+                  : "border-slate-300"
+              }`}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+            >
+              {uploadedFile ? (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-center space-x-3">
+                    <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                      <svg
+                        className="w-6 h-6 text-green-600"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M5 13l4 10 10-10M12 15l4-4"
+                        />
+                      </svg>
+                    </div>
+                    <div className="text-left">
+                      <Label>Ready to upload</Label>
+                      <p className="text-sm text-slate-600 mt-1 break-all">
+                        {uploadedFile.name}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="primary"
+                    onClick={handleUpload}
+                    disabled={state.isLoading}
+                  >
+                    {state.isLoading ? "Processing..." : "Find Motif & Continue"}
+                  </Button>
+                  <button
+                    onClick={handleRemove}
+                    className="text-sm text-slate-500 hover:text-slate-700 underline-offset-2 hover:underline"
+                  >
+                    Remove file
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="w-16 h-16 mx-auto rounded-full bg-marigold flex items-center justify-center">
+                    <svg
+                      className="w-8 h-8 text-indigo-ink"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M7 16a4 4 0 11-8 0 4 4 0 018 0zM5 20v-5.59l-2 2V20h4z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <Label>Drop your image here</Label>
+                    <p className="text-sm text-slate-500 mt-1">
+                      PNG, JPG, or WebP up to 10MB
+                    </p>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileInput}
+                    className="hidden"
+                    id="motif-upload"
+                  />
+                   <label
+                    htmlFor="motif-upload"
+                    className="cursor-pointer rounded-xl font-semibold transition-all duration-100 motion-safe:active:translate-y-px bg-ivory text-indigo border border-indigo hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-terracotta inline-flex items-center justify-center h-[48px] px-4"
+                  >
+                    Choose Image
+                  </label>
+                  <p className="text-xs text-slate-400">
+                    or drag and drop to the area above
+                  </p>
+                </div>
+              )}
+            </div>
+          </Card>
+
+          {/* Error Display */}
+          {state.error && (
+            <ErrorBox
+              title="Oops! Something went wrong"
+              message={state.error}
+              onRetry={handleUpload}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          )}
+
+          {/* Divider */}
+          <FolkDivider />
+
+          {/* Sample Motif */}
+          <Card className="p-4 sm:p-6">
+            <div className="flex items-center space-x-3">
+              <Image
+                src="/placeholder-motif.svg"
+                alt="Sample motif"
+                width={64}
+                height={64}
+                className="w-16 h-16"
+              />
+              <div>
+                <h3 className="font-medium text-indigo-ink">
+                  Sample Motif
+                </h3>
+                <p className="text-sm text-slate-500">
+                  Temple carvings, block prints, natural patterns
+                </p>
+              </div>
+            </div>
+          </Card>
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      {/* Footer */}
+      <footer className="p-4 sm:p-6 lg:p-8">
+        <div className="text-center text-sm text-slate-500">
+          <p>
+            Made with ❤️ for Uttar Pradesh&apos;s rich textile heritage
+          </p>
+        </div>
       </footer>
     </div>
   );
