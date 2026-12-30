@@ -17,6 +17,7 @@ const API = process.env.API_URL || "http://localhost:8001";
 const photo = process.argv[2];
 const folder = process.env.OUT_DIR || mkdtempSync(join(tmpdir(), "kalasetu-flow-"));
 mkdirSync(folder, { recursive: true });
+const PROFILE = { name: "जाँच कारीगर", place: "भदोही", experience_years: 15 };
 const SAY = "पंद्रह हज़ार रुपये, बीस दिन";
 
 let failed = 0;
@@ -86,11 +87,17 @@ try {
 
   await customer.waitForURL("**/request");
   await customer.waitForTimeout(800);
-  const link = await customer.getByRole("link", { name: "/preview" }).getAttribute("href");
+  const link = await customer.getByRole("link", { name: "Open full chart" }).getAttribute("href");
   const opened = await fetch(new URL(link, APP)).then((r) => r.status);
-  report(opened === 200, "5b the customer can open the carpet picture", `link answers ${opened}`);
+  report(opened === 200, "5b the customer can open the full chart", `link answers ${opened}`);
   await customer.fill("#budget", "18000");
   await customer.fill("#deadline", "30");
+  const asksWho = (await customer.locator("#customer-name").count()) > 0; // docs/shivam/customer-order.patch
+  report(asksWho, "5c the customer gives a name and city", asksWho ? "" : "no fields on the page yet");
+  if (asksWho) {
+    await customer.fill("#customer-name", "Asha Verma");
+    await customer.fill("#customer-city", "Lucknow");
+  }
   await shot(customer, "06-request");
   const orderReply = customer.waitForResponse((r) => r.url().endsWith("/api/orders"));
   await customer.getByRole("button", { name: "Request Quote" }).click();
@@ -110,11 +117,24 @@ try {
   report(true, "7 the artisan sees this request");
   const seen = await order(id);
   report(Boolean(seen.chart), "7b with carpet size, knots and wool", seen.chart ? "" : "chart is null in the order");
+  if (asksWho) {
+    assert.deepEqual(seen.customer, { name: "Asha Verma", city: "Lucknow" });
+    await artisan.getByText("Asha Verma, Lucknow").filter({ visible: true }).first().waitFor();
+    report(true, "7c the artisan sees the customer's name and city");
+  }
   await artisan.getByRole("button", { name: "सुनें" }).click();
   await artisan.getByRole("button", { name: "बंद करें" }).waitFor();
   report(true, "8 the request is read aloud in Hindi");
   await shot(artisan, "08-artisan-request");
   await artisan.getByRole("link", { name: "अपना दाम बताएँ" }).click();
+  await artisan.getByRole("link", { name: "अपना नाम बताएँ" }).click(); // the first quote asks for the profile
+  for (const [field, text] of [["name", PROFILE.name], ["place", PROFILE.place], ["years", String(PROFILE.experience_years)]]) {
+    await artisan.fill(`[name=${field}]`, text);
+    await artisan.getByRole("button", { name: "आगे" }).click();
+  }
+  await artisan.getByRole("button", { name: "हाँ" }).click();
+  await artisan.waitForURL("**/quote");
+  report(true, "8b the profile is asked before the first quote");
   const heardReply = artisan.waitForResponse((r) => r.url().endsWith("/api/voice/quote"), { timeout: 40_000 });
   await artisan.getByRole("button", { name: "बोलने के लिए दबाएँ" }).click();
   await artisan.waitForTimeout(4500);
@@ -128,22 +148,26 @@ try {
   await artisan.getByText("दाम भेज दिया!").waitFor();
   const sent = (await order(id)).quote;
   assert.deepEqual([sent.price_inr, sent.days], [15000, 20]);
+  assert.deepEqual(sent.artisan, PROFILE);
   report(true, "10 quote confirmed and saved on the same order");
 
   await customer.getByText("Quote Received").waitFor();
   await customer.getByText("₹15,000").first().waitFor();
   await shot(customer, "11-quote");
   report(true, "11 the customer sees the quote");
+  const showsWho = () => customer.getByText(PROFILE.name).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+  report(await showsWho(), "11b and who gave it");
   await customer.getByRole("button", { name: "Accept" }).click();
   await customer.waitForURL(`**/accept/${id}`);
-  await customer.getByRole("button", { name: "हाँ (Accept)" }).click();
+  await customer.getByRole("button", { name: /हाँ \(Accept\)|Yes, I accept/ }).click();
   await shot(customer, "12-accept");
-  await customer.getByRole("button", { name: "हाँ, स्वीकार करें" }).click();
+  await customer.getByRole("button", { name: /हाँ, स्वीकार करें|Yes, accept/ }).click();
   await customer.waitForURL(`**/passport/${id}`);
   report((await order(id)).status === "accepted", "12 the customer accepts");
   await customer.getByAltText("Order verification QR code").waitFor();
   await customer.waitForTimeout(1000);
   await shot(customer, "13-passport");
+  report(await showsWho(), "13a the passport names the artisan");
   report((await broken(customer)).length === 0, "13 QR passport page", `/passport/${id}`);
 
   const visitor = await (await launch()).newPage(phone);

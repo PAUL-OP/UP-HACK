@@ -73,11 +73,13 @@ if (!existsSync(installed) || readFileSync(installed, "utf8") !== lock) {
 const next = [join(app, "node_modules/next/dist/bin/next")];
 const builds = {
   real: { DIST: ".next-real", NEXT_PUBLIC_API_URL: `http://localhost:${PORT.backend}` },
-  sample: { DIST: ".next-sample", NEXT_PUBLIC_USE_MOCKS: "true" },
+  ...(live ? {} : { sample: { DIST: ".next-sample", NEXT_PUBLIC_USE_MOCKS: "true" } }), // no live test uses it
 };
 if (!process.argv.includes("--no-build")) {
   for (const env of Object.values(builds)) {
-    must(process.execPath, [...next, "build"], { cwd: app, env: { ...process.env, ...env } }); // includes the type check
+    const build = [process.execPath, [...next, "build"], { cwd: app, env: { ...process.env, ...env } }]; // includes the type check
+    // Google Fonts sometimes sends an address Next.js cannot read, so try once more.
+    if (spawnSync(build[0], build[1], { stdio: "inherit", ...build[2] }).status !== 0) must(...build);
   }
 }
 
@@ -158,7 +160,7 @@ const running = [
   spawn(python, ["-c", startBackend, backend, data, join(frontend, "../backend/.env"), ...process.argv.slice(2)], {
     stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, FRONTEND_URL: `http://localhost:${PORT.real}` },
   }),
-  ...["real", "sample"].map((name) => spawn(process.execPath, [...next, "start", "-p", String(PORT[name])], {
+  ...Object.keys(builds).map((name) => spawn(process.execPath, [...next, "start", "-p", String(PORT[name])], {
     cwd: app, stdio: "ignore", env: { ...process.env, ...builds[name] },
   })),
 ];
@@ -192,7 +194,7 @@ async function ready(url) {
 }
 await Promise.all([
   ready(`http://localhost:${PORT.backend}/health`), ready(`http://localhost:${PORT.real}/artisan`),
-  ready(`http://localhost:${PORT.sample}/artisan`),
+  ...(live ? [] : [ready(`http://localhost:${PORT.sample}/artisan`)]),
 ]);
 
 // ---------- 4. the tests, or a running app ----------

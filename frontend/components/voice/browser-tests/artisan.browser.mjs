@@ -3,6 +3,7 @@
 // that the screens work. They say nothing about how well Hindi is understood.
 
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -36,9 +37,15 @@ mkdirSync("screenshots", { recursive: true });
 const START = "बोलने के लिए दबाएँ";
 const STOP = "बोल लिया? फिर दबाएँ";
 const problems = [];
+const windows = new AsyncLocalStorage(); // the windows of each test, closed when it ends to save memory
 
-async function open(url, { browser = allowed, size = PHONE, before } = {}) {
+const PROFILE = { name: "जाँच कारीगर", place: "भदोही", experience_years: 15 };
+
+/** profile: null starts as an artisan who has not given their details yet. */
+async function open(url, { browser = allowed, size = PHONE, before, profile = PROFILE } = {}) {
   const context = await browser.newContext({ viewport: size, ...(size === PHONE ? { hasTouch: true, isMobile: true } : {}) });
+  windows.getStore()?.push(context);
+  if (profile) await context.addInitScript((p) => localStorage.setItem("kalasetu-artisan-profile", p), JSON.stringify(profile));
   const page = await context.newPage();
   page.setDefaultTimeout(12_000);
   page.on("pageerror", (error) => problems.push(String(error)));
@@ -83,13 +90,16 @@ let failed = 0;
 let passed = 0;
 async function test(name, body) {
   if (only && !name.includes(only)) return;
+  const opened = [];
   try {
-    await body();
+    await windows.run(opened, body);
     passed++;
     console.log("ok   ", name);
   } catch (error) {
     failed++;
     console.log("FAIL ", name, "\n     ", error.message.slice(0, 600));
+  } finally {
+    await Promise.all(opened.map((context) => context.close().catch(() => {})));
   }
 }
 
@@ -121,6 +131,45 @@ async function voiceTests() {
     await see("दाम भेज दिया!");
     await shot("sent-phone");
     assert.deepEqual(await savedQuote(o.id), { price_inr: 15000, days: 20 });
+    assert.deepEqual((await saved(o.id)).quote.artisan, PROFILE); // the customer can see who gave the price
+  });
+
+  await test("first quote: the profile is asked once, by voice, then the quote goes on", async () => {
+    const o = order();
+    const { page, see, button, shot, say } = await open(quotePage(o), { profile: null });
+    await see("पहले अपने बारे में बताएँ।");
+    await shot("profile-first-phone");
+    await page.getByRole("link", { name: "अपना नाम बताएँ" }).click();
+    await see("आपका नाम क्या है?");
+    await say("मुझे पता नहीं");
+    await see("नाम साफ़ समझ नहीं आया");
+    assert.equal(await page.inputValue("[name=name]"), ""); // never guessed
+    await say("मेरा नाम रामलाल यादव है");
+    await see("आपने कहा: “मेरा नाम रामलाल यादव है”");
+    assert.equal(await page.inputValue("[name=name]"), "रामलाल यादव");
+    await shot("profile-name-phone");
+    await button("आगे").click();
+    await say("मैं भदोही से हूँ");
+    await page.waitForFunction(() => document.querySelector("[name=place]")?.value === "भदोही");
+    await button("आगे").click();
+    await say("दस पंद्रह साल");
+    await see("साल साफ़ समझ नहीं आए");
+    await say("पंद्रह साल");
+    await page.waitForFunction(() => document.querySelector("[name=years]")?.value === "15");
+    await button("आगे").click();
+    await see("क्या यह सही है?");
+    await see("रामलाल यादव");
+    await shot("profile-confirm-phone");
+    assert.equal(await page.evaluate(() => localStorage.getItem("kalasetu-artisan-profile")), null); // not before हाँ
+    await button("हाँ").click();
+    await page.waitForURL(quotePage(o));
+    await say("पंद्रह हज़ार रुपये, बीस दिन");
+    await see("दाम बताने वाले: रामलाल यादव, भदोही");
+    await button("हाँ").click();
+    await see("दाम भेज दिया!");
+    assert.deepEqual((await saved(o.id)).quote.artisan, { name: "रामलाल यादव", place: "भदोही", experience_years: 15 });
+    await page.goto(quotePage(order()));
+    await button(START).waitFor(); // not asked again
   });
 
   await test("a quote can be changed later, and starts fresh", async () => {
@@ -407,6 +456,123 @@ const otherTests = [
     await none.button("सुनें").click();
     await none.see("आवाज़ अभी नहीं चल रही");
   }],
+  ["typed profile: checked, corrected, kept after a reload, edited, deleted", async () => {
+    const { page, see, count, button, shot } = await open(`${REAL}/artisan/profile`, { profile: null });
+    const next = (field, text) => page.fill(`[name=${field}]`, text).then(() => button("आगे").click());
+    await button("आगे").click();
+    await see("अपना नाम लिखें। गिनती");
+    await next("name", "Ram 9876543210");
+    await see("अपना नाम लिखें। गिनती");
+    await next("name", "रामलाल");
+    await next("place", "मकान 12");
+    await see("गाँव, कस्बे या ज़िले का नाम लिखें। गिनती");
+    await next("place", "भदोही");
+    for (const bad of ["-1", "81", "2.5"]) {
+      await next("years", bad);
+      await see("0 से 80 के बीच साल लिखें।");
+    }
+    await next("years", "1");
+    await see("1 साल");
+    await button("नहीं").click(); // the answers stay, to be corrected
+    assert.equal(await page.inputValue("[name=name]"), "रामलाल");
+    await next("name", "रामलाल यादव");
+    await button("आगे").click();
+    await next("years", "15");
+    await button("हाँ").click();
+    await see("15 साल का अनुभव");
+    await see("इसकी जाँच नहीं हुई है");
+    await shot("profile-phone");
+    await page.reload();
+    await see("रामलाल यादव");
+    await button("बदलें").click();
+    await button("आगे").click();
+    await next("place", "मिर्ज़ापुर");
+    await button("आगे").click();
+    await button("हाँ").click();
+    await see("मिर्ज़ापुर");
+    await button("इस फ़ोन से मिटाएँ").click();
+    await button("नहीं").click();
+    await see("मिर्ज़ापुर");
+    await button("इस फ़ोन से मिटाएँ").click();
+    await button("हाँ").click();
+    await see("आपका नाम क्या है?");
+    assert.equal(await page.inputValue("[name=name]"), "");
+    await page.reload();
+    await see("आपका नाम क्या है?");
+    assert.equal(await count("मिर्ज़ापुर"), 0);
+  }],
+  ["one language on customer and artisan pages, after a reload and in another tab", async () => {
+    const { page, button } = await open(`${REAL}/artisan`);
+    const lang = (p = page) => p.evaluate(() => document.documentElement.lang);
+    const until = (l, p = page) => p.waitForFunction((x) => document.documentElement.lang === x, l);
+    await until("hi");
+    const other = await page.context().newPage();
+    await other.goto(`${REAL}/artisan/opportunities`);
+    await other.getByRole("heading", { name: "योजनाएँ और मेले" }).waitFor();
+    await button("English").click();
+    await until("en");
+    await other.getByRole("heading", { name: "Schemes & Melas" }).waitFor(); // the other tab follows
+    await page.reload();
+    await page.getByRole("heading", { name: "Orders" }).waitFor();
+    await page.getByRole("link", { name: "Customer side" }).click();
+    await page.waitForURL(`${REAL}/`);
+    await page.goto(`${REAL}/artisan/profile`);
+    await until("en");
+    await button("हिन्दी").click();
+    await page.getByRole("heading", { name: "मेरी जानकारी" }).waitFor();
+    assert.equal(await lang(), "hi");
+  }],
+  ["blocked storage: language and profile still work until the page closes", async () => {
+    const { page, see, button } = await open(`${REAL}/artisan/profile`, {
+      profile: null,
+      before: (p) => p.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } })),
+    });
+    for (const [field, text] of [["name", "Sunita"], ["place", "Bhadohi"], ["years", "0"]]) {
+      await page.fill(`[name=${field}]`, text);
+      await button("आगे").click();
+    }
+    await button("हाँ").click();
+    await see("काम में नए");
+    await button("English").click();
+    await see("New to this work");
+  }],
+  ["the customer's name and city, and older orders without them", async () => {
+    const customer = { name: "Asha Verma", city: "Lucknow" };
+    const o = await post(`${API}/api/orders`, { chart_id: process.env.CHART_ID, budget_inr: 19000, deadline_days: 40, customer });
+    const { page, see, count, shot } = await open(`${REAL}/artisan`);
+    await see("Asha Verma, Lucknow");
+    await shot("list-real-phone");
+    await page.goto(`${REAL}/artisan/${o.id}`);
+    await see("Asha Verma, Lucknow");
+    await see("5 × 7 फुट");
+    await shot("customer-phone");
+    await page.goto(`${REAL}/artisan/${order().id}`);
+    await see("₹18,000");
+    assert.equal(await count("ग्राहक:"), 0);
+    // A quote from before profiles existed.
+    const old = order();
+    await post(`${API}/api/orders/${old.id}/quote`, { price_inr: 9000, days: 9 });
+    await page.goto(`${REAL}/artisan/${old.id}`);
+    await see("₹9,000");
+    assert.equal(await count("दाम बताने वाले"), 0);
+  }],
+  ["home page: counts and working links", async () => {
+    const { page, see, button } = await open(`${REAL}/artisan`);
+    await page.locator('a[href="#requested"]').waitFor();
+    const requested = (await fetch(`${API}/api/orders`).then((r) => r.json())).filter((x) => x.status === "requested").length;
+    const shown = Number(await page.locator('a[href="#requested"] span').first().textContent());
+    assert.ok(Math.abs(shown - requested) <= 3, `${shown} shown, ${requested} saved`); // other tests are quoting meanwhile
+    for (const [link, heading] of [["मेरी जानकारी", "मेरी जानकारी"], ["मिलकर ऊन खरीदें", "साथ मिलकर ऊन खरीदें"], ["योजनाएँ और मेले", "योजनाएँ और मेले"]]) {
+      await page.goto(`${REAL}/artisan`);
+      await page.getByRole("link", { name: link }).click();
+      await page.getByRole("heading", { name: heading }).waitFor();
+    }
+    await page.goto(`${REAL}/artisan`);
+    await button("नए ऑर्डर देखें").click();
+    await see("नए ऑर्डर");
+    await page.getByRole("link", { name: "ग्राहक वाला हिस्सा" }).click();
+    await page.waitForURL(`${REAL}/`);
+  }],
   ["loading, empty list, unknown order, no server", async () => {
     const waiting = await open(`${REAL}/artisan`, { before: (p) => p.route("**/api/orders", never) });
     await waiting.see("लोड हो रहा है");
@@ -422,9 +588,10 @@ const otherTests = [
   }],
   ["English is remembered, and no Hindi is left", async () => {
     const o = order();
-    const { page, button } = await open(`${REAL}/artisan`);
+    // The artisan's own name is never translated, so this one is in English letters.
+    const { page, button } = await open(`${REAL}/artisan`, { profile: { name: "Test Artisan", place: "Bhadohi", experience_years: 15 } });
     await button("English").click();
-    for (const path of ["/artisan", `/artisan/${o.id}`, `/artisan/${o.id}/quote`]) {
+    for (const path of ["/artisan", "/artisan/profile", `/artisan/${o.id}`, `/artisan/${o.id}/quote`]) {
       await page.goto(REAL + path);
       await button("हिन्दी").waitFor();
       await page.waitForTimeout(500);
@@ -497,6 +664,12 @@ const otherTests = [
       await s.button("हाँ").click();
       await s.see("दाम भेज दिया!");
       await check("sample-sent");
+      await s.page.goto(`${SAMPLE}/artisan/profile`);
+      await s.see("मेरी जानकारी");
+      await check("sample-profile");
+      await s.button("बदलें").click();
+      await s.button(START).waitFor();
+      await check("sample-profile-question");
     }
   }],
 ];
