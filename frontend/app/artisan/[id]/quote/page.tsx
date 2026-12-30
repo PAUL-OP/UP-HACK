@@ -8,11 +8,12 @@ import { sendQuote, type Order } from "../../../../components/voice/artisanApi";
 import { useLanguage, type MessageKey } from "../../../../components/voice/language";
 import { ListenButton } from "../../../../components/voice/ListenButton";
 import { MicButton, type Heard } from "../../../../components/voice/MicButton";
-import { EMPTY_DRAFT, formatNumber, mergeDraft, whatToAsk, type Draft } from "../../../../components/voice/quote";
+import { EMPTY_DRAFT, formatNumber, mergeDraft, whatToAsk, type Draft, type Profile } from "../../../../components/voice/quote";
 import { QuoteConfirm } from "../../../../components/voice/QuoteConfirm";
 import { QuoteForm } from "../../../../components/voice/QuoteForm";
 import { BackLink, Days, Loading, OrderName, Problem } from "../../../../components/voice/ScreenParts";
 import { sendProblem, useOrder } from "../../../../components/voice/useOrder";
+import { useProfile } from "../../../../components/voice/useProfile";
 
 const QUESTION = {
   both: { ask: "sayBoth", example: "sayBothExample", speech: "speechHowTo" },
@@ -24,27 +25,48 @@ const QUESTION = {
 export default function ArtisanQuotePage() {
   const id = decodeURIComponent(useParams<{ id: string }>().id);
   const { order, problem, retry } = useOrder(id);
+  const profile = useProfile();
   const { t } = useLanguage();
   return (
     <>
       <BackLink href={`/artisan/${encodeURIComponent(id)}`} />
       {problem ? (
         <Problem message={problem} onRetry={retry} />
-      ) : !order ? (
+      ) : !order || profile === undefined ? (
         <Loading />
       ) : order.status === "accepted" ? (
         <p className="rounded-2xl bg-ivory p-5 text-center text-xl">{t("alreadyAccepted")}</p>
+      ) : !profile ? (
+        <ProfileFirst orderId={order.id} />
       ) : (
         <>
           <p className="mb-2 text-lg font-semibold text-[var(--color-indigo-muted)]"><OrderName id={order.id} /></p>
-          <QuoteSteps key={order.id} order={order} />
+          <QuoteSteps key={order.id} order={order} profile={profile} />
         </>
       )}
     </>
   );
 }
 
-function QuoteSteps({ order }: { order: Order }) {
+/** The customer should know who gives the price, so ask once before the first quote. */
+function ProfileFirst({ orderId }: { orderId: string }) {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-col gap-5 rounded-3xl bg-ivory p-6 text-center">
+      <h1 className="text-2xl font-bold">{t("profileFirst")}</h1>
+      <p className="text-xl">{t("profileFirstWhy")}</p>
+      <Link
+        href={`/artisan/profile?order=${encodeURIComponent(orderId)}`}
+        className="flex min-h-16 items-center justify-center rounded-2xl bg-[var(--color-terracotta-dark)] px-4 text-xl font-bold text-white"
+      >
+        {t("profileStart")}
+      </Link>
+      <ListenButton text={`${t("profileFirst")} ${t("profileFirstWhy")}`} />
+    </div>
+  );
+}
+
+function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
   const { t } = useLanguage();
   const [way, setWay] = useState<"speak" | "type">("speak");
   const [step, setStep] = useState<"enter" | "confirm" | "sent">("enter");
@@ -112,7 +134,7 @@ function QuoteSteps({ order }: { order: Order }) {
     setSending(true);
     setProblem(null);
     try {
-      await sendQuote(order.id, draft.price, draft.days);
+      await sendQuote(order.id, draft.price, draft.days, profile);
       if (visit.current === thisVisit) setStep("sent");
     } catch (error) {
       if (visit.current === thisVisit) setProblem(sendProblem(error));
@@ -152,6 +174,9 @@ function QuoteSteps({ order }: { order: Order }) {
       <div className="flex flex-col gap-5">
         {heardLine}
         <QuoteConfirm price={draft.price} days={draft.days} sending={sending} onYes={onYes} onNo={onNo} onCorrect={onCorrect} />
+        <p className="text-center text-lg break-words text-[var(--color-indigo-muted)]">
+          {t("sentAs", { name: profile.name, place: profile.place })}
+        </p>
         {problem && (
           <p role="alert" className="text-center text-xl text-coral">{t(problem)}</p>
         )}

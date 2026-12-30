@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import * as quote from "./quote.ts";
 
-const { MAX_DAYS, MAX_PRICE_INR, MIN_PRICE_INR, fill, formatNumber, isConfirmed, mergeDraft, readTypedNumber, whatToAsk } = quote;
+const { MAX_DAYS, MAX_PRICE_INR, MIN_PRICE_INR, fill, formatNumber, isConfirmed, mergeDraft, readProfile, readText, readTypedNumber, readYears, whatToAsk } = quote;
 
 const load = (name) =>
   JSON.parse(readFileSync(new URL(`../../messages/${name}.json`, import.meta.url), "utf8"));
@@ -67,6 +67,27 @@ test("typed numbers", () => {
   }
   assert.equal(readTypedNumber("730", 1, MAX_DAYS), 730);
   assert.equal(readTypedNumber("731", 1, MAX_DAYS), null);
+});
+
+test("a name or place has letters and no numbers", () => {
+  assert.equal(readText("  रामलाल   यादव "), "रामलाल यादव");
+  assert.equal(readText("Sant Kabir Nagar, U.P."), "Sant Kabir Nagar, U.P.");
+  assert.equal(readText("अ".repeat(80)), "अ".repeat(80));
+  for (const text of ["", "   ", "अ".repeat(81), "Ram 9876543210", "मकान १२"]) assert.equal(readText(text), null, text);
+});
+
+test("years of experience are whole and from 0 to 80", () => {
+  for (const [text, years] of [["0", 0], ["15", 15], ["१५", 15], ["80", 80]]) assert.equal(readYears(text), years);
+  for (const text of ["", "-1", "81", "2.5", "पंद्रह", "1e1"]) assert.equal(readYears(text), null, text);
+});
+
+test("a damaged saved profile counts as no profile", () => {
+  const good = { name: "रामलाल", place: "भदोही", experience_years: 15 };
+  assert.deepEqual(readProfile(JSON.stringify({ ...good, phone: "98765" })), good); // nothing else is kept
+  for (const raw of ["", "{", "null", "[]", "5", JSON.stringify({ ...good, name: "" }), JSON.stringify({ ...good, place: 5 }),
+    JSON.stringify({ ...good, experience_years: -1 }), JSON.stringify({ ...good, experience_years: "15" })]) {
+    assert.equal(readProfile(raw), null, raw);
+  }
 });
 
 test("numbers use Indian commas", () => {

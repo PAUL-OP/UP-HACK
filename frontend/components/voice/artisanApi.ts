@@ -1,7 +1,7 @@
 // Every backend call the artisan screens make. Shapes match AGENTS.md section 5.
 // With NEXT_PUBLIC_USE_MOCKS=true nothing is sent and sample orders are used.
 
-import { isConfirmed, type Ask, type Draft } from "./quote";
+import { isConfirmed, type Ask, type Draft, type Profile } from "./quote";
 import { messageIn, type Language } from "./language";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -31,8 +31,9 @@ export type Order = {
   chart: Chart | null;
   budget_inr: number;
   deadline_days: number;
+  customer?: { name: string; city: string } | null; // not in older orders
   status: "requested" | "quoted" | "accepted";
-  quote: { price_inr: number; days: number } | null;
+  quote: { price_inr: number; days: number; artisan?: Profile | null } | null;
   created_at: string;
 };
 
@@ -96,8 +97,8 @@ export async function getOrder(id: string): Promise<Order> {
 }
 
 /** Resolves only when the server confirms this quote on this order. */
-export async function sendQuote(id: string, price: number, days: number): Promise<Order> {
-  const quote = { price_inr: price, days };
+export async function sendQuote(id: string, price: number, days: number, artisan: Profile): Promise<Order> {
+  const quote = { price_inr: price, days, artisan };
   if (USE_MOCKS) {
     const order = findSample(id);
     if (order.status === "accepted") throw new ApiError("rejected");
@@ -134,6 +135,25 @@ export async function sendRecording(
   return { transcript: reply.transcript, price: reply.price_inr, days: reply.days };
 }
 
+export type ProfileQuestion = "name" | "place" | "years";
+
+/** One spoken answer for the profile. "text" is null when it was not clear. */
+export async function sendAnswer(
+  audio: Blob,
+  ask: ProfileQuestion,
+  language: Language,
+): Promise<{ transcript: string; text: string | null }> {
+  if (USE_MOCKS) {
+    const text = { name: messageIn(language, "sampleName"), place: messageIn(language, "samplePlace"), years: "15" }[ask];
+    return { transcript: text, text };
+  }
+  const form = new FormData();
+  form.append("audio", audio, "answer");
+  form.append("asked_for", ask);
+  form.append("language", language);
+  return call("/api/voice/answer", { method: "POST", body: form }, LISTEN_TIMEOUT_MS, asJson);
+}
+
 // ---------- Sample data, only for NEXT_PUBLIC_USE_MOCKS=true ----------
 // Every id starts with "sample" and the screens show a "नमूना" banner.
 
@@ -160,6 +180,7 @@ const sampleOrders: Order[] = [
     },
     budget_inr: 18000,
     deadline_days: 30,
+    customer: { name: messageIn("hi", "sampleCustomer"), city: messageIn("hi", "sampleCity") },
     status: "requested",
     quote: null,
     created_at: "2026-12-30T04:30:00Z",

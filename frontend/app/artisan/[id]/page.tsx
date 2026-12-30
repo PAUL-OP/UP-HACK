@@ -29,10 +29,11 @@ export default function ArtisanOrderPage() {
 function Detail({ order }: { order: Order }) {
   const { t } = useLanguage();
   const duration = useDuration();
-  const { chart, quote } = order;
+  const { chart, customer, quote } = order;
 
   // Say the same things that are written on the screen.
-  const speech = [t("speechRequest", { budget: order.budget_inr, duration: duration(order.deadline_days) })];
+  const speech = customer ? [t("speechCustomer", { name: customer.name, city: customer.city })] : [];
+  speech.push(t("speechRequest", { budget: order.budget_inr, duration: duration(order.deadline_days) }));
   if (chart?.width_ft && chart.length_ft) {
     speech.push(t("speechSize", { width: formatNumber(chart.width_ft), length: formatNumber(chart.length_ft) }));
   }
@@ -49,6 +50,13 @@ function Detail({ order }: { order: Order }) {
         <h1 className="text-2xl font-bold"><OrderName id={order.id} /></h1>
         <StatusBadge status={order.status} />
       </div>
+
+      {customer && (
+        <p className="text-xl break-words">
+          <span className="text-[var(--color-indigo-muted)]">{t("customer")} </span>
+          <span className="font-bold">{customer.name}, {customer.city}</span>
+        </p>
+      )}
 
       <dl className="grid grid-cols-2 gap-3 text-center">
         <Fact label={t("budget")} value={`₹${formatNumber(order.budget_inr)}`} />
@@ -69,6 +77,11 @@ function Detail({ order }: { order: Order }) {
             <Fact label={t("price")} value={`₹${formatNumber(quote.price_inr)}`} />
             <Fact label={t("days")} value={<Days days={quote.days} />} />
           </dl>
+          {quote.artisan && (
+            <p className="mt-2 text-lg break-words text-[var(--color-indigo-muted)]">
+              {t("sentAs", { name: quote.artisan.name, place: quote.artisan.place })}
+            </p>
+          )}
         </section>
       )}
 

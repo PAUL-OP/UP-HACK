@@ -1,4 +1,4 @@
-// Small helpers for the quote. No React here, so they are easy to test.
+// Small helpers for the quote and the profile. No React here, so they are easy to test.
 
 export type Draft = { price: number | null; days: number | null };
 
@@ -62,4 +62,38 @@ export function fill(message: string, values: Record<string, string | number> = 
   return message.replace(/\{(\w+)\}/g, (whole, name) =>
     name in values ? String(values[name]) : whole,
   );
+}
+
+// ---------- the artisan's own details ----------
+
+/** The names match Artisan in AGENTS.md, so a profile can be sent as it is. */
+export type Profile = { name: string; place: string; experience_years: number };
+
+// Keep these the same as ArtisanInfo in backend/app/schemas.py
+export const MAX_LETTERS = 80;
+export const MAX_YEARS = 80;
+
+/** A name or a place, tidied. Null if empty, too long, or with digits (no phone or house numbers). */
+export function readText(text: string): string | null {
+  const tidy = text.trim().replace(/\s+/g, " ");
+  return tidy && [...tidy].length <= MAX_LETTERS && !/\p{Nd}/u.test(tidy) ? tidy : null;
+}
+
+/** Whole years from 0 to 80. Accepts "१५". */
+export function readYears(text: string): number | null {
+  return readTypedNumber(text, 0, MAX_YEARS);
+}
+
+/** A saved profile. Anything damaged counts as no profile. */
+export function readProfile(raw: string): Profile | null {
+  try {
+    const saved = JSON.parse(raw);
+    const name = readText(saved.name);
+    const place = readText(saved.place);
+    const years = saved.experience_years;
+    if (name === null || place === null || !Number.isInteger(years) || years < 0 || years > MAX_YEARS) return null;
+    return { name, place, experience_years: years };
+  } catch {
+    return null;
+  }
 }
