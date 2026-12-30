@@ -1,0 +1,160 @@
+// The whole KALASetu flow, on the running app: customer, artisan, customer.
+// Real backend and real Sarvam, nothing replaced. The speech is SYNTHETIC.
+//
+// Start the backend and the frontend first (docs/shivam/testing.md), then:
+//   APP_URL=http://localhost:3000 API_URL=http://localhost:8001 node team-flow.mjs photo.jpg
+
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { chromium } from "playwright";
+
+const APP = process.env.APP_URL || "http://localhost:3000";
+const API = process.env.API_URL || "http://localhost:8001";
+const photo = process.argv[2];
+const folder = process.env.OUT_DIR || mkdtempSync(join(tmpdir(), "kalasetu-flow-"));
+mkdirSync(folder, { recursive: true });
+const SAY = "पंद्रह हज़ार रुपये, बीस दिन";
+
+let failed = 0;
+const report = (good, step, detail = "") => {
+  if (!good) failed++;
+  console.log(`${good ? "PASS" : "FAIL"}  ${step}${detail ? `: ${detail}` : ""}`);
+};
+const order = (id) => fetch(`${API}/api/orders/${id}`).then((r) => r.json());
+
+// What the artisan will "say": Sarvam speaks it, Chrome hears it as its microphone.
+const spoken = await fetch(`${API}/api/voice/speak`, {
+  method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: SAY, language: "hi" }),
+});
+assert.equal(spoken.status, 200, "Sarvam did not speak");
+const wav = join(folder, "quote.wav");
+spawnSync("ffmpeg", ["-v", "error", "-y", "-i", "pipe:0", "-af", "adelay=400:all=1,apad=pad_dur=2", "-ar", "48000", "-ac", "1", wav],
+  { input: Buffer.from(await spoken.arrayBuffer()) });
+
+const launch = (args = []) => chromium.launch({
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" }), args,
+});
+const phone = { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
+const customerBrowser = await launch();
+const artisanBrowser = await launch(["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+  `--use-file-for-fake-audio-capture=${wav}%noloop`]);
+const customer = await customerBrowser.newPage(phone);
+const artisan = await artisanBrowser.newPage(phone);
+const calls = [];
+for (const page of [customer, artisan]) {
+  page.setDefaultTimeout(20_000);
+  page.on("pageerror", (error) => report(false, "page error", String(error).slice(0, 200)));
+  page.on("request", (r) => { if (r.url().startsWith(API)) calls.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+}
+const shot = async (page, name) => {
+  await page.screenshot({ path: join(folder, `${name}.png`), fullPage: true });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  if (wide) report(false, `${name}: scrolls sideways on a phone`);
+};
+/** Every picture on the page that did not load. */
+const broken = (page) => page.evaluate(() =>
+  [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute("src")));
+
+try {
+  await customer.goto(APP);
+  await shot(customer, "01-upload");
+  await customer.setInputFiles("#motif-upload", photo);
+  const motifReply = customer.waitForResponse((r) => r.url().endsWith("/api/motif"), { timeout: 100_000 });
+  await customer.getByRole("button", { name: "Find Motif" }).click();
+  const motif = await (await motifReply).json();
+  report(Boolean(motif.design_id), "1 photo uploaded");
+  report(motif.source === "live", "2 AI finds and cleans the motif", `source "${motif.source}", ${motif.motif_name}`);
+
+  await customer.waitForURL("**/design");
+  await customer.waitForTimeout(1500);
+  await shot(customer, "03-design");
+  const missing = await broken(customer);
+  report(missing.length === 0, "3 the customer sees the motif", missing.length ? `picture does not load: ${missing}` : "");
+  const chartReply = customer.waitForResponse((r) => r.url().endsWith("/api/chart"), { timeout: 40_000 });
+  await customer.getByRole("button", { name: "Yes, this is fine" }).click();
+  const chart = await (await chartReply).json();
+  const pictures = await Promise.all([chart.preview_url, chart.chart_url].map((u) => fetch(API + u).then((r) => r.status)));
+  report(pictures.every((s) => s === 200), "4 carpet and knot chart pictures exist on the server", pictures.join(", "));
+  const sum = chart.colours.reduce((n, c) => n + c.knots, 0);
+  const wool = chart.colours.reduce((n, c) => n + c.wool_kg, 0);
+  report(sum === chart.total_knots && chart.total_knots === 322560 && chart.is_estimate, "5 knots and wool",
+    `${chart.grid_width} x ${chart.grid_height} = ${sum} knots, ${wool.toFixed(1)} kg (estimate)`);
+
+  await customer.waitForURL("**/request");
+  await customer.waitForTimeout(800);
+  const link = await customer.getByRole("link", { name: "/preview" }).getAttribute("href");
+  const opened = await fetch(new URL(link, APP)).then((r) => r.status);
+  report(opened === 200, "5b the customer can open the carpet picture", `link answers ${opened}`);
+  await customer.fill("#budget", "18000");
+  await customer.fill("#deadline", "30");
+  await shot(customer, "06-request");
+  const orderReply = customer.waitForResponse((r) => r.url().endsWith("/api/orders"));
+  await customer.getByRole("button", { name: "Request Quote" }).click();
+  const { id } = await (await orderReply).json();
+  await customer.waitForURL("**/status");
+  report(/^[a-f0-9]{32}$/.test(id), "6 request placed", id);
+
+  const before = calls.length;
+  await customer.waitForTimeout(5000);
+  const polls = calls.slice(before).filter((c) => c === `GET /api/orders/${id}`).length;
+  report(polls <= 2, "6b status page asks about every 5 seconds", `${polls} requests in 5 seconds`);
+  await shot(customer, "07-status");
+
+  await artisan.goto(`${APP}/artisan`);
+  await artisan.locator(`li a[href="/artisan/${id}"]`).click();
+  await artisan.getByText("₹18,000").filter({ visible: true }).first().waitFor();
+  report(true, "7 the artisan sees this request");
+  const seen = await order(id);
+  report(Boolean(seen.chart), "7b with carpet size, knots and wool", seen.chart ? "" : "chart is null in the order");
+  await artisan.getByRole("button", { name: "सुनें" }).click();
+  await artisan.getByRole("button", { name: "बंद करें" }).waitFor();
+  report(true, "8 the request is read aloud in Hindi");
+  await shot(artisan, "08-artisan-request");
+  await artisan.getByRole("link", { name: "अपना दाम बताएँ" }).click();
+  const heardReply = artisan.waitForResponse((r) => r.url().endsWith("/api/voice/quote"), { timeout: 40_000 });
+  await artisan.getByRole("button", { name: "बोलने के लिए दबाएँ" }).click();
+  await artisan.waitForTimeout(4500);
+  await artisan.getByRole("button", { name: "बोल लिया? फिर दबाएँ" }).click();
+  const heard = await (await heardReply).json();
+  report(heard.price_inr === 15000 && heard.days === 20, "9 the artisan speaks a quote", `heard "${heard.transcript}"`);
+  await artisan.getByText("₹15,000", { exact: true }).waitFor();
+  report((await order(id)).status === "requested", "10a nothing is sent before हाँ");
+  await shot(artisan, "10-confirm");
+  await artisan.getByRole("button", { name: "हाँ" }).click();
+  await artisan.getByText("दाम भेज दिया!").waitFor();
+  assert.deepEqual((await order(id)).quote, { price_inr: 15000, days: 20 });
+  report(true, "10 quote confirmed and saved on the same order");
+
+  await customer.getByText("Quote Received").waitFor();
+  await customer.getByText("₹15,000").first().waitFor();
+  await shot(customer, "11-quote");
+  report(true, "11 the customer sees the quote");
+  await customer.getByRole("button", { name: "Accept" }).click();
+  await customer.waitForURL(`**/accept/${id}`);
+  await customer.getByRole("button", { name: "हाँ (Accept)" }).click();
+  await shot(customer, "12-accept");
+  await customer.getByRole("button", { name: "हाँ, स्वीकार करें" }).click();
+  await customer.waitForURL(`**/passport/${id}`);
+  report((await order(id)).status === "accepted", "12 the customer accepts");
+  await customer.getByAltText("Order verification QR code").waitFor();
+  await customer.waitForTimeout(1000);
+  await shot(customer, "13-passport");
+  report((await broken(customer)).length === 0, "13 QR passport page", `/passport/${id}`);
+
+  const visitor = await (await launch()).newPage(phone);
+  await visitor.goto(`${APP}/passport/${id}`);
+  await visitor.getByText("Confirmed").waitFor({ timeout: 15_000 });
+  report(true, "13b the QR address works for a new visitor");
+  await visitor.context().browser().close();
+} catch (error) {
+  report(false, "stopped", error.message.slice(0, 600));
+} finally {
+  await customerBrowser.close();
+  await artisanBrowser.close();
+}
+console.log(`\n${failed} failed. Pictures: ${folder}`);
+process.exit(failed ? 1 : 0);

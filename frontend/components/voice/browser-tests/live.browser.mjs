@@ -6,13 +6,14 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { chromium } from "playwright-core";
 
-const API = "http://localhost:8123";
-const REAL = "http://localhost:3123";
+const offset = Number(process.env.PORT_OFFSET || 0); // the same as in run.mjs
+const API = `http://localhost:${8123 + offset}`;
+const REAL = `http://localhost:${3123 + offset}`;
 const START = "बोलने के लिए दबाएँ";
 const STOP = "बोल लिया? फिर दबाएँ";
 
