@@ -10,7 +10,7 @@ import { USE_MOCKS } from "./artisanApi";
 import { LanguageButton, useLanguage } from "./language";
 import { Loading } from "./ScreenParts";
 
-const WIDE = ["/artisan", "/artisan/shop", "/artisan/products"]; // pages with cards side by side
+const WIDE = ["/artisan", "/artisan/shop", "/artisan/products", "/artisan/workshops"]; // pages with cards side by side
 const ICON_LINK = "flex size-11 shrink-0 items-center justify-center rounded-full text-indigo-ink hover:bg-sand-wash";
 
 /** The frame around every artisan screen: name, language, profile, customer side. */

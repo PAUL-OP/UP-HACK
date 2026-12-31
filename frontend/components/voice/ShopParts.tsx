@@ -1,35 +1,18 @@
 "use client";
 
-import { GraduationCap, ImagePlus, Info, Presentation, Ruler, SlidersHorizontal, Trash2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ImagePlus, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 import { sendAnswer } from "./artisanApi";
 import { useLanguage, type MessageKey } from "./language";
-import { formatNumber } from "./quote";
 import { RecordButton } from "./RecordButton";
-import { CARD, OTHER_BUTTON, Picture } from "./ScreenParts";
-import { readNote, type Craft, type Material, type Product, type Shop } from "./shop";
+import { OTHER_BUTTON, Picture } from "./ScreenParts";
+import { readNote } from "./shop";
 import { readPhoto } from "./useShop";
 
-/** Pieces of the storefront and the product catalogue. */
+/** Pieces of the artisan's forms. */
 
-export const CRAFT_TEXT: Record<Craft, MessageKey> = {
-  knotted: "craftKnotted", tufted: "craftTufted", durrie: "craftDurrie", other: "craftOther",
-};
-export const MATERIAL_TEXT: Record<Material, MessageKey> = {
-  wool: "materialWool", cotton: "materialCotton", silk: "materialSilk", mixed: "materialMixed", other: "craftOther",
-};
 const INPUT = "mt-2 w-full rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory px-4 py-3 text-xl";
-
-export function PrototypeNote() {
-  const { t } = useLanguage();
-  return (
-    <p className="flex items-start gap-3 rounded-2xl border border-marigold-dark bg-marigold-soft p-4 text-lg">
-      <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
-      {t("prototype")}
-    </p>
-  );
-}
 
 export function Wrong({ what }: { what: MessageKey }) {
   const { t } = useLanguage();
@@ -56,8 +39,8 @@ export function TextField({ name, label, value, onChange, optional, numeric }: {
 }
 
 /** A longer text, spoken or typed. Speaking again replaces it. */
-export function SpokenField({ name, label, hint, value, onChange, onBusy }: {
-  name: string; label: string; hint: string; value: string; onChange: (text: string) => void; onBusy: (busy: boolean) => void;
+export function SpokenField({ name, label, hint, value, needed, onChange, onBusy }: {
+  needed?: boolean; name: string; label: string; hint: string; value: string; onChange: (text: string) => void; onBusy: (busy: boolean) => void;
 }) {
   const { language, t } = useLanguage();
   async function onAudio(audio: Blob, left: () => boolean): Promise<MessageKey | null> {
@@ -70,7 +53,7 @@ export function SpokenField({ name, label, hint, value, onChange, onBusy }: {
   return (
     <div>
       <label className="block text-xl font-semibold">
-        {label} <span className="text-base font-normal text-[var(--color-indigo-muted)]">({t("optional")})</span>
+        {label} {!needed && <span className="text-base font-normal text-[var(--color-indigo-muted)]">({t("optional")})</span>}
         <span className="block text-lg font-normal text-[var(--color-indigo-muted)]">{hint}</span>
         <textarea name={name} rows={4} value={value} onChange={(event) => onChange(event.target.value)} className={INPUT} />
       </label>
@@ -142,56 +125,6 @@ export function PhotoField({ value, onChange }: { value: string | null; onChange
       </div>
       {failed && <Wrong what="photoFailed" />}
     </div>
-  );
-}
-
-/** What the artisan offers. It is a listing: nothing can be booked. */
-export function Offers({ shop }: { shop: Shop }) {
-  const { t } = useLanguage();
-  const offers = [
-    { on: shop.custom, text: "offerCustom", icon: SlidersHorizontal },
-    { on: shop.workshop, text: "offerWorkshop", icon: Presentation },
-    { on: shop.apprentice, text: "offerApprentice", icon: GraduationCap },
-  ] as const;
-  if (!offers.some((offer) => offer.on)) return null;
-  return (
-    <div>
-      <ul className="flex flex-wrap gap-2">
-        {offers.filter((offer) => offer.on).map(({ text, icon: Icon }) => (
-          <li key={text} className="flex items-center gap-2 rounded-full bg-peacock-soft px-4 py-2 text-base font-semibold">
-            <Icon aria-hidden="true" className="size-5" />
-            {t(text)}
-          </li>
-        ))}
-      </ul>
-      {(shop.workshop || shop.apprentice) && <p className="mt-2 text-base text-[var(--color-indigo-muted)]">{t("offerNote")}</p>}
-    </div>
-  );
-}
-
-export function ProductCard({ product, children }: { product: Product; children?: ReactNode }) {
-  const { t } = useLanguage();
-  return (
-    <article className={`flex h-full flex-col overflow-hidden ${CARD}`}>
-      <Picture src={product.photo} alt={product.name} className="h-48 w-full" />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="text-xl leading-snug font-bold break-words">{product.name}</h3>
-        <p className="text-base text-[var(--color-indigo-muted)]">
-          {t(CRAFT_TEXT[product.craft])} · {t(MATERIAL_TEXT[product.material])}
-        </p>
-        {product.text && <p className="text-lg leading-snug break-words">{product.text}</p>}
-        {product.width_ft && product.length_ft && (
-          <p className="flex items-center gap-2 text-lg">
-            <Ruler aria-hidden="true" className="size-5" />
-            {t("sizeValue", { width: product.width_ft, length: product.length_ft })}
-          </p>
-        )}
-        {!product.past && product.price_inr && <p className="text-2xl font-bold">{t("priceAbout", { price: formatNumber(product.price_inr) })}</p>}
-        {!product.past && product.custom && <p className="text-base font-semibold text-peacock-dark">{t("productCustom")}</p>}
-        {product.past && <p className="text-base font-semibold">{t("pastWork")}</p>}
-        {children && <div className="mt-auto pt-2">{children}</div>}
-      </div>
-    </article>
   );
 }
 

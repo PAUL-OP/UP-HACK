@@ -11,11 +11,17 @@ import { ListenButton } from "../../../components/voice/ListenButton";
 import { readText, readYears, type Profile } from "../../../components/voice/quote";
 import { RecordButton } from "../../../components/voice/RecordButton";
 import { BackLink, CARD, Loading, MAIN_BUTTON, OTHER_BUTTON } from "../../../components/voice/ScreenParts";
-import { clearProfile, saveProfile, useProfile } from "../../../components/voice/useProfile";
+import { reloadAccount, signOut, useAccount, useArtisanProfile } from "../../../components/market/account";
+import { saveShop } from "../../../components/market/api";
+import { useAction, useMarket, Wrong } from "../../../components/market/parts";
+import { clearProfile, saveProfile } from "../../../components/voice/useProfile";
 
-/** The artisan's details: spoken or typed, checked, and kept in this browser. */
+/** The artisan's details: spoken or typed, and checked. In the account, or without one in this browser. */
 export default function ArtisanProfilePage() {
-  const profile = useProfile();
+  const profile = useArtisanProfile();
+  const who = useAccount();
+  const shop = who.state === "in" ? who.shop : null;
+  const { busy, code, run } = useAction();
   const router = useRouter();
   const orderId = useSearchParams().get("order"); // came here from this order's quote
   const [editing, setEditing] = useState(false);
@@ -25,8 +31,16 @@ export default function ArtisanProfilePage() {
 
   const quoteScreen = orderId && `/artisan/${encodeURIComponent(orderId)}/quote`;
 
-  function onSaved(next: Profile) {
-    saveProfile(next);
+  async function onSaved(next: Profile) {
+    if (busy) return;
+    if (shop) {
+      if (!(await run(async () => {
+        await saveShop({ ...shop, ...next });
+        await reloadAccount();
+      }))) return;
+    } else {
+      saveProfile(next);
+    }
     setEditing(false);
     if (quoteScreen) router.replace(quoteScreen);
   }
@@ -34,26 +48,28 @@ export default function ArtisanProfilePage() {
   return (
     <>
       <BackLink href={orderId ? `/artisan/${encodeURIComponent(orderId)}` : "/artisan"} />
+      <Wrong code={code} />
       {profile === undefined ? (
         <Loading />
-      ) : profile && !editing ? (
-        <SavedProfile profile={profile} onEdit={() => setEditing(true)} />
+      ) : profile && !editing && !(shop && shop.experience_years === null) ? (
+        <SavedProfile account={shop !== null} profile={profile} onEdit={() => setEditing(true)} />
       ) : (
-        <ProfileSteps start={profile} onSaved={onSaved} />
+        <ProfileSteps account={shop !== null} start={profile} onSaved={onSaved} />
       )}
     </>
   );
 }
 
-function SavedProfile({ profile, onEdit }: { profile: Profile; onEdit: () => void }) {
+function SavedProfile({ account, profile, onEdit }: { account: boolean; profile: Profile; onEdit: () => void }) {
   const { t } = useLanguage();
+  const { t: market } = useMarket();
   const [clearing, setClearing] = useState(false);
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-3xl font-bold">{t("menuProfile")}</h1>
       <p className="text-lg">{t("profileSeen")}</p>
       <ArtisanIntro artisan={profile} />
-      <p className="text-lg text-[var(--color-indigo-muted)]">{t("profileNote")}</p>
+      <p className="text-lg text-[var(--color-indigo-muted)]">{account ? market("profileInAccount") : t("profileNote")}</p>
       {clearing ? (
         <div role="alert" className="rounded-2xl border-2 border-coral bg-ivory p-4 text-center">
           <p className="text-xl font-semibold">{t("profileClearAsk")}</p>
@@ -70,10 +86,14 @@ function SavedProfile({ profile, onEdit }: { profile: Profile; onEdit: () => voi
             <Pencil aria-hidden="true" className="size-6" />
             {t("profileEdit")}
           </button>
-          <button type="button" onClick={() => setClearing(true)} className={OTHER_BUTTON}>
-            <Trash2 aria-hidden="true" className="size-5" />
-            {t("profileClear")}
-          </button>
+          {account ? (
+            <button type="button" onClick={signOut} className={OTHER_BUTTON}>{market("signOut")}</button>
+          ) : (
+            <button type="button" onClick={() => setClearing(true)} className={OTHER_BUTTON}>
+              <Trash2 aria-hidden="true" className="size-5" />
+              {t("profileClear")}
+            </button>
+          )}
         </>
       )}
     </div>
@@ -90,8 +110,9 @@ const TEXT = {
 type Answers = Record<ProfileQuestion, string>;
 
 /** One question at a time, then everything together to check. */
-function ProfileSteps({ start, onSaved }: { start: Profile | null; onSaved: (profile: Profile) => void }) {
+function ProfileSteps({ account, start, onSaved }: { account: boolean; start: Profile | null; onSaved: (profile: Profile) => void }) {
   const { t } = useLanguage();
+  const { t: market } = useMarket();
   const [answers, setAnswers] = useState<Answers>({
     name: start?.name ?? "",
     place: start?.place ?? "",
@@ -126,7 +147,7 @@ function ProfileSteps({ start, onSaved }: { start: Profile | null; onSaved: (pro
             {t("no")}
           </button>
         </div>
-        <p className="text-center text-lg text-[var(--color-indigo-muted)]">{t("profileNote")}</p>
+        <p className="text-center text-lg text-[var(--color-indigo-muted)]">{account ? market("profileInAccount") : t("profileNote")}</p>
       </div>
     );
   }
