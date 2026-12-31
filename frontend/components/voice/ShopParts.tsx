@@ -3,6 +3,7 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { useIsArtisanSide, useLook } from "../market/look";
 import { sendAnswer } from "./artisanApi";
 import { useLanguage, type MessageKey } from "./language";
 import { RecordButton } from "./RecordButton";
@@ -43,6 +44,8 @@ export function SpokenField({ name, label, hint, value, needed, onChange, onBusy
   needed?: boolean; name: string; label: string; hint: string; value: string; onChange: (text: string) => void; onBusy: (busy: boolean) => void;
 }) {
   const { language, t } = useLanguage();
+  const l = useLook();
+  const artisan = useIsArtisanSide(); // customer pages have smaller text
   async function onAudio(audio: Blob, left: () => boolean): Promise<MessageKey | null> {
     const heard = await sendAnswer(audio, "story", language);
     if (left()) return null;
@@ -52,13 +55,13 @@ export function SpokenField({ name, label, hint, value, needed, onChange, onBusy
   }
   return (
     <div>
-      <label className="block text-xl font-semibold">
-        {label} {!needed && <span className="text-base font-normal text-[var(--color-indigo-muted)]">({t("optional")})</span>}
-        <span className="block text-lg font-normal text-[var(--color-indigo-muted)]">{hint}</span>
-        <textarea name={name} rows={4} value={value} onChange={(event) => onChange(event.target.value)} className={INPUT} />
+      <label className={artisan ? "block text-xl font-semibold" : "block text-sm font-semibold"}>
+        {label} {!needed && <span className={`${l.small} font-normal text-[var(--color-indigo-muted)]`}>({t("optional")})</span>}
+        <span className={`block ${l.text} font-normal text-[var(--color-indigo-muted)]`}>{hint}</span>
+        <textarea name={name} rows={4} value={value} onChange={(event) => onChange(event.target.value)} className={artisan ? INPUT : `mt-1.5 ${l.area}`} />
       </label>
       {readNote(value) === null && <Wrong what="invalidText" />}
-      <div className="mt-5"><RecordButton small onAudio={onAudio} onBusy={onBusy} /></div>
+      <div className="mt-5"><RecordButton small={artisan ? "field" : "customer"} onAudio={onAudio} onBusy={onBusy} /></div>
     </div>
   );
 }

@@ -4,10 +4,10 @@ import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { codeOf, get, queryText, type Page, type Product, type ShopCard, type Workshop } from "@/components/market/api";
-import { ArtisanCard, CRAFT, Empty, Failed, GRID, ProductCard, useMarket, Waiting, WORKSHOP, WorkshopCard } from "@/components/market/parts";
+import { ArtisanCard, CRAFT, Empty, Failed, PageTitle, PAIRS, ProductCard, useMarket, Waiting, WORKSHOP, WorkshopCard } from "@/components/market/parts";
 import { Field } from "@/components/market/SignIn";
 import { readOptional } from "@/components/voice/shop";
-import { OTHER_BUTTON } from "@/components/voice/ScreenParts";
+
 
 const TABS = [
   { show: "products", text: "tabProducts" }, { show: "artisans", text: "tabArtisans" }, { show: "workshops", text: "tabWorkshops" },
@@ -15,11 +15,10 @@ const TABS = [
 type Show = (typeof TABS)[number]["show"];
 const NONE = { search: "", craft: "", district: "", min_price: "", max_price: "", kind: "", custom: false, workshops: false };
 type Filters = typeof NONE;
-const BOX = "mt-1.5 min-h-12 w-full rounded-xl border-[1.5px] border-sand-line bg-ivory px-3 text-base font-normal";
 
 /** Everything artisans have published. No login is needed to look. */
 export default function MarketPage() {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const [show, setShow] = useState<Show>("products");
   const [filters, setFilters] = useState<Filters>(NONE);
   const [asked, setAsked] = useState<Filters>(NONE); // what the list shows, a moment after typing
@@ -47,51 +46,48 @@ export default function MarketPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-display text-3xl font-bold">{t("marketTitle")}</h1>
-        <p className="mt-1 text-base text-[var(--color-indigo-muted)]">{t("marketNote")}</p>
-      </div>
-      <div role="group" aria-label={t("showWhat")} className="grid grid-cols-3 gap-2">
+      <PageTitle note={t("marketNote")}>{t("marketTitle")}</PageTitle>
+      <div role="group" aria-label={t("showWhat")} className="grid grid-cols-3 gap-2.5">
         {TABS.map((tab) => (
           <button key={tab.show} type="button" aria-pressed={show === tab.show} onClick={() => open(tab.show)}
-            className={`min-h-12 rounded-xl border-[1.5px] px-1 text-sm font-semibold min-[360px]:text-base ${show === tab.show ? "border-indigo bg-indigo text-white" : "border-sand-line bg-ivory"}`}>
+            className={`min-h-[46px] rounded-xl border-[1.5px] px-1 ${l.small} font-semibold ${show === tab.show ? "border-indigo bg-indigo text-white" : "border-sand-line bg-ivory"}`}>
             {t(tab.text)}
           </button>
         ))}
       </div>
       <Field label={t("search")}>
-        <input name="search" type="search" maxLength={80} value={filters.search} onChange={(e) => set({ search: e.target.value })} className={BOX} />
+        <input name="search" type="search" maxLength={80} value={filters.search} onChange={(e) => set({ search: e.target.value })} className={l.input} />
       </Field>
-      <details className="rounded-2xl border border-sand-border bg-ivory p-3">
-        <summary className="flex min-h-10 cursor-pointer items-center gap-2 text-base font-semibold">
-          <SlidersHorizontal aria-hidden="true" className="size-5" />{t("filters")}
+      <details className="rounded-2xl border border-sand-border bg-ivory p-4">
+        <summary className={`flex min-h-10 cursor-pointer items-center gap-2 ${l.title}`}>
+          <SlidersHorizontal aria-hidden="true" className="size-4 text-peacock" />{t("filters")}
         </summary>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <Field label={t("craft")}>
-            <select name="craft" value={filters.craft} onChange={(e) => set({ craft: e.target.value })} className={BOX}>
+            <select name="craft" value={filters.craft} onChange={(e) => set({ craft: e.target.value })} className={`heritage-select ${l.input}`}>
               <option value="">{t("all")}</option>
               {Object.entries(CRAFT).map(([value, text]) => <option key={value} value={value}>{t(text)}</option>)}
             </select>
           </Field>
           <Field label={t("district")}>
-            <input name="district" maxLength={80} value={filters.district} onChange={(e) => set({ district: e.target.value })} className={BOX} />
+            <input name="district" maxLength={80} value={filters.district} onChange={(e) => set({ district: e.target.value })} className={l.input} />
           </Field>
           {show === "products" && (
             <>
               <Field label={t("kind")}>
-                <select name="kind" value={filters.kind} onChange={(e) => set({ kind: e.target.value })} className={BOX}>
+                <select name="kind" value={filters.kind} onChange={(e) => set({ kind: e.target.value })} className={`heritage-select ${l.input}`}>
                   <option value="">{t("all")}</option>
                   <option value="ready">{t("kindReady")}</option>
                   <option value="made_to_order">{t("kindMade")}</option>
                 </select>
               </Field>
-              <Field label={t("minPrice")}><input name="min_price" inputMode="numeric" value={filters.min_price} onChange={(e) => set({ min_price: e.target.value })} className={BOX} /></Field>
-              <Field label={t("maxPrice")}><input name="max_price" inputMode="numeric" value={filters.max_price} onChange={(e) => set({ max_price: e.target.value })} className={BOX} /></Field>
+              <Field label={t("minPrice")}><input name="min_price" inputMode="numeric" value={filters.min_price} onChange={(e) => set({ min_price: e.target.value })} className={l.input} /></Field>
+              <Field label={t("maxPrice")}><input name="max_price" inputMode="numeric" value={filters.max_price} onChange={(e) => set({ max_price: e.target.value })} className={l.input} /></Field>
             </>
           )}
           {show === "workshops" && (
             <Field label={t("kind")}>
-              <select name="kind" value={filters.kind} onChange={(e) => set({ kind: e.target.value })} className={BOX}>
+              <select name="kind" value={filters.kind} onChange={(e) => set({ kind: e.target.value })} className={`heritage-select ${l.input}`}>
                 <option value="">{t("all")}</option>
                 {Object.entries(WORKSHOP).map(([value, text]) => <option key={value} value={value}>{t(text)}</option>)}
               </select>
@@ -99,7 +95,7 @@ export default function MarketPage() {
           )}
           {show !== "workshops" && <Check name="custom" label={t("onlyCustom")} on={filters.custom} set={(custom) => set({ custom })} />}
           {show === "artisans" && <Check name="workshops" label={t("onlyWorkshops")} on={filters.workshops} set={(workshops) => set({ workshops })} />}
-          <button type="button" onClick={() => setFilters(NONE)} className={OTHER_BUTTON}>{t("clearFilters")}</button>
+          <button type="button" onClick={() => setFilters(NONE)} className={l.other}>{t("clearFilters")}</button>
         </div>
       </details>
       <Results key={show + query} show={show} query={query} />
@@ -108,16 +104,17 @@ export default function MarketPage() {
 }
 
 function Check({ name, label, on, set }: { name: string; label: string; on: boolean; set: (on: boolean) => void }) {
+  const { l } = useMarket();
   return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-3 text-base font-semibold">
-      <input type="checkbox" name={name} checked={on} onChange={(e) => set(e.target.checked)} className="size-6 accent-[var(--color-terracotta-dark)]" />
+    <label className={`flex min-h-[46px] cursor-pointer items-center gap-3 ${l.small} font-semibold`}>
+      <input type="checkbox" name={name} checked={on} onChange={(e) => set(e.target.checked)} className={`${l.tick} accent-[var(--color-terracotta-dark)]`} />
       {label}
     </label>
   );
 }
 
 function Results({ show, query }: { show: Show; query: string }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const [items, setItems] = useState<(Product | ShopCard | Workshop)[] | null>(null);
   const [more, setMore] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -146,14 +143,14 @@ function Results({ show, query }: { show: Show; query: string }) {
   if (items.length === 0) return <Empty>{t(query ? "nothingFound" : "nothingYet")}</Empty>;
   return (
     <>
-      <ul className={GRID}>
+      <ul className={show === "products" ? PAIRS : "flex flex-col gap-3"}>
         {items.map((item) => (
           <li key={item.id}>
             {show === "products" ? <ProductCard product={item as Product} /> : show === "artisans" ? <ArtisanCard shop={item as ShopCard} /> : <WorkshopCard workshop={item as Workshop} />}
           </li>
         ))}
       </ul>
-      {more && <button type="button" onClick={() => setOffset(offset + 24)} className={OTHER_BUTTON}>{t("showMore")}</button>}
+      {more && <button type="button" onClick={() => setOffset(offset + 24)} className={l.other}>{t("showMore")}</button>}
     </>
   );
 }

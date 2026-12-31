@@ -6,12 +6,13 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { useText, type KeyOf } from "../voice/language";
 import { formatNumber } from "../voice/quote";
-import { CARD, OTHER_BUTTON } from "../voice/ScreenParts";
+import { CARD } from "../voice/ScreenParts";
+import { useIsArtisanSide, useLook } from "./look";
 import { useAccount } from "./account";
 import { codeOf, loadPicture, pictureUrl, type Craft, type Material, type Product, type ProductValues, type ShopCard, type Status, type Workshop } from "./api";
 
 export type Key = KeyOf<"market">;
-export const useMarket = () => useText("market");
+export const useMarket = () => ({ ...useText("market"), l: useLook() });
 
 export const CRAFT: Record<Craft, Key> = { knotted: "craftKnotted", tufted: "craftTufted", durrie: "craftDurrie", other: "craftOther" };
 export const MATERIAL: Record<Material, Key> = { wool: "materialWool", cotton: "materialCotton", silk: "materialSilk", mixed: "materialMixed", other: "craftOther" };
@@ -77,9 +78,9 @@ export function useAction() {
 }
 
 export function Waiting() {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   return (
-    <p role="status" className="flex items-center justify-center gap-3 py-12 text-lg">
+    <p role="status" className={`flex items-center justify-center gap-3 py-12 ${l.text}`}>
       <LoaderCircle aria-hidden="true" className="size-6 animate-spin text-[var(--color-terracotta-dark)]" />
       {t("loading")}
     </p>
@@ -87,10 +88,10 @@ export function Waiting() {
 }
 
 export function Wrong({ code }: { code: string | null | undefined }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   if (!code) return null;
   return (
-    <p role="alert" className="flex items-start gap-2 rounded-xl border-[1.5px] border-error-border bg-error-bg p-3 text-base">
+    <p role="alert" className={`flex items-start gap-2 rounded-xl border-[1.5px] border-error-border bg-error-bg p-3 ${l.small}`}>
       <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-coral" />
       <span className="min-w-0">{t(errorKey(code))}</span>
     </p>
@@ -98,21 +99,33 @@ export function Wrong({ code }: { code: string | null | undefined }) {
 }
 
 export function Failed({ code, again }: { code: string; again: () => void }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
+    <div className="mx-auto flex w-full flex-col gap-4">
       <Wrong code={code} />
-      <button type="button" onClick={again} className={OTHER_BUTTON}>{t("retry")}</button>
+      <button type="button" onClick={again} className={l.other}>{t("retry")}</button>
     </div>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className={`p-8 text-center text-lg ${CARD}`}>{children}</div>;
+  const { l } = useMarket();
+  return <div className={`p-8 text-center ${l.text} ${CARD}`}>{children}</div>;
+}
+
+/** The heading of a customer page, as on the request and status pages. */
+export function PageTitle({ children, note }: { children: ReactNode; note?: string }) {
+  return (
+    <div className="space-y-1.5 text-center">
+      <h1 className="font-display text-[30px] leading-[1.12] font-bold break-words text-indigo sm:text-[34px]">{children}</h1>
+      {note && <p className="text-sm text-indigo-muted">{note}</p>}
+    </div>
+  );
 }
 
 export function Notice({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl border border-marigold-dark bg-marigold-soft p-4 text-base">{children}</p>;
+  const { l } = useMarket();
+  return <p className={`rounded-2xl border border-marigold-dark bg-marigold-soft p-4 ${l.small}`}>{children}</p>;
 }
 
 /** A picture from the server. Signed in, it is asked for with the login, because it may be private. */
@@ -152,10 +165,10 @@ export function ServerPicture({ id, alt, className = "" }: { id: string | null |
 }
 
 export function Rating({ rating, count }: { rating: number | null; count: number }) {
-  const { t } = useMarket();
-  if (!count || rating === null) return <p className="text-sm text-[var(--color-indigo-muted)]">{t("noReviews")}</p>;
+  const { t, l } = useMarket();
+  if (!count || rating === null) return <p className={`${l.tiny} text-[var(--color-indigo-muted)]`}>{t("noReviews")}</p>;
   return (
-    <p className="flex items-center gap-1 text-sm font-semibold">
+    <p className={`flex items-center gap-1 ${l.tiny} font-semibold`}>
       <Star aria-hidden="true" className="size-4 fill-marigold text-marigold-dark" />
       {t(count === 1 ? "ratingOne" : "ratingValue", { rating, count })}
     </p>
@@ -163,8 +176,9 @@ export function Rating({ rating, count }: { rating: number | null; count: number
 }
 
 export function Place({ place, district }: { place: string; district: string }) {
+  const { l } = useMarket();
   return (
-    <p className="flex items-start gap-1.5 text-base text-[var(--color-indigo-muted)]">
+    <p className={`flex items-start gap-1.5 ${l.small} text-[var(--color-indigo-muted)]`}>
       <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
       <span className="min-w-0 break-words">{place === district || !place ? district : `${place}, ${district}`}</span>
     </p>
@@ -185,45 +199,48 @@ export function useYears() {
 
 export const money = (price: number) => `₹${formatNumber(price)}`;
 export const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
+/** Products on the customer side, two in a row as on the request page. */
+export const PAIRS = "grid grid-cols-2 gap-3";
 const LINK_CARD = [CARD, "flex h-full flex-col overflow-hidden hover:border-terracotta"].join(" ");
 
 export function ArtisanCard({ shop }: { shop: ShopCard }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const years = useYears();
   return (
-    <Link href={`/market/artisans/${shop.id}`} className={LINK_CARD}>
-      <ServerPicture id={shop.preview_id} alt={t("productPreview")} className="h-36 w-full" />
-      <span className="flex flex-1 flex-col gap-1.5 p-4">
-        <span className="flex items-center gap-3">
-          <ServerPicture id={shop.photo_id} alt={shop.name} className="size-14 shrink-0 rounded-full" />
-          <span className="min-w-0 text-xl leading-tight font-bold break-words">{shop.name}</span>
-        </span>
+    <Link href={`/market/artisans/${shop.id}`} className={`flex items-start gap-3.5 p-4 hover:border-terracotta ${CARD}`}>
+      <span className="flex shrink-0 flex-col gap-2">
+        <ServerPicture id={shop.photo_id} alt={shop.name} className="size-16 rounded-xl" />
+        <ServerPicture id={shop.preview_id} alt={t("productPreview")} className="size-16 rounded-xl" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className={`${l.title} leading-tight break-words`}>{shop.name}</span>
         <Place place={shop.place} district={shop.district} />
-        <span className="text-base">{t(CRAFT[shop.craft])} · {years(shop.experience_years)}</span>
+        <span className={l.small}>{t(CRAFT[shop.craft])} · {years(shop.experience_years)}</span>
         <Rating rating={shop.rating} count={shop.reviews} />
-        <span className="mt-auto pt-2 font-semibold text-[var(--color-terracotta-dark)]">{t("viewShop")}</span>
+        <span className={`${l.small} font-semibold text-[var(--color-terracotta-dark)]`}>{t("viewShop")}</span>
       </span>
     </Link>
   );
 }
 
 export function Availability({ product }: { product: Pick<Product, "kind" | "stock"> }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const text = product.kind !== "ready" ? t(KIND[product.kind]) : product.stock ? t("inStock", { count: product.stock }) : t("soldOut");
-  return <span className="text-base font-semibold text-peacock-dark">{text}</span>;
+  return <span className={`${l.small} font-semibold text-peacock-dark`}>{text}</span>;
 }
 
 export function ProductCard({ product, children }: { product: Product; children?: ReactNode }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
+  const artisan = useIsArtisanSide();
   const body = (
     <>
-      <ServerPicture id={product.image_ids[0]} alt={product.name} className="h-44 w-full" />
-      <span className="flex flex-1 flex-col gap-1 p-4">
-        <span className="text-xl leading-tight font-bold break-words">{product.name}</span>
-        <span className="text-base break-words text-[var(--color-indigo-muted)]">{product.artisan_name}</span>
-        {product.price_inr !== null && product.kind !== "past_work" && <span className="text-2xl font-bold">{money(product.price_inr)}</span>}
+      <ServerPicture id={product.image_ids[0]} alt={product.name} className={`w-full ${artisan ? "h-48" : "h-32"}`} />
+      <span className={`flex flex-1 flex-col gap-1 ${artisan ? "p-4" : "p-3"}`}>
+        <span className={`${l.large} leading-tight font-bold break-words`}>{product.name}</span>
+        <span className={`${l.small} break-words text-[var(--color-indigo-muted)]`}>{product.artisan_name}</span>
+        {product.price_inr !== null && product.kind !== "past_work" && <span className={`${l.big} font-bold`}>{money(product.price_inr)}</span>}
         <Availability product={product} />
-        {product.custom && product.kind !== "past_work" && <span className="text-sm">{t("canCustomise")}</span>}
+        {product.custom && product.kind !== "past_work" && <span className={l.tiny}>{t("canCustomise")}</span>}
       </span>
     </>
   );
@@ -233,23 +250,23 @@ export function ProductCard({ product, children }: { product: Product; children?
 }
 
 export function WorkshopCard({ workshop }: { workshop: Workshop }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const date = useDate();
   return (
-    <Link href={`/market/workshops/${workshop.id}`} className={`gap-1 p-4 ${LINK_CARD}`}>
-      <span className="text-sm font-semibold text-[var(--color-terracotta-dark)]">{t(WORKSHOP[workshop.kind])}</span>
-      <span className="text-xl leading-tight font-bold break-words">{workshop.title}</span>
-      <span className="text-base break-words text-[var(--color-indigo-muted)]">{workshop.artisan_name}</span>
+    <Link href={`/market/workshops/${workshop.id}`} className={`flex flex-col gap-1 p-4 hover:border-terracotta ${CARD}`}>
+      <span className={`${l.tiny} font-semibold text-[var(--color-terracotta-dark)]`}>{t(WORKSHOP[workshop.kind])}</span>
+      <span className={`${l.title} leading-tight break-words`}>{workshop.title}</span>
+      <span className={`${l.small} break-words text-[var(--color-indigo-muted)]`}>{workshop.artisan_name}</span>
       <Place place={workshop.place} district={workshop.district} />
-      <span className="text-base">{date(workshop.starts_on)} · {workshop.duration}</span>
-      <span className="text-base font-semibold">{workshop.fee_inr ? t("feeAbout", { fee: formatNumber(workshop.fee_inr) }) : t("free")}</span>
-      <span className="text-base text-peacock-dark">{workshop.places_left > 0 ? t("placesLeft", { count: workshop.places_left }) : t("full")}</span>
+      <span className={l.small}>{date(workshop.starts_on)} · {workshop.duration}</span>
+      <span className={`${l.small} font-semibold`}>{workshop.fee_inr ? t("feeAbout", { fee: formatNumber(workshop.fee_inr) }) : t("free")}</span>
+      <span className={`${l.small} text-peacock-dark`}>{workshop.places_left > 0 ? t("placesLeft", { count: workshop.places_left }) : t("full")}</span>
     </Link>
   );
 }
 
 export function StatusPill({ status }: { status: Status }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const style = status === "requested" ? "bg-marigold" : ["cancelled", "declined", "quoted"].includes(status) ? "bg-sand-wash" : "bg-forest text-white";
-  return <span className={`inline-block shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${style}`}>{t(STATUS[status])}</span>;
+  return <span className={`inline-block shrink-0 rounded-full px-3 py-1 ${l.tiny} font-semibold ${style}`}>{t(STATUS[status])}</span>;
 }

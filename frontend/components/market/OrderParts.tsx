@@ -6,7 +6,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { imageUrl } from "../voice/artisanApi";
 import { readTypedNumber } from "../voice/quote";
-import { CARD, MAIN_BUTTON, OTHER_BUTTON, Picture } from "../voice/ScreenParts";
+import { CARD, Picture } from "../voice/ScreenParts";
 import { PhotoField, SpokenField } from "../voice/ShopParts";
 import { readNote, readOptional } from "../voice/shop";
 import { change, newKey, uploadPicture, type MarketOrder, type Status } from "./api";
@@ -16,12 +16,12 @@ import { Field } from "./SignIn";
 /** Pieces of one marketplace order. The customer and the artisan see the same ones. */
 
 type Props = { order: MarketOrder; show: (order: MarketOrder) => void; again: () => void };
-const BOX = "mt-1.5 w-full rounded-xl border-2 border-[var(--color-indigo-muted)] bg-ivory px-3.5 py-3 text-lg font-normal";
 export const OPEN: Status[] = ["requested", "quoted"];
 export const MAKING: Status[] = ["accepted", "materials", "weaving", "finishing", "ready"];
 
 export function Part({ title, children }: { title: string; children: ReactNode }) {
-  return <section className={`flex flex-col gap-3 p-4 ${CARD}`}><h2 className="text-xl font-bold">{title}</h2>{children}</section>;
+  const { l } = useMarket();
+  return <section className={`flex flex-col gap-3 ${l.pad} ${CARD}`}><h2 className={l.title}>{title}</h2>{children}</section>;
 }
 
 /** Sends one action. After a refusal the order is read again, so the screen shows why. */
@@ -36,29 +36,29 @@ function useOrderAction({ order, show, again }: Props) {
 }
 
 export function Ordered({ order }: { order: Pick<MarketOrder, "product" | "chart" | "quantity" | "note"> }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const { product, chart } = order;
   return (
     <Part title={t("whatOrdered")}>
       <div className="flex gap-3">
         {product
-          ? <ServerPicture id={product.image_id} alt={product.name} className="size-24 shrink-0 rounded-xl" />
-          : chart && <Picture src={imageUrl(chart.preview_url)} alt={t("carpetPreview")} className="h-32 w-24 shrink-0 rounded-xl" />}
-        <div className="min-w-0 text-lg">
+          ? <ServerPicture id={product.image_id} alt={product.name} className="size-16 shrink-0 rounded-xl" />
+          : chart && <Picture src={imageUrl(chart.preview_url)} alt={t("carpetPreview")} className="h-24 w-16 shrink-0 rounded-xl" />}
+        <div className={`min-w-0 ${l.text}`}>
           <p className="font-bold break-words">{product?.name ?? t("ownCarpet")}</p>
-          {product && <p className="text-base">{t(MATERIAL[product.material])} · {t("pieces", { count: order.quantity })}</p>}
-          {product?.width_ft && product.length_ft && <p className="text-base">{t("sizeValue", { width: product.width_ft, length: product.length_ft })}</p>}
-          {chart?.width_ft && chart.length_ft && <p className="text-base">{t("sizeValue", { width: chart.width_ft, length: chart.length_ft })}</p>}
-          {chart && <p className="text-base">{t("knots", { count: chart.total_knots.toLocaleString("en-IN") })}</p>}
+          {product && <p className={l.small}>{t(MATERIAL[product.material])} · {t("pieces", { count: order.quantity })}</p>}
+          {product?.width_ft && product.length_ft && <p className={l.small}>{t("sizeValue", { width: product.width_ft, length: product.length_ft })}</p>}
+          {chart?.width_ft && chart.length_ft && <p className={l.small}>{t("sizeValue", { width: chart.width_ft, length: chart.length_ft })}</p>}
+          {chart && <p className={l.small}>{t("knots", { count: chart.total_knots.toLocaleString("en-IN") })}</p>}
         </div>
       </div>
-      {order.note && <p className="text-lg break-words"><strong>{t("wishes")}:</strong> {order.note}</p>}
+      {order.note && <p className={`${l.text} break-words`}><strong>{t("wishes")}:</strong> {order.note}</p>}
     </Part>
   );
 }
 
 export function QuoteHistory({ order }: { order: MarketOrder }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const date = useDate();
   if (order.quotes.length === 0) return null;
   return (
@@ -66,9 +66,9 @@ export function QuoteHistory({ order }: { order: MarketOrder }) {
       <ol className="flex flex-col gap-2">
         {[...order.quotes].reverse().map((quote, index) => (
           <li key={quote.version} className={`rounded-xl border p-3 ${index === 0 ? "border-2 border-[var(--color-terracotta-dark)]" : "border-sand-border text-[var(--color-indigo-muted)]"}`}>
-            <p className="text-sm">{t(index === 0 ? "quoteNow" : "quoteOld", { version: quote.version })} · {date(quote.created_at)}</p>
-            <p className={index === 0 ? "text-2xl font-bold" : "text-lg"}>{money(quote.price_inr)} · {t("aboutDays", { days: quote.days })}</p>
-            {quote.reason && <p className="text-base break-words">{quote.reason}</p>}
+            <p className={l.tiny}>{t(index === 0 ? "quoteNow" : "quoteOld", { version: quote.version })} · {date(quote.created_at)}</p>
+            <p className={`${index === 0 ? l.big : l.text} font-bold`}>{money(quote.price_inr)} · {t("aboutDays", { days: quote.days })}</p>
+            {quote.reason && <p className={`${l.small} break-words`}>{quote.reason}</p>}
           </li>
         ))}
       </ol>
@@ -77,19 +77,19 @@ export function QuoteHistory({ order }: { order: MarketOrder }) {
 }
 
 export function Progress({ order }: { order: MarketOrder }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const date = useDate();
   return (
     <Part title={t("progress")}>
-      {order.due_on && !["completed", "ready"].includes(order.status) && <p className="text-lg font-semibold">{t("dueOn", { date: date(order.due_on) })}</p>}
+      {order.due_on && !["completed", "ready"].includes(order.status) && <p className={`${l.text} font-semibold`}>{t("dueOn", { date: date(order.due_on) })}</p>}
       <ol className="flex flex-col gap-3">
         {order.events.map((event) => (
           <li key={event.id} className="flex gap-3">
             <CircleDot aria-hidden="true" className="mt-1 size-5 shrink-0 text-forest" />
             <div className="min-w-0 flex-1">
-              <p className="text-lg leading-tight font-semibold">{t(STATUS[event.status])}</p>
-              <p className="text-sm text-[var(--color-indigo-muted)]">{date(event.created_at)}</p>
-              {event.note && <p className="text-base break-words">{event.note}</p>}
+              <p className={`${l.text} leading-tight font-semibold`}>{t(STATUS[event.status])}</p>
+              <p className={`${l.tiny} text-[var(--color-indigo-muted)]`}>{date(event.created_at)}</p>
+              {event.note && <p className={`${l.small} break-words`}>{event.note}</p>}
               {event.photo_id && <ServerPicture id={event.photo_id} alt={t("progressPhoto")} className="mt-2 max-h-80 min-h-32 w-full rounded-xl" />}
             </div>
           </li>
@@ -101,7 +101,7 @@ export function Progress({ order }: { order: MarketOrder }) {
 
 export function Messages(props: Props & { side: "customer" | "artisan" }) {
   const { order, side } = props;
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const date = useDate();
   const [body, setBody] = useState("");
   const [asking, setAsking] = useState(false); // for another price or date
@@ -134,18 +134,18 @@ export function Messages(props: Props & { side: "customer" | "artisan" }) {
   }
   return (
     <Part title={t("messages")}>
-      <p className="text-sm text-[var(--color-indigo-muted)]">{t("messagesNote")}</p>
-      {order.messages.length === 0 && <p className="flex items-center gap-2 text-base"><MessageCircle aria-hidden="true" className="size-5" />{t("noMessages")}</p>}
+      <p className={`${l.tiny} text-[var(--color-indigo-muted)]`}>{t("messagesNote")}</p>
+      {order.messages.length === 0 && <p className={`flex items-center gap-2 ${l.small}`}><MessageCircle aria-hidden="true" className="size-5" />{t("noMessages")}</p>}
       <ol className="flex flex-col gap-2">
         {order.messages.map((message) => {
           const mine = message.from_artisan === (side === "artisan");
           return (
             <li key={message.id} className={`max-w-[88%] rounded-2xl p-3 ${mine ? "self-end bg-terracotta-soft" : "self-start bg-sand-wash"}`}>
-              <p className="text-sm font-semibold">{t(mine ? "fromYou" : message.from_artisan ? "roleArtisan" : "roleCustomer")} · {date(message.created_at)}</p>
-              {message.kind === "change" && <p className="text-base font-bold">{t("changeWish")}</p>}
-              <p className="text-lg break-words whitespace-pre-line">{message.body}</p>
-              {message.price_inr && <p className="text-base">{t("wishPrice")}: {money(message.price_inr)}</p>}
-              {message.days && <p className="text-base">{t("wishDays")}: {message.days}</p>}
+              <p className={`${l.tiny} font-semibold`}>{t(mine ? "fromYou" : message.from_artisan ? "roleArtisan" : "roleCustomer")} · {date(message.created_at)}</p>
+              {message.kind === "change" && <p className={`${l.small} font-bold`}>{t("changeWish")}</p>}
+              <p className={`${l.text} break-words whitespace-pre-line`}>{message.body}</p>
+              {message.price_inr && <p className={l.small}>{t("wishPrice")}: {money(message.price_inr)}</p>}
+              {message.days && <p className={l.small}>{t("wishDays")}: {message.days}</p>}
             </li>
           );
         })}
@@ -154,20 +154,20 @@ export function Messages(props: Props & { side: "customer" | "artisan" }) {
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4 border-t border-sand-border pt-4">
           <SpokenField needed name="message" label={t("newMessage")} hint={t("messageHint")} value={body} onChange={setBody} onBusy={setMicBusy} />
           {mayAsk && (
-            <label className="flex min-h-12 cursor-pointer items-center gap-3 text-lg font-semibold">
-              <input type="checkbox" name="change" checked={asking} onChange={(e) => setAsking(e.target.checked)} className="size-6 shrink-0 accent-[var(--color-terracotta-dark)]" />
+            <label className={`flex min-h-12 cursor-pointer items-center gap-3 ${l.text} font-semibold`}>
+              <input type="checkbox" name="change" checked={asking} onChange={(e) => setAsking(e.target.checked)} className={`${l.tick} shrink-0 accent-[var(--color-terracotta-dark)]`} />
               {t("askChange")}
             </label>
           )}
           {mayAsk && asking && (
             <div className="grid grid-cols-2 items-end gap-3">
-              <Field label={t("wishPrice")}><input name="wish_price" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={BOX} /></Field>
-              <Field label={t("wishDays")}><input name="wish_days" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} className={BOX} /></Field>
+              <Field label={t("wishPrice")}><input name="wish_price" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={l.input} /></Field>
+              <Field label={t("wishDays")}><input name="wish_days" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} className={l.input} /></Field>
             </div>
           )}
-          {bad && <p role="alert" className="text-base font-semibold text-coral">{t("badMessage")}</p>}
+          {bad && <p role="alert" className={`${l.small} font-semibold text-coral`}>{t("badMessage")}</p>}
           <Wrong code={code} />
-          <button type="submit" disabled={busy || micBusy} className={OTHER_BUTTON}>{t(busy ? "sending" : "sendMessage")}</button>
+          <button type="submit" disabled={busy || micBusy} className={l.other}>{t(busy ? "sending" : "sendMessage")}</button>
         </form>
       )}
     </Part>
@@ -176,15 +176,15 @@ export function Messages(props: Props & { side: "customer" | "artisan" }) {
 
 /** Asks once more before something that cannot be taken back. */
 export function Sure({ text, question, busy, onYes }: { text: string; question: string; busy: boolean; onYes: () => void }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const [asking, setAsking] = useState(false);
-  if (!asking) return <button type="button" onClick={() => setAsking(true)} className={OTHER_BUTTON}>{text}</button>;
+  if (!asking) return <button type="button" onClick={() => setAsking(true)} className={l.other}>{text}</button>;
   return (
     <div role="alert" className={`flex flex-col gap-3 p-4 ${CARD}`}>
-      <p className="text-center text-lg font-semibold">{question}</p>
+      <p className={`text-center ${l.text} font-semibold`}>{question}</p>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" disabled={busy} onClick={onYes} className="min-h-14 rounded-2xl bg-coral text-lg font-bold text-white disabled:opacity-60">{t("yes")}</button>
-        <button type="button" disabled={busy} onClick={() => setAsking(false)} className={OTHER_BUTTON}>{t("no")}</button>
+        <button type="button" disabled={busy} onClick={onYes} className={l.danger}>{t("yes")}</button>
+        <button type="button" disabled={busy} onClick={() => setAsking(false)} className={l.other}>{t("no")}</button>
       </div>
     </div>
   );
@@ -195,7 +195,7 @@ const STEPS: Status[] = ["accepted", "materials", "weaving", "finishing", "ready
 /** What the artisan can do now, apart from the spoken quote. */
 export function ArtisanActions(props: Props) {
   const { order } = props;
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const { busy, code, send, run } = useOrderAction(props);
   const [note, setNote] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
@@ -222,7 +222,7 @@ export function ArtisanActions(props: Props) {
       <div className="flex flex-col gap-3">
         <Wrong code={code} />
         {order.status === "requested" && order.product && !order.note && (
-          <button type="button" disabled={busy} onClick={() => send("confirm")} className={MAIN_BUTTON}>{t("confirmOrder", { price: money(order.budget_inr) })}</button>
+          <button type="button" disabled={busy} onClick={() => send("confirm")} className={l.main}>{t("confirmOrder", { price: money(order.budget_inr) })}</button>
         )}
         <Sure text={t("decline")} question={t("declineAsk")} busy={busy} onYes={() => send("end")} />
       </div>
@@ -232,10 +232,10 @@ export function ArtisanActions(props: Props) {
   return (
     <Part title={t("updateProgress")}>
       <PhotoField value={photo} onChange={setPhoto} />
-      <Field label={t("noteOptional")}><textarea name="progress_note" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} className={BOX} /></Field>
+      <Field label={t("noteOptional")}><textarea name="progress_note" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} className={l.input} /></Field>
       <Wrong code={code} />
-      <button type="button" disabled={busy} onClick={() => move(next)} className={MAIN_BUTTON}>{t(busy ? "sending" : "nextStep", { step: t(STATUS[next]) })}</button>
-      <button type="button" disabled={busy || (!note.trim() && !photo)} onClick={() => move(order.status)} className={OTHER_BUTTON}>{t("onlyNote")}</button>
+      <button type="button" disabled={busy} onClick={() => move(next)} className={l.main}>{t(busy ? "sending" : "nextStep", { step: t(STATUS[next]) })}</button>
+      <button type="button" disabled={busy || (!note.trim() && !photo)} onClick={() => move(order.status)} className={l.other}>{t("onlyNote")}</button>
     </Part>
   );
 }
@@ -243,7 +243,7 @@ export function ArtisanActions(props: Props) {
 /** What the customer can do now. */
 export function CustomerActions(props: Props) {
   const { order } = props;
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const { busy, code, send } = useOrderAction(props);
   if (!OPEN.includes(order.status)) return null;
   return (
@@ -251,11 +251,11 @@ export function CustomerActions(props: Props) {
       <Wrong code={code} />
       {order.status === "quoted" && order.quote && (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-[var(--color-terracotta-dark)] bg-ivory p-4 text-center">
-          <p className="text-lg">{t("acceptAsk")}</p>
-          <p className="text-3xl font-bold">{money(order.quote.price_inr)}</p>
-          <p className="text-xl font-semibold">{t("aboutDays", { days: order.quote.days })}</p>
-          <button type="button" disabled={busy} onClick={() => send("accept", { version: order.quote!.version })} className="min-h-16 rounded-2xl bg-forest text-xl font-bold text-white disabled:opacity-60">{t(busy ? "sending" : "acceptQuote")}</button>
-          <p className="text-sm">{t("noPayment")}</p>
+          <p className={l.text}>{t("acceptAsk")}</p>
+          <p className={`${l.big} font-bold`}>{money(order.quote.price_inr)}</p>
+          <p className={`${l.large} font-semibold`}>{t("aboutDays", { days: order.quote.days })}</p>
+          <button type="button" disabled={busy} onClick={() => send("accept", { version: order.quote!.version })} className={l.accept}>{t(busy ? "sending" : "acceptQuote")}</button>
+          <p className={l.tiny}>{t("noPayment")}</p>
         </div>
       )}
       <Sure text={t("cancelOrder")} question={t("cancelAsk")} busy={busy} onYes={() => send("end")} />
@@ -265,7 +265,7 @@ export function CustomerActions(props: Props) {
 
 export function ReviewForm(props: Props) {
   const { order } = props;
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const { busy, code, send } = useOrderAction(props);
   const [rating, setRating] = useState(order.review?.rating ?? 0);
   const [body, setBody] = useState(order.review?.body ?? "");
@@ -274,9 +274,9 @@ export function ReviewForm(props: Props) {
   if (!open) {
     return (
       <Part title={t("yourReview")}>
-        <p className="flex items-center gap-1 text-lg font-semibold"><Star aria-hidden="true" className="size-5 fill-marigold text-marigold-dark" />{t("ratingOf", { rating })}</p>
-        {body && <p className="text-lg break-words">{body}</p>}
-        {order.review?.can_change && <button type="button" onClick={() => setOpen(true)} className={OTHER_BUTTON}>{t("changeReview")}</button>}
+        <p className={`flex items-center gap-1 ${l.text} font-semibold`}><Star aria-hidden="true" className="size-5 fill-marigold text-marigold-dark" />{t("ratingOf", { rating })}</p>
+        {body && <p className={`${l.text} break-words`}>{body}</p>}
+        {order.review?.can_change && <button type="button" onClick={() => setOpen(true)} className={l.other}>{t("changeReview")}</button>}
       </Part>
     );
   }
@@ -290,20 +290,20 @@ export function ReviewForm(props: Props) {
     <Part title={t("writeReview")}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <fieldset>
-          <legend className="text-lg font-semibold">{t("yourRating")}</legend>
+          <legend className={`${l.text} font-semibold`}>{t("yourRating")}</legend>
           <div className="mt-2 grid max-w-sm grid-cols-5 gap-1">
             {[1, 2, 3, 4, 5].map((value) => (
               <label key={value} className="flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-sand-line focus-within:ring-2 focus-within:ring-indigo has-checked:border-[var(--color-terracotta-dark)] has-checked:bg-terracotta-soft">
                 <input type="radio" name="rating" checked={rating === value} onChange={() => setRating(value)} className="sr-only" />
-                <span className="flex items-center gap-0.5 text-lg font-bold">{value}<Star aria-hidden="true" className={`size-4 ${value <= rating ? "fill-marigold text-marigold-dark" : ""}`} /></span>
+                <span className={`flex items-center gap-0.5 ${l.text} font-bold`}>{value}<Star aria-hidden="true" className={`size-4 ${value <= rating ? "fill-marigold text-marigold-dark" : ""}`} /></span>
               </label>
             ))}
           </div>
         </fieldset>
-        <Field label={t("reviewText")} note={t("reviewNote")}><textarea name="review" rows={3} maxLength={300} value={body} onChange={(e) => setBody(e.target.value)} className={BOX} /></Field>
-        {bad && <p role="alert" className="text-base font-semibold text-coral">{t("badReview")}</p>}
+        <Field label={t("reviewText")} note={t("reviewNote")}><textarea name="review" rows={3} maxLength={300} value={body} onChange={(e) => setBody(e.target.value)} className={l.input} /></Field>
+        {bad && <p role="alert" className={`${l.small} font-semibold text-coral`}>{t("badReview")}</p>}
         <Wrong code={code} />
-        <button type="submit" disabled={busy} className={MAIN_BUTTON}>{t(busy ? "sending" : "save")}</button>
+        <button type="submit" disabled={busy} className={l.main}>{t(busy ? "sending" : "save")}</button>
       </form>
     </Part>
   );
@@ -311,7 +311,7 @@ export function ReviewForm(props: Props) {
 
 /** A new order like this one. The finished order stays as it is. */
 export function Reorder({ order, onMade }: { order: MarketOrder; onMade: (id: string) => void }) {
-  const { t } = useMarket();
+  const { t, l } = useMarket();
   const { busy, code, run } = useAction();
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState(String(order.quantity));
@@ -319,7 +319,7 @@ export function Reorder({ order, onMade }: { order: MarketOrder; onMade: (id: st
   const [days, setDays] = useState(String(order.deadline_days));
   const [bad, setBad] = useState(false);
   const key = useRef(newKey());
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className={MAIN_BUTTON}>{t("reorder")}</button>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className={l.main}>{t("reorder")}</button>;
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     const numbers = { quantity: readTypedNumber(quantity, 1, 100), budget_inr: readTypedNumber(budget, 1, 10_000_000), deadline_days: readTypedNumber(days, 1, 1000) };
@@ -334,24 +334,24 @@ export function Reorder({ order, onMade }: { order: MarketOrder; onMade: (id: st
   return (
     <Part title={t("reorder")}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <p className="text-base">{t("reorderNote")}</p>
+        <p className={l.small}>{t("reorderNote")}</p>
         {order.product
-          ? <Field label={t("quantity")}><input name="quantity" inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={BOX} /></Field>
+          ? <Field label={t("quantity")}><input name="quantity" inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={l.input} /></Field>
           : (
             <div className="grid grid-cols-2 items-end gap-3">
-              <Field label={t("budget")}><input name="budget" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value)} className={BOX} /></Field>
-              <Field label={t("wishDays")}><input name="days" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} className={BOX} /></Field>
+              <Field label={t("budget")}><input name="budget" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value)} className={l.input} /></Field>
+              <Field label={t("wishDays")}><input name="days" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} className={l.input} /></Field>
             </div>
           )}
-        {bad && <p role="alert" className="text-base font-semibold text-coral">{t("errInvalid")}</p>}
+        {bad && <p role="alert" className={`${l.small} font-semibold text-coral`}>{t("errInvalid")}</p>}
         <Wrong code={code} />
-        <button type="submit" disabled={busy} className={MAIN_BUTTON}>{t(busy ? "sending" : "sendRequest")}</button>
+        <button type="submit" disabled={busy} className={l.main}>{t(busy ? "sending" : "sendRequest")}</button>
       </form>
     </Part>
   );
 }
 
 export function PassportLink({ id }: { id: string }) {
-  const { t } = useMarket();
-  return <Link href={`/market/passport/${id}`} className={OTHER_BUTTON}>{t("openPassport")}</Link>;
+  const { t, l } = useMarket();
+  return <Link href={`/market/passport/${id}`} className={l.other}>{t("openPassport")}</Link>;
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { HeritageFooter, HeritageHeader } from "../ui";
+import { BazaarMarquee, HeritageFooter, HeritageHeader } from "../ui";
 import { useMarket } from "./parts";
 
 const LINKS = [
@@ -14,21 +14,22 @@ const LINKS = [
   { href: "/", icon: Sparkles, text: "ownDesign" },
 ] as const;
 
-/** The frame of the customer's marketplace pages. */
+/** The frame of the customer's marketplace pages: the same column as upload, design, request and status. */
 export function MarketShell({ children }: { children: ReactNode }) {
   const { language, t } = useMarket();
   const path = usePathname() ?? "";
   return (
-    <div lang={language} className="flex min-h-[100dvh] flex-col bg-parchment text-indigo-ink">
+    <div lang={language} className="flex min-h-[100dvh] flex-col overflow-x-clip bg-parchment text-indigo-ink">
+      <BazaarMarquee />
       <HeritageHeader />
       <nav aria-label={t("marketTitle")} className="border-b border-sand-border bg-ivory">
-        <ul className="mx-auto grid max-w-3xl grid-cols-3">
+        <ul className="mx-auto grid max-w-lg grid-cols-3 px-4">
           {LINKS.map(({ href, icon: Icon, text }) => {
             const here = href !== "/" && path.startsWith(href);
             return (
               <li key={href}>
-                <Link href={href} aria-current={here ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-b-2 px-1 text-center text-sm leading-tight font-semibold ${here ? "border-[var(--color-terracotta-dark)] text-[var(--color-terracotta-dark)]" : "border-transparent"}`}>
-                  <Icon aria-hidden="true" className="size-5" />
+                <Link href={href} aria-current={here ? "page" : undefined} className={`flex min-h-11 items-center justify-center gap-1.5 border-b-2 px-1 text-center text-xs leading-tight font-semibold ${here ? "border-[var(--color-terracotta-dark)] text-[var(--color-terracotta-dark)]" : "border-transparent"}`}>
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
                   {t(text)}
                 </Link>
               </li>
@@ -36,7 +37,9 @@ export function MarketShell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-12">{children}</main>
+      <main className="flex flex-1 flex-col items-center bg-blockprint px-4 pt-4 pb-10">
+        <div className="w-full max-w-md">{children}</div>
+      </main>
       <HeritageFooter />
     </div>
   );
