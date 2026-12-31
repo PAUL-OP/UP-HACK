@@ -3,6 +3,8 @@
 
 import { isConfirmed, type Ask, type Draft, type Profile } from "./quote";
 import { messageIn, type Language } from "./language";
+import { accountReady, isArtisan } from "../market/account";
+import { change, codeOf, get, type MarketOrder, type Page } from "../market/api";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
@@ -32,12 +34,13 @@ export type Order = {
   budget_inr: number;
   deadline_days: number;
   customer?: { name: string; city: string } | null; // not in older orders
-  status: "requested" | "quoted" | "accepted";
+  // Orders of the open demo only have the first three.
+  status: "requested" | "quoted" | "accepted" | "materials" | "weaving" | "finishing" | "ready" | "completed" | "cancelled" | "declined";
   quote: { price_inr: number; days: number; artisan?: Profile | null } | null;
   created_at: string;
 };
 
-export type ApiProblem = "network" | "notFound" | "rejected";
+export type ApiProblem = "network" | "notFound" | "rejected" | "stale";
 
 export class ApiError extends Error {
   constructor(public problem: ApiProblem) {
@@ -86,23 +89,52 @@ function postJson(body: unknown): RequestInit {
   };
 }
 
+/** A signed-in artisan works with their own orders, everybody else with the open demo. */
+async function own<T>(ask: () => Promise<T>): Promise<T | null> {
+  const who = await accountReady();
+  if (who.state === "problem") throw new ApiError("network"); // do not show demo orders as theirs
+  if (!isArtisan(who)) return null;
+  try {
+    return await ask();
+  } catch (error) {
+    const code = codeOf(error);
+    if (code === "stale_quote") throw new ApiError("stale");
+    if (code.endsWith("not_found")) throw new ApiError("notFound");
+    throw new ApiError(code === "wrong_status" || code === "invalid" ? "rejected" : "network");
+  }
+}
+
+export const isMarketOrder = (order: Order): order is MarketOrder => "events" in order;
+
 export async function listOrders(): Promise<Order[]> {
   if (USE_MOCKS) return sampleOrders.map((order) => ({ ...order }));
+  const mine = await own(() => get<Page<MarketOrder>>("/orders"));
+  if (mine) return mine.items;
   return call<Order[]>("/api/orders", {}, ORDER_TIMEOUT_MS, asJson);
 }
 
 export async function getOrder(id: string): Promise<Order> {
   if (USE_MOCKS) return { ...findSample(id) };
+  const mine = await own(() => get<MarketOrder>(`/orders/${encodeURIComponent(id)}`));
+  if (mine) return mine;
   return call<Order>(`/api/orders/${encodeURIComponent(id)}`, {}, ORDER_TIMEOUT_MS, asJson);
 }
 
 /** Resolves only when the server confirms this quote on this order. */
-export async function sendQuote(id: string, price: number, days: number, artisan: Profile): Promise<Order> {
+export async function sendQuote(order: Order, price: number, days: number, artisan: Profile, reason = ""): Promise<Order> {
+  const id = order.id;
+  if (isMarketOrder(order)) {
+    // The server refuses it if another quote was sent since this screen was opened.
+    const body = { price_inr: price, days, reason, seen_version: order.quote?.version ?? 0 };
+    const reply = await own(() => change<MarketOrder>("POST", `/orders/${encodeURIComponent(id)}/quote`, body));
+    if (!isConfirmed(reply, id, price, days)) throw new ApiError("network");
+    return reply as Order;
+  }
   const quote = { price_inr: price, days, artisan };
   if (USE_MOCKS) {
-    const order = findSample(id);
-    if (order.status === "accepted") throw new ApiError("rejected");
-    return { ...Object.assign(order, { status: "quoted", quote }) };
+    const sample = findSample(id);
+    if (sample.status === "accepted") throw new ApiError("rejected");
+    return { ...Object.assign(sample, { status: "quoted", quote }) };
   }
   const reply = await call<Order>(
     `/api/orders/${encodeURIComponent(id)}/quote`, postJson(quote), ORDER_TIMEOUT_MS, asJson,

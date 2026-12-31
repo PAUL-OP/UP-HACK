@@ -1,5 +1,37 @@
 # Final report: Shivam's part, 31 Dec 2026
 
+## The marketplace, branch `shivam/marketplace` (not in pull request 8)
+
+Artisans and customers have accounts. Artisans publish a shop, products and workshops.
+Customers find them, order, bargain, follow the work, review and order again.
+State of every requirement: `marketplace-plan.md`. Setup and demo: `marketplace-setup.md`.
+
+**It works on this laptop. It is not on the internet.** There is no Supabase project for it yet.
+
+| What was run, 31 Dec | Real | Stand-in | Result |
+|---|---|---|---|
+| Marketplace in Chrome, a separate login for each person: the three demo flows, refused access, login and new password, old phone data, no server, 320 to 1280 px in both languages, contrast | Screens, backend, Postgres, access rules | Supabase login and file server, Sarvam | 14 of 14 |
+| Older artisan tests in Chrome | Screens, backend | Sarvam | 37 of 37 |
+| Backend, with 23 marketplace tests: migration up and down twice, access rules attacked directly, two people at once | Postgres, access rules | Supabase login and file server, Sarvam | 1492 of 1492 |
+| The original flow without accounts, in the version with accounts switched on | Everything, with real Sarvam and computer-made speech | - | 29 of 30. The other one is the live motif: no Gemini key here |
+| Frontend unit tests, type check, production build | - | - | 20 of 20, passed |
+
+There were 41 older artisan tests. Five tested the shop and products kept only on the phone. The
+account version replaced these, so one new test and the marketplace tests took their place.
+
+**NOT TESTED:** a real Supabase project (login, emails, photo storage), phones, Safari and
+Firefox, a person speaking the shop text, the deployed site, many users at once.
+
+**BLOCKED:** marketplace orders in group wool buying (Lakshya has not been asked). Going public
+(Pranjal has to run the migration).
+
+Pictures: `screenshots/marketplace/`. All people, shops and orders in them are made up.
+
+---
+
+# Pull request 8
+
+
 - **Pull request:** https://github.com/PAUL-OP/UP-HACK/pull/8 (not merged by me)
 - **Branch:** https://github.com/PAUL-OP/UP-HACK/tree/shivam/voice
 

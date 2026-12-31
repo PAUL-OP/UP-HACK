@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useLanguage } from "../../../components/voice/language";
+import { CARD, MAIN_BUTTON } from "../../../components/voice/ScreenParts";
 import data from "./opportunities.json";
 
 type Localized = { en: string; hi: string };
@@ -58,24 +59,24 @@ export default function ArtisanOpportunitiesPage() {
     <div className="pb-6">
       <Link
         href="/artisan"
-        className="mb-3 inline-flex min-h-10 items-center text-base font-semibold text-[var(--color-terracotta-dark)]"
+        className="mb-3 inline-flex min-h-12 items-center text-lg font-semibold text-[var(--color-terracotta-dark)]"
       >
         {labels.back}
       </Link>
 
       <h1 className="text-3xl font-bold">{labels.title}</h1>
-      <p className="mt-2 text-base leading-relaxed text-[var(--color-indigo-muted)]">
+      <p className="mt-2 text-lg leading-relaxed text-[var(--color-indigo-muted)]">
         {labels.subtitle}
       </p>
 
-      <ul className="mt-5 flex flex-col gap-4">
+      <ul className="mt-5 grid gap-4 lg:grid-cols-2 lg:gap-6">
         {ITEMS.map((item) => (
           <li
             key={item.id}
-            className="rounded-2xl border border-sand-wash bg-ivory p-4 shadow-sm"
+            className={`flex flex-col items-start p-5 ${CARD}`}
           >
             <span
-              className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
+              className={`inline-block rounded-full px-3 py-1 text-base font-semibold ${
                 item.type === "scheme"
                   ? "bg-marigold/30 text-indigo-ink"
                   : "bg-terracotta/15 text-[var(--color-terracotta-dark)]"
@@ -86,7 +87,7 @@ export default function ArtisanOpportunitiesPage() {
 
             <h2 className="mt-2 text-xl font-bold">{item.name[language]}</h2>
 
-            <dl className="mt-3 space-y-2 text-sm leading-relaxed">
+            <dl className="mt-3 mb-5 space-y-2 text-base leading-relaxed">
               <div>
                 <dt className="font-semibold text-[var(--color-indigo-muted)]">{labels.who}</dt>
                 <dd>{item.who[language]}</dd>
@@ -113,7 +114,7 @@ export default function ArtisanOpportunitiesPage() {
               href={item.official_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--color-terracotta-dark)] px-4 text-base font-semibold text-ivory"
+              className={`mt-auto text-center ${MAIN_BUTTON}`}
             >
               {labels.openSite}
             </a>

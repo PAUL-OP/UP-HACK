@@ -4,7 +4,9 @@ import { MapPin, Mic } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import { imageUrl, type Chart, type Order } from "../../../components/voice/artisanApi";
+import { ColourSwatch } from "@/components/chart/ColourSwatch";
+import { imageUrl, isMarketOrder, type Chart, type Order } from "../../../components/voice/artisanApi";
+import { ArtisanActions, Messages, OPEN, Ordered, PassportLink, Progress, QuoteHistory } from "../../../components/market/OrderParts";
 import { useLanguage } from "../../../components/voice/language";
 import { ListenButton } from "../../../components/voice/ListenButton";
 import { formatNumber } from "../../../components/voice/quote";
@@ -18,23 +20,27 @@ function woolKg(chart: Chart): number {
 /** Artisan screen 2: one request, which can be read aloud. */
 export default function ArtisanOrderPage() {
   const { id } = useParams<{ id: string }>();
-  const { order, problem, retry } = useOrder(decodeURIComponent(id));
+  const { order, problem, retry, show } = useOrder(decodeURIComponent(id));
   return (
     <>
       <BackLink href="/artisan" />
-      {problem ? <Problem message={problem} onRetry={retry} /> : order ? <Detail order={order} /> : <Loading />}
+      {problem ? <Problem message={problem} onRetry={retry} /> : order ? <Detail order={order} show={show} again={retry} /> : <Loading />}
     </>
   );
 }
 
-function Detail({ order }: { order: Order }) {
+function Detail({ order, show, again }: { order: Order; show: (order: Order) => void; again: () => void }) {
   const { t } = useLanguage();
   const duration = useDuration();
   const { chart, customer, quote } = order;
+  const market = isMarketOrder(order) ? order : null;
+  const open = OPEN.includes(order.status);
 
   // Say the same things that are written on the screen.
   const speech = customer ? [t("speechCustomer", { name: customer.name, city: customer.city })] : [];
   speech.push(t("speechRequest", { budget: order.budget_inr, duration: duration(order.deadline_days) }));
+  if (market?.product) speech.push(t("speechProduct", { name: market.product.name, count: market.quantity }));
+  if (market?.note) speech.push(t("speechWishes", { text: market.note }));
   if (chart?.width_ft && chart.length_ft) {
     speech.push(t("speechSize", { width: formatNumber(chart.width_ft), length: formatNumber(chart.length_ft) }));
   }
@@ -46,12 +52,14 @@ function Detail({ order }: { order: Order }) {
   if (order.status === "requested") speech.push(t("speechAsk"));
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-2">
+    // On a laptop the design stands on the left and everything else on the right.
+    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8">
+      <div className="flex items-center justify-between gap-2 lg:col-span-2">
         <h1 className="text-2xl font-bold"><OrderName id={order.id} /></h1>
         <StatusBadge status={order.status} />
       </div>
 
+      <div className="flex flex-col gap-5 lg:col-start-2">
       {customer && (
         <p className={`flex items-center gap-3 p-4 text-xl ${CARD}`}>
           <MapPin aria-hidden="true" className="size-6 shrink-0 text-[var(--color-terracotta-dark)]" />
@@ -68,13 +76,20 @@ function Detail({ order }: { order: Order }) {
       </dl>
 
       <ListenButton text={speech.join(" ")} />
+      </div>
 
-      <section className={`p-4 ${CARD}`}>
-        <h2 className="mb-2 text-xl font-semibold">{t("designTitle")}</h2>
-        {chart ? <Design chart={chart} /> : <p className="text-lg">{t("designMissing")}</p>}
-      </section>
+      <div className="flex flex-col gap-5 lg:col-start-1 lg:row-start-2 lg:row-span-2">
+      {market && (market.product || market.note) && <Ordered order={market} />}
+      {(chart || !market) && (
+        <section className={`p-4 ${CARD}`}>
+          <h2 className="mb-2 text-xl font-semibold">{t("designTitle")}</h2>
+          {chart ? <Design chart={chart} /> : <p className="text-lg">{t("designMissing")}</p>}
+        </section>
+      )}
+      </div>
 
-      {quote && (
+      <div className="flex flex-col gap-5 lg:col-start-2">
+      {quote && !market && (
         <section>
           <h2 className="mb-2 text-xl font-semibold">{t("yourQuote")}</h2>
           <dl className="grid grid-cols-2 gap-3 text-center">
@@ -93,7 +108,7 @@ function Detail({ order }: { order: Order }) {
         <p className="rounded-2xl bg-forest p-4 text-center text-xl font-semibold text-white">
           {t("acceptedNote")}
         </p>
-      ) : (
+      ) : open && (
         <Link
           href={`/artisan/${encodeURIComponent(order.id)}/quote`}
           className={MAIN_BUTTON}
@@ -102,6 +117,16 @@ function Detail({ order }: { order: Order }) {
           {t(quote ? "changeQuote" : "giveQuote")}
         </Link>
       )}
+      {market && (
+        <>
+          <ArtisanActions order={market} show={show} again={again} />
+          <QuoteHistory order={market} />
+          <Progress order={market} />
+          {!open && market.quote && <PassportLink id={market.id} />}
+          <Messages order={market} show={show} again={again} side="artisan" />
+        </>
+      )}
+      </div>
     </div>
   );
 }
@@ -123,7 +148,7 @@ function Design({ chart }: { chart: Chart }) {
         <Picture
           src={imageUrl(chart.preview_url)}
           alt={t("designImage")}
-          className="mx-auto mb-4 max-h-96 min-h-24 w-auto max-w-full min-w-24 rounded-lg"
+          className="mx-auto mb-4 max-h-96 lg:max-h-[34rem] min-h-24 w-auto max-w-full min-w-24 rounded-lg"
         />
       )}
       <dl className="flex flex-col gap-2 text-lg">
@@ -147,12 +172,7 @@ function Design({ chart }: { chart: Chart }) {
           <span className="flex flex-wrap items-center justify-end gap-1">
             {chart.colours.length}
             {chart.colours.map((colour, index) => (
-              <span
-                key={index}
-                aria-hidden="true"
-                className="inline-block size-6 rounded border border-[var(--color-indigo-muted)]"
-                style={{ backgroundColor: colour.hex }}
-              />
+              <ColourSwatch key={index} hex={colour.hex} className="inline-block size-6 rounded border border-[var(--color-indigo-muted)]" />
             ))}
           </span>
         </Row>

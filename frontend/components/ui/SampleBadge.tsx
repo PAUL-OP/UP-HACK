@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useText } from "@/components/voice/language";
 
 export interface SampleBadgeProps {
   className?: string;
@@ -8,6 +9,7 @@ export interface SampleBadgeProps {
 }
 
 export function SampleBadge({ className, children }: SampleBadgeProps) {
+  const { t: c } = useText("common");
   return (
     <span
       className={cn(
@@ -16,7 +18,7 @@ export function SampleBadge({ className, children }: SampleBadgeProps) {
       )}
     >
       <span className="w-1.5 h-1.5 bg-indigo rounded-full animate-pulse-lotus" />
-      {children || "Sample"}
+      {children || c("sample")}
     </span>
   );
 }

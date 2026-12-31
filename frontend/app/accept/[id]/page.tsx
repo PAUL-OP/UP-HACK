@@ -6,19 +6,22 @@ import { Check, CheckCircle2, Sparkles } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { acceptOrder, getOrder } from "@/lib/api";
 import {
-  BazaarMarquee,
   Button,
   Card,
   ErrorBox,
-  FolkDivider,
   HeritageFooter,
   HeritageHeader,
   JourneyStepper,
   RugCorner,
   Skeleton,
 } from "@/components/ui";
+import { CarpetPreview } from "@/components/chart/KnotChart";
+import { ArtisanIntro } from "@/components/voice/ArtisanIntro";
+import { useText } from "@/components/voice/language";
 
 export default function AcceptPage() {
+  const { t } = useText("accept");
+  const { t: c } = useText("common");
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { state, dispatch } = useOrderState();
@@ -33,7 +36,7 @@ export default function AcceptPage() {
         if ("error" in result) {
           dispatch({
             type: "setError",
-            payload: result.error || "Failed to fetch order",
+            payload: t("failed"),
           });
         } else {
           setLocalOrder(result);
@@ -42,6 +45,7 @@ export default function AcceptPage() {
       };
       fetchOrder();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t only changes the wording
   }, [params.id, state.order, dispatch]);
 
   // Update local order when state order changes
@@ -62,7 +66,7 @@ export default function AcceptPage() {
       if ("error" in result) {
         dispatch({
           type: "setError",
-          payload: result.error || "Failed to accept order",
+          payload: t("failed"),
         });
         setShowConfirmation(false);
       } else {
@@ -71,7 +75,7 @@ export default function AcceptPage() {
         router.push(`/passport/${result.id}`);
       }
     } catch {
-      dispatch({ type: "setError", payload: "Unable to accept order" });
+      dispatch({ type: "setError", payload: t("failed") });
       setShowConfirmation(false);
     }
   };
@@ -84,16 +88,15 @@ export default function AcceptPage() {
   if (!localOrder) {
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
-        <BazaarMarquee />
         <HeritageHeader onBack={() => router.push("/status")} />
-        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
-          <Card variant="heritage" className="w-full max-w-sm p-6 space-y-4">
+        <main className="flex-1 flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm p-6 space-y-4">
             <Skeleton className="w-16 h-16 rounded-full mx-auto" />
             <Skeleton className="h-6 w-40 mx-auto" />
             <Skeleton className="h-4 w-56 mx-auto" />
             <Skeleton className="h-12 w-full" />
             <p className="text-center text-xs text-indigo-muted">
-              Loading order...
+              {t("loading")}
             </p>
           </Card>
         </main>
@@ -104,6 +107,7 @@ export default function AcceptPage() {
 
   const order = localOrder;
 
+  const days = order.quote?.days ?? order.deadline_days;
   // Calculate savings
   const savings =
     order.quote && order.quote.price_inr < order.budget_inr
@@ -112,29 +116,35 @@ export default function AcceptPage() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
-      <BazaarMarquee />
       <HeritageHeader onBack={handleCancel} />
       <JourneyStepper current="order" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
-        <div className="w-full max-w-md space-y-5">
+      <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-4 pb-12">
+        <div className="w-full max-w-md lg:max-w-6xl space-y-5">
           {/* Heading */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
-              Accept Order
+              {t("title")}
             </h1>
             <p className="text-sm text-indigo-muted">
-              Review the artisan&apos;s quote before{" "}
+              {t("introStart")}{" "}
               <span className="italic font-display font-semibold text-peacock-dark text-[15px]">
-                weaving begins
+                {t("introEnd")}
               </span>
             </p>
           </div>
 
+          <div className={order.chart ? "flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8" : "mx-auto max-w-xl"}>
+          {order.chart && (
+            <Card className="order-last p-4 sm:p-6 lg:order-none">
+              <div className="mx-auto max-w-sm"><CarpetPreview chart={order.chart} /></div>
+            </Card>
+          )}
+          <div className="space-y-5">
           {/* Celebratory Heritage Seal Card */}
           <div className="animate-stamp-in stagger-1">
-            <Card variant="heritage" className="p-6 text-center space-y-4 relative">
+            <Card className="p-6 text-center space-y-4 relative">
               <RugCorner position="tl" className="top-3.5 opacity-60" />
               <RugCorner position="tr" className="top-3.5 opacity-60" />
 
@@ -144,17 +154,17 @@ export default function AcceptPage() {
 
               <div className="space-y-1.5">
                 <h2 className="text-2xl font-display font-bold text-indigo">
-                  Ready to Accept?
+                  {t("readyTitle")}
                 </h2>
                 <p className="text-sm text-indigo-muted">
-                  An artisan will begin weaving your carpet once you confirm.
+                  {t("readyText")}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                    Quoted Price
+                    {t("price")}
                   </p>
                   <p className="text-xl font-bold text-indigo tabular-nums mt-0.5">
                     ₹{(order.quote?.price_inr ?? order.budget_inr).toLocaleString()}
@@ -162,18 +172,20 @@ export default function AcceptPage() {
                 </div>
                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                    Duration
+                    {t("duration")}
                   </p>
                   <p className="text-xl font-bold text-indigo tabular-nums mt-0.5">
-                    {order.quote?.days ?? order.deadline_days} days
+                    {c(days === 1 ? "oneDay" : "daysValue", { days: days })}
                   </p>
                 </div>
               </div>
 
+              {order.quote && <ArtisanIntro artisan={order.quote.artisan} />}
+
               {savings > 0 && (
                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-marigold text-indigo text-xs font-bold tabular-nums border border-marigold-dark/40 shadow-sm">
                   <Sparkles className="w-3.5 h-3.5" />
-                  You save ₹{savings.toLocaleString()} under budget
+                  {t("saveUnder", { amount: savings.toLocaleString("en-IN") })}
                 </div>
               )}
             </Card>
@@ -181,7 +193,7 @@ export default function AcceptPage() {
 
           {state.error && (
             <ErrorBox
-              title="Error accepting order"
+              title={t("failedTitle")}
               message={state.error}
               onRetry={handleAccept}
             />
@@ -191,25 +203,25 @@ export default function AcceptPage() {
             <div className="animate-stamp-in">
               <Card variant="framed" className="p-6 text-center space-y-4">
                 <h3 className="text-xl font-display font-bold text-indigo">
-                  Confirm Acceptance
+                  {t("confirmTitle")}
                 </h3>
                 <p className="text-sm text-indigo-muted tabular-nums leading-relaxed">
-                  Price:{" "}
+                  {t("priceLabel")}{" "}
                   <strong className="text-indigo">
                     ₹
                     {order.quote?.price_inr.toLocaleString() ||
                       order.budget_inr.toLocaleString()}
                   </strong>
                   <br />
-                  Duration:{" "}
+                  {t("durationLabel")}{" "}
                   <strong className="text-indigo">
-                    {order.quote?.days} days
+                    {c(days === 1 ? "oneDay" : "daysValue", { days: days })}
                   </strong>
                 </p>
 
                 {savings > 0 && (
                   <p className="text-peacock-dark font-bold text-sm tabular-nums">
-                    You save ₹{savings.toLocaleString()}
+                    {t("save", { amount: savings.toLocaleString("en-IN") })}
                   </p>
                 )}
 
@@ -219,10 +231,10 @@ export default function AcceptPage() {
                     onClick={handleCancel}
                     className="flex-1"
                   >
-                    Cancel
+                    {t("cancel")}
                   </Button>
                   <Button
-                    variant="accept"
+                    variant="primary"
                     onClick={() => {
                       setShowConfirmation(false);
                       handleAccept();
@@ -230,7 +242,7 @@ export default function AcceptPage() {
                     className="flex-[1.4] font-body-hindi"
                   >
                     <Check className="w-4 h-4" strokeWidth={2.6} />
-                    हाँ, स्वीकार करें
+                    {t("confirm")}
                   </Button>
                 </div>
               </Card>
@@ -240,29 +252,29 @@ export default function AcceptPage() {
           {!showConfirmation && (
             <div className="animate-fade-up stagger-2">
               <Button
-                variant="accept"
+                variant="primary"
                 size="lg"
                 onClick={() => setShowConfirmation(true)}
                 className="w-full"
                 disabled={state.isLoading || order.status !== "quoted"}
               >
                 <Check className="w-5 h-5" strokeWidth={2.6} />
-                {state.isLoading ? "Processing..." : "हाँ (Accept)"}
+                {state.isLoading ? t("processing") : t("accept")}
               </Button>
             </div>
           )}
 
-          <FolkDivider activeColor="peacock" className="my-1" />
-
           <div className="animate-fade-up stagger-3">
             <Card variant="sand" className="p-4 text-center space-y-1">
               <h3 className="font-display font-bold text-base text-indigo">
-                By accepting
+                {t("noteTitle")}
               </h3>
               <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
-                You agree to the quoted price and deadline. The artisan will begin weaving and your QR Passport will be issued.
+                {t("note")}
               </p>
             </Card>
+          </div>
+          </div>
           </div>
         </div>
       </main>

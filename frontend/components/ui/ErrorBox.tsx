@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { AlertCircle } from "lucide-react";
 import { Button } from "./Button";
+import { useText } from "@/components/voice/language";
 
 export interface ErrorBoxProps {
   message: string;
@@ -16,9 +17,10 @@ export function ErrorBox({
   message,
   title,
   onRetry,
-  retryLabel = "Try again",
+  retryLabel,
   className,
 }: ErrorBoxProps) {
+  const { t: c } = useText("common");
   return (
     <div
       role="alert"
@@ -43,7 +45,7 @@ export function ErrorBox({
             className="mt-3"
             onClick={onRetry}
           >
-            {retryLabel}
+            {retryLabel ?? c("retry")}
           </Button>
         )}
       </div>

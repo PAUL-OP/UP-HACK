@@ -18,6 +18,8 @@ export type Chart = {
   chart_id: string;
   preview_url: string;
   chart_url: string;
+  width_ft?: number; // not in the sample data
+  length_ft?: number;
   grid_width: number;
   grid_height: number;
   total_knots: number;
@@ -26,9 +28,13 @@ export type Chart = {
   is_estimate: boolean;
 };
 
+export type Customer = { name: string; city: string };
+export type Artisan = { name: string; place: string; experience_years: number };
+
 export type Quote = {
   price_inr: number;
   days: number;
+  artisan?: Artisan | null; // not in older quotes
 };
 
 export type Order = {
@@ -37,6 +43,7 @@ export type Order = {
   chart: Chart;
   budget_inr: number;
   deadline_days: number;
+  customer?: Customer | null; // not in older orders
   status: "requested" | "quoted" | "accepted";
   quote: Quote | null;
   created_at: string;
@@ -52,6 +59,9 @@ export type MotifResponse = {
 
 export type ApiResponse<T> = T | { error: string; message?: string };
 
+/** The server answered that this order does not exist, so trying again will not help. */
+export const isNotFound = (result: { error: string }) => result.error === "Order not found";
+
 /** Base input every chart needs; size and density default to 5 x 7 ft @ 8 knots/inch. */
 export type ChartInput = {
   design_id: string;
@@ -59,6 +69,8 @@ export type ChartInput = {
   length_ft?: number;
   knots_per_inch?: number;
   max_colours?: number;
+  background_colour?: string | null; // "#RRGGBB"; null keeps the motif's own
+  border?: boolean;
 };
 
 /** Build the chart object from a motif and the chosen size/density. Pure, no network. */
@@ -239,6 +251,7 @@ export const createOrder = async (input: {
   chart_id: string;
   budget_inr: number;
   deadline_days: number;
+  customer?: Customer;
 }): Promise<ApiResponse<Order>> => {
   if (checkMocksEnabled()) {
     return {
@@ -247,6 +260,7 @@ export const createOrder = async (input: {
       chart: buildChart({ design_id: "mock-001" }),
       budget_inr: input.budget_inr,
       deadline_days: input.deadline_days,
+      customer: input.customer ?? null,
       status: "requested",
       quote: null,
       created_at: new Date().toISOString(),

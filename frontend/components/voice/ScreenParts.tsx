@@ -5,15 +5,15 @@ import Link from "next/link";
 import { useState } from "react";
 
 import type { Order } from "./artisanApi";
-import { useLanguage, type MessageKey } from "./language";
+import { useLanguage, useText, type KeyOf, type MessageKey } from "./language";
 
 /** Small pieces used by more than one artisan screen. */
 
 export const CARD = "rounded-2xl border border-sand-border bg-ivory shadow-heritage";
 export const MAIN_BUTTON =
-  "flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--color-terracotta-dark)] px-4 text-xl font-bold text-white disabled:opacity-60";
+  "flex min-h-16 w-full items-center justify-center gap-2 rounded-xl bg-marigold px-4 text-xl font-bold text-indigo-ink shadow-[0_3px_0_#D9A21B] hover:bg-[#ffd661] disabled:opacity-60";
 export const OTHER_BUTTON =
-  "flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-sand-line bg-ivory px-4 text-lg font-semibold text-indigo-ink disabled:opacity-60";
+  "flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-indigo/80 bg-ivory px-4 text-lg font-semibold text-indigo-ink hover:bg-sand-wash disabled:opacity-60";
 
 export function BackLink({ href }: { href: string }) {
   const { t } = useLanguage();
@@ -62,7 +62,12 @@ export function Days({ days }: { days: number }) {
   return useDuration()(days);
 }
 
-const STATUS: Record<Order["status"], { message: MessageKey; style: string; icon: typeof Clock }> = {
+type Later = Exclude<Order["status"], "requested" | "quoted" | "accepted">; // only orders with an account
+const LATER: Record<Later, KeyOf<"market">> = {
+  materials: "stMaterials", weaving: "stWeaving", finishing: "stFinishing", ready: "stReady",
+  completed: "stCompleted", cancelled: "stCancelled", declined: "stDeclined",
+};
+const STATUS: Record<Exclude<Order["status"], Later>, { message: MessageKey; style: string; icon: typeof Clock }> = {
   requested: { message: "statusRequested", style: "bg-marigold text-indigo-ink", icon: Sparkles },
   quoted: { message: "statusQuoted", style: "bg-sand-wash text-indigo-ink", icon: Clock },
   accepted: { message: "statusAccepted", style: "bg-forest text-white", icon: CircleCheck },
@@ -70,7 +75,12 @@ const STATUS: Record<Order["status"], { message: MessageKey; style: string; icon
 
 export function StatusBadge({ status }: { status: Order["status"] }) {
   const { t } = useLanguage();
-  const { message, style, icon: Icon } = STATUS[status];
+  const { t: market } = useText("market");
+  if (!(status in STATUS)) {
+    const over = status === "cancelled" || status === "declined";
+    return <span className={`shrink-0 rounded-full px-3 py-1 text-base font-semibold ${over ? "bg-sand-wash" : "bg-forest text-white"}`}>{market(LATER[status as Later])}</span>;
+  }
+  const { message, style, icon: Icon } = STATUS[status as keyof typeof STATUS];
   return (
     <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-base font-semibold ${style}`}>
       <Icon aria-hidden="true" className="size-4" />

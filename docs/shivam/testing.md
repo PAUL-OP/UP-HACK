@@ -1,4 +1,7 @@
-# Voice: what was tested, and how to test it yourself
+# What was tested, and how to test it yourself
+
+**Marketplace:** results in `FINAL_REPORT.md`, how to run it in `marketplace-setup.md`. The rest of this
+page is about the voice and the artisan screens.
 
 ## Profile answers, 31 Dec 2026 (real Sarvam, synthetic speech)
 
@@ -159,6 +162,7 @@ matters more than ten "say it again".
     node --test components/voice/quote.test.mjs   # frontend unit tests
     cd components/voice/browser-tests
     node run.mjs                                  # builds, type check, browser
+    node run.mjs --market                         # marketplace, needs marketplace-setup.md
     node run.mjs --live                           # browser, real Sarvam
     node team-flow.mjs photo.jpg                  # whole flow, on the running app
 

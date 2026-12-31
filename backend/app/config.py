@@ -19,6 +19,8 @@ class Settings:
         self.sarvam_api_key: str = os.getenv("SARVAM_API_KEY", "")
         self.supabase_url: str = os.getenv("SUPABASE_URL", "")
         self.supabase_key: str = os.getenv("SUPABASE_KEY", "")
+        # For the marketplace. This key is public; the user's own login decides what is allowed.
+        self.supabase_anon_key: str = os.getenv("SUPABASE_ANON_KEY", "")
         self.frontend_url: str = os.getenv("FRONTEND_URL", "")
 
     @property

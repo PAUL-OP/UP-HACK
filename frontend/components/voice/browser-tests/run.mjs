@@ -3,6 +3,7 @@
 // --live      use the real Sarvam service and the key in backend/.env
 // --serve     no tests: keep the app running, to try it by hand or on a phone
 // --no-build  reuse the last build
+// --market    the marketplace, with a real local database (needs KALASETU_LOCAL_DB)
 //
 // It starts a small stand-in for Sarvam, the real backend, and a copy of
 // the team's real Next.js app outside the repo. Nothing is written into the repo.
@@ -22,8 +23,9 @@ const app = process.env.TEST_APP_DIR || join(tmpdir(), "kalasetu-browser-tests")
 const windows = process.platform === "win32";
 const python = process.env.PYTHON || join(backend, windows ? ".venv/Scripts/python.exe" : ".venv/bin/python");
 const live = process.argv.includes("--live");
+const market = process.argv.includes("--market");
 const offset = Number(process.env.PORT_OFFSET || 0); // for a second run next to a first one
-const PORT = { sarvam: 8124 + offset, backend: 8123 + offset, real: 3123 + offset, sample: 3124 + offset };
+const PORT = { sarvam: 8124 + offset, backend: 8123 + offset, real: 3123 + offset, sample: 3124 + offset, ...(market && { stack: 8500 + offset, database: 8501 + offset, tables: 8502 + offset }) };
 
 function must(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: "inherit", ...options });
@@ -43,6 +45,21 @@ for (const port of Object.values(PORT)) {
     console.error(`Port ${port} is already in use. Stop that program first.`);
     process.exit(1);
   }
+}
+
+// The local stand-in for Supabase: a real Postgres with our migrations, made fresh each time.
+let stack = null;
+const supabase = { url: "", anon: "" };
+if (market) {
+  const folder = join(backend, "../database/local");
+  supabase.url = `http://127.0.0.1:${PORT.stack}`;
+  supabase.anon = spawnSync(python, ["-c", "import stack; print(stack.ANON_KEY)"], { cwd: folder, encoding: "utf8" }).stdout.trim();
+  // Its input stays open: it stops, and deletes its data, when we end.
+  stack = spawn(python, ["stack.py", "--port", String(PORT.stack)], { cwd: folder, stdio: ["pipe", "pipe", "inherit"] });
+  await new Promise((resolve, reject) => {
+    stack.stdout.on("data", (text) => String(text).includes("READY") && resolve());
+    stack.on("exit", () => reject(new Error("The local database did not start. See docs/shivam/marketplace-setup.md")));
+  });
 }
 
 // ---------- 1. a copy of the team's real app ----------
@@ -72,8 +89,11 @@ if (!existsSync(installed) || readFileSync(installed, "utf8") !== lock) {
 
 const next = [join(app, "node_modules/next/dist/bin/next")];
 const builds = {
-  real: { DIST: ".next-real", NEXT_PUBLIC_API_URL: `http://localhost:${PORT.backend}` },
-  ...(live ? {} : { sample: { DIST: ".next-sample", NEXT_PUBLIC_USE_MOCKS: "true" } }), // no live test uses it
+  real: {
+    DIST: market ? ".next-market" : ".next-real", NEXT_PUBLIC_API_URL: `http://localhost:${PORT.backend}`,
+    ...(market && { NEXT_PUBLIC_SUPABASE_URL: supabase.url, NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase.anon }),
+  },
+  ...(live || market ? {} : { sample: { DIST: ".next-sample", NEXT_PUBLIC_USE_MOCKS: "true" } }), // no live test uses it
 };
 if (!process.argv.includes("--no-build")) {
   for (const env of Object.values(builds)) {
@@ -136,6 +156,7 @@ if live:
     load_dotenv(sys.argv[3])
 from app.config import settings
 settings.supabase_url = settings.supabase_key = settings.gemini_api_key = ""
+settings.supabase_url, settings.supabase_anon_key = "${supabase.url}", "${supabase.anon}"
 from app.voice import sarvam
 if live and not settings.sarvam_api_key:
     sys.exit("NOT TESTED: SARVAM_API_KEY is empty in backend/.env")
@@ -165,36 +186,40 @@ const running = [
   })),
 ];
 let stopping = false;
-const stop = () => {
+const stop = async () => {
   stopping = true;
   running.forEach((child) => child.kill());
   sarvam.close();
+  if (stack && stack.exitCode === null) { // wait: Windows ends it together with us, before its database has stopped
+    stack.stdin.end();
+    await Promise.race([new Promise((resolve) => stack.on("exit", resolve)), new Promise((resolve) => setTimeout(resolve, 15_000))]);
+  }
   rmSync(data, { recursive: true, force: true });
 };
 
 for (const child of running) {
-  const ended = () => {
+  const ended = async () => {
     if (stopping) return;
     console.error("Stopped: the backend or a screen server did not start, or ended by itself.");
-    stop();
+    await stop();
     process.exit(1);
   };
   child.on("exit", ended).on("error", ended);
 }
-process.on("SIGINT", () => { stop(); process.exit(130); });
+process.on("SIGINT", async () => { await stop(); process.exit(130); });
 
 async function ready(url) {
   for (let i = 0; i < 80; i++) {
     if (await fetch(url).then((r) => r.ok, () => false)) return;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  stop();
+  await stop();
   console.error(`${url} did not start.`);
   process.exit(1);
 }
 await Promise.all([
   ready(`http://localhost:${PORT.backend}/health`), ready(`http://localhost:${PORT.real}/artisan`),
-  ...(live ? [] : [ready(`http://localhost:${PORT.sample}/artisan`)]),
+  ...(live || market ? [] : [ready(`http://localhost:${PORT.sample}/artisan`)]),
 ]);
 
 // ---------- 4. the tests, or a running app ----------
@@ -208,7 +233,7 @@ const { design_id } = await api("motif", { body: photo });
 const { chart_id } = await api("chart", asJson({ design_id, width_ft: 5, length_ft: 7, knots_per_inch: 8, max_colours: 5 }));
 if (!chart_id) {
   console.error("Stopped: the backend made no chart.");
-  stop();
+  await stop();
   process.exit(1);
 }
 
@@ -219,10 +244,10 @@ if (process.argv.includes("--serve")) {
   await new Promise(() => {});
 }
 
-const file = live ? "live.browser.mjs" : "artisan.browser.mjs";
+const file = live ? "live.browser.mjs" : market ? "market.browser.mjs" : "artisan.browser.mjs";
 cpSync(join(here, file), join(app, file)); // next to its packages
-const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit", env: { ...process.env, CHART_ID: chart_id } });
-tests.on("exit", (code) => {
-  stop();
+const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit", env: { ...process.env, CHART_ID: chart_id, PHOTO: join(backend, "app/motif/saved/red_medallion.png") } });
+tests.on("exit", async (code) => {
+  await stop();
   process.exit(code ?? 1);
 });

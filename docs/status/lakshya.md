@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 31 Dec 2026, 12:52 AM IST
+Updated: 31 Dec 2026, 01:58 PM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -21,7 +21,6 @@ Updated: 31 Dec 2026, 12:52 AM IST
   - Tested in Edge at 390 px with the real backend: chart, regenerate, failed
     images, order, typed quote, accept, passport. No Gemini key, so the design was
     the labelled sample motif. Not tested on a real phone.
-  - English text is at the top of each file, not yet in `messages/`.
 - In Arihant's pages, agreed with them (their design is kept):
   - Request: knot chart and wool table; default deadline 60 days.
   - Passport: carpet preview under "Design Summary".
@@ -33,7 +32,7 @@ Updated: 31 Dec 2026, 12:52 AM IST
 - `POST /api/chart` takes two optional fields: `background_colour` ("#RRGGBB") and
   `border` (default true). Without them the result is the same as before.
 - `frontend/components/chart/DesignOptions.tsx`: carpet type, 6 backgrounds plus
-  "Original", border on/off. It is not on any page yet.
+  "Original", border on/off. It is on the request page.
   - Tested: all 42 combinations in pytest and in Edge at 390 px.
   - A background close to the motif's own colour makes the motif hard to see.
 - Group wool buying: `GET /api/wool-pool` (`backend/app/chart/pool.py`) and the page
@@ -42,17 +41,42 @@ Updated: 31 Dec 2026, 12:52 AM IST
   - The prices are samples we made up, and the page says so.
   - Tested: pytest, and Edge at 390 px with zero, one and three accepted orders.
   - The Hindi text has not been checked by a Hindi speaker.
+- Customer pages, 31 Dec: Shivam's three patches are applied (Hindi and English,
+  customer's name and city, order again).
+  - `lib/my-orders.ts` keeps this browser's last 20 order ids. `/status` shows the
+    latest one after a reload, `/orders` lists all of them. No login.
+  - The request page blocks ordering until design changes are applied.
+  - `ColourSwatch` draws all wool colours as small pictures, and the site asks for
+    "only light". Exact colours in Edge with forced dark mode. Not tested on a phone.
+  - Tested in Edge at 390 px: order, reload, artisan quote, accept, passport.
+
+- Design work: home, customer, karigar, market and account pages share one header,
+  logo, footer, width and button style. The home page (`frontend/components/home/`)
+  is approved: do not change it.
+- Loader: `components/ui/WeavingLoader.tsx`, on /create, /design and /request. No
+  percentage, still when "reduce motion" is on. Prepared samples show their own name.
+- Branch `lakshya/with-marketplace` = this work + `shivam/marketplace` (not pushed).
+  - Marketplace links show only when `NEXT_PUBLIC_SUPABASE_URL` is set
+    (`frontend/lib/market-on.ts`). Without it the app works as before, and the
+    karigar's shop and products stay on the phone (`components/voice/Phone*.tsx`).
+  - Tested, marketplace off: all backend tests, 42 karigar browser tests, build and
+    full orders at 1366 and 390 px.
+  - Tested, marketplace on, with Shivam's local test database: 23 backend tests and
+    his 14 browser tests (login, access rules, orders, workshops).
 
 ## In progress
+- Not tested: a real Supabase project, live Gemini and Sarvam (no keys on this
+  computer, so `team-flow.mjs` and `run.mjs --live` were not run), a real phone,
+  the deployed site.
+
 ## Next step
 - Step 5: a printable chart. Then the video and the README.
 
 ## Blocked or needed from others
-- Shivam: add a link to `/artisan/wool`. The test "no visible text is written in the
-  code" in `quote.test.mjs` fails, because this page keeps its text in its own file.
-  Move the text to `messages/`, or let the test skip this page.
-- Arihant: put `DesignOptions` on a page, and add `background_colour` and `border`
-  to `ChartInput` in `lib/api.ts`. The choice can be sent to `makeChart` as it is.
+- Shivam: please check the new Hindi text (`myOrders`, `applyFirst`, `missing`, the
+  `loader` part and `design.prepared`), and how your branch was merged.
+- Pranjal and Shivam: before switching the marketplace on, read "Going live" in
+  `docs/shivam/marketplace-setup.md`. The wrong `SUPABASE_KEY` breaks the open orders.
 - Arihant: `frontend/test-flow.js` line 48 uses `design-inspiration/1.jpg`, which
   does not exist. It needs another test photo.
 - Pranjal: chart images are on local disk, which Render wipes on each deploy.

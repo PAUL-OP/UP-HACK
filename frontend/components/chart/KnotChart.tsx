@@ -4,29 +4,19 @@ import { useEffect, useRef } from "react";
 import type { Chart } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { ChartImage, imageUrl } from "./ChartImage";
-
-// All visible text of this file. Can move to messages/ later.
-const TEXT = {
-  previewTitle: "Your carpet",
-  previewAlt: "Preview of the whole carpet",
-  previewFailed: "The carpet picture could not be loaded.",
-  zoomTitle: "Knot chart, close up",
-  zoomHint: "Each small square is one knot. Drag to look around.",
-  zoomAlt: "Part of the knot chart with single knots",
-  zoomFailed: "The knot chart could not be loaded.",
-  openChart: "Open full chart",
-};
+import { useText } from "@/components/voice/language";
 
 const KNOT_PX = 8; // size of one knot on screen in the close-up
 
 /** The whole carpet. Also used on the passport page. */
 export function CarpetPreview({ chart }: { chart: Chart }) {
+  const { t } = useText("chart");
   return (
     <div className="overflow-hidden rounded-lg border border-indigo/20">
       <ChartImage
         src={chart.preview_url}
-        alt={TEXT.previewAlt}
-        errorMessage={TEXT.previewFailed}
+        alt={t("previewAlt")}
+        errorMessage={t("previewFailed")}
         width={chart.grid_width}
         height={chart.grid_height}
       />
@@ -36,22 +26,23 @@ export function CarpetPreview({ chart }: { chart: Chart }) {
 
 /** The carpet, a close-up of its knot chart, and a link to the full chart. */
 export function KnotChart({ chart }: { chart: Chart }) {
+  const { t } = useText("chart");
   return (
     <div className="space-y-4 pt-2">
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-indigo-ink">{TEXT.previewTitle}</h3>
+        <h3 className="text-sm font-medium text-indigo-ink">{t("previewTitle")}</h3>
         <CarpetPreview chart={chart} />
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-indigo-ink">{TEXT.zoomTitle}</h3>
+        <h3 className="text-sm font-medium text-indigo-ink">{t("zoomTitle")}</h3>
         <CloseUp key={chart.chart_url} chart={chart} />
-        <p className="text-xs text-slate-600">{TEXT.zoomHint}</p>
+        <p className="text-xs text-slate-600">{t("zoomHint")}</p>
       </section>
 
       <Button asChild variant="secondary" className="w-full">
         <a href={imageUrl(chart.chart_url)} target="_blank" rel="noreferrer">
-          {TEXT.openChart}
+          {t("openChart")}
         </a>
       </Button>
     </div>
@@ -59,6 +50,7 @@ export function KnotChart({ chart }: { chart: Chart }) {
 }
 
 function CloseUp({ chart }: { chart: Chart }) {
+  const { t } = useText("chart");
   const frame = useRef<HTMLDivElement>(null);
   const { grid_width: width, grid_height: height } = chart;
 
@@ -76,7 +68,7 @@ function CloseUp({ chart }: { chart: Chart }) {
     <div
       ref={frame}
       role="region"
-      aria-label={TEXT.zoomTitle}
+      aria-label={t("zoomTitle")}
       tabIndex={0}
       className="h-72 overflow-auto rounded-lg border border-indigo/20 bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
     >
@@ -84,8 +76,8 @@ function CloseUp({ chart }: { chart: Chart }) {
       <div style={{ width: width * KNOT_PX + 1 }}>
         <ChartImage
           src={chart.chart_url}
-          alt={TEXT.zoomAlt}
-          errorMessage={TEXT.zoomFailed}
+          alt={t("zoomAlt")}
+          errorMessage={t("zoomFailed")}
           width={width * KNOT_PX + 1}
           height={height * KNOT_PX + 1}
         />

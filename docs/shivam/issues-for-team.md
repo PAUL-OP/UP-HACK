@@ -1,5 +1,21 @@
 # Issues for the team, from Shivam
 
+## 31 December 2026: the marketplace branch `shivam/marketplace`
+
+Built after Arihant and Pranjal agreed. It is separate from pull request 8 and changes nothing on
+the submission branch. How it works: `marketplace-plan.md`.
+
+- **Pranjal:** please review `database/002_marketplace.sql` and run it on a **new, empty** Supabase
+  project first. Steps: `marketplace-setup.md`. Important: it switches on row level security for
+  `orders`, so `SUPABASE_KEY` on Render must be the service_role key. I changed your
+  `orders/store.py`: the open demo never returns an order that has an owner.
+- **Arihant:** your three patches are applied on this branch. I also changed `app/page.tsx` (a
+  link) and `app/request/page.tsx` (choosing an artisan), and added `app/market/` and
+  `app/account/`. Vercel needs two settings when accounts are switched on.
+- **Lakshya (not asked yet, nothing of yours changed):** accepted marketplace orders are not in
+  the group wool buying. `GET /api/wool-pool` is open to everybody, so it needs a decision
+  first: may total wool from private orders be shown, and to whom?
+
 ## 31 December 2026: open now
 
 **Arihant**

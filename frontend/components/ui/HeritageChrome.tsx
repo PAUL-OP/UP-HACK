@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, ClipboardList, Store } from "lucide-react";
+import { MARKET_ON } from "@/lib/market-on";
 import { cn } from "@/lib/utils";
+import { Logo } from "./Logo";
 import { SampleBadge } from "./SampleBadge";
+import { LanguageButton, useText } from "@/components/voice/language";
 
 /** Tiny 8-petal folk marigold/lotus glyph used in marquee & accents */
 export function LotusGlyph({
@@ -140,54 +143,6 @@ export function RugFringe({ className }: { className?: string }) {
   );
 }
 
-/** Top marigold announcement ribbon */
-export function BazaarMarquee() {
-  const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
-  const items = isMock
-    ? [
-        "Sample data — preview mode",
-        "Uttar Pradesh Handloom Heritage",
-        "Bhadohi & Mirzapur Craft",
-        "Code-computed knot charts",
-      ]
-    : [
-        "Uttar Pradesh Handloom Heritage",
-        "Photo to handwoven carpet",
-        "Direct with local karigars",
-        "True knot charts & wool estimates",
-      ];
-
-  const row = (prefix: string) => (
-    <div className="flex items-center shrink-0">
-      {items.map((text, idx) => (
-        <span
-          key={`${prefix}-${idx}`}
-          className="inline-flex items-center gap-4 px-4 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-indigo whitespace-nowrap"
-        >
-          <span>{text}</span>
-          <LotusGlyph
-            className="w-3.5 h-3.5"
-            color={idx % 2 === 0 ? "#C83E2B" : "#1E8C7F"}
-          />
-        </span>
-      ))}
-    </div>
-  );
-
-  return (
-    <div
-      role="region"
-      aria-label="Heritage banner"
-      className="w-full h-7 bg-marigold border-b border-marigold-dark/40 overflow-hidden flex items-center select-none"
-    >
-      <div className="animate-marquee">
-        {row("a")}
-        {row("b")}
-      </div>
-    </div>
-  );
-}
-
 export interface HeritageHeaderProps {
   onBack?: () => void;
   backLabel?: string;
@@ -195,87 +150,97 @@ export interface HeritageHeaderProps {
   rightSlot?: React.ReactNode;
 }
 
-/** Clean ivory editorial header with lotus-accented wordmark (inspired by 1.jpeg & 4.jpeg) */
+/** One soft row of small arches, the only touch of the haveli on the inside pages. */
+export function ArchEdge() {
+  return (
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-2.5 w-full" height="10">
+      <defs>
+        <pattern id="arch-edge" width="28" height="10" patternUnits="userSpaceOnUse">
+          <path d="M0 0H28Q28 8 14 8.5Q0 8 0 0Z" fill="#1C1F4A" />
+          <path d="M28 0Q28 8 14 8.5Q0 8 0 0" fill="none" stroke="#D9A21B" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="10" fill="url(#arch-edge)" />
+    </svg>
+  );
+}
+
+export const HEADER_LINK =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-ivory hover:bg-ivory/12 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold";
+
+/** Thin indigo header with the logo. */
 export function HeritageHeader({
   onBack,
-  backLabel = "Back",
+  backLabel,
   showSampleBadge = true,
   rightSlot,
 }: HeritageHeaderProps) {
+  const { t: c } = useText("common");
   const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 
   return (
-    <header className="sticky top-0 z-30 bg-ivory/90 backdrop-blur-md border-b border-sand-border">
-      <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-2">
-        <div className="min-w-[72px] flex items-center">
-          {onBack ? (
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label={backLabel}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 -ml-2 rounded-lg text-sm font-semibold text-indigo hover:bg-sand-wash/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
-            >
-              <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
-              <span className="hidden sm:inline">{backLabel}</span>
+    <header className="sticky top-0 z-30 bg-indigo">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1 px-2 sm:px-6 lg:px-0">
+        <div className="flex items-center gap-1 sm:gap-2">
+          {onBack && (
+            <button type="button" onClick={onBack} aria-label={backLabel ?? c("back")} className={HEADER_LINK}>
+              <ArrowLeft className="w-5 h-5" strokeWidth={2.2} />
+              <span className="hidden sm:inline">{backLabel ?? c("back")}</span>
             </button>
-          ) : (
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta">
-              ODOP · UP
-            </span>
           )}
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-lg px-1 sm:px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold">
+            <Logo onDark className="text-xl min-[360px]:text-2xl" />
+          </Link>
         </div>
 
-        <Link
-          href="/"
-          className="group inline-flex flex-col items-center leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg px-2 py-1"
-        >
-          <span className="relative font-display font-bold text-xl tracking-[0.06em] text-indigo">
-            KALA
-            <span className="text-terracotta italic font-semibold tracking-normal">
-              Setu
-            </span>
-            <span
-              aria-hidden="true"
-              className="absolute -top-0.5 right-0 w-1.5 h-1.5 rounded-full bg-rani transition-transform duration-300 group-hover:scale-125"
-            />
-          </span>
-          <span className="text-[8px] font-bold uppercase tracking-[0.22em] text-indigo-muted mt-0.5">
-            Kala · Karigar · Carpet
-          </span>
-        </Link>
-
-        <div className="min-w-[72px] flex items-center justify-end">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {/* No room on a phone: there it is in the footer. */}
+          {MARKET_ON && (
+            <Link href="/market" className={cn(HEADER_LINK, "hidden md:inline-flex")}>
+              <Store className="w-5 h-5" strokeWidth={2.1} />
+              {c("market")}
+            </Link>
+          )}
+          <Link
+            href="/orders"
+            aria-label={c("myOrders")}
+            title={c("myOrders")}
+            className={cn(HEADER_LINK, "hidden min-[350px]:inline-flex")}
+          >
+            <ClipboardList className="w-5 h-5" strokeWidth={2.1} />
+            <span className="hidden sm:inline">{c("myOrders")}</span>
+          </Link>
+          <LanguageButton />
           {rightSlot ?? ((showSampleBadge && isMock) ? <SampleBadge /> : (
-            <Link
-              href="/artisan"
-              className="text-[11px] font-bold text-indigo hover:text-terracotta font-body-hindi transition-colors px-2 py-1 rounded-lg hover:bg-sand-wash/70 whitespace-nowrap"
-            >
-              कारीगर
+            <Link href="/artisan" className={cn(HEADER_LINK, "px-1.5 text-xs sm:px-2 sm:text-sm")}>
+              {c("artisanShort")}
             </Link>
           ))}
         </div>
       </div>
+      <ArchEdge />
     </header>
   );
 }
 
 const JOURNEY_STEPS = [
-  { key: "upload", label: "Upload" },
-  { key: "design", label: "Design" },
-  { key: "order", label: "Order" },
-  { key: "passport", label: "Passport" },
+  { key: "upload", label: "stepUpload" },
+  { key: "design", label: "stepDesign" },
+  { key: "order", label: "stepOrder" },
+  { key: "passport", label: "stepPassport" },
 ] as const;
 
 export type JourneyStep = (typeof JOURNEY_STEPS)[number]["key"];
 
 /** Compact woven-thread 4-step journey bar for customer pages */
 export function JourneyStepper({ current }: { current: JourneyStep }) {
+  const { t: c } = useText("common");
   const currentIdx = JOURNEY_STEPS.findIndex((s) => s.key === current);
 
   return (
     <nav
-      aria-label="Order journey"
-      className="w-full max-w-md mx-auto px-4 pt-4 pb-1"
+      aria-label={c("journey")}
+      className="w-full max-w-md lg:max-w-2xl mx-auto px-4 pt-6 pb-1"
     >
       <ol className="flex items-center justify-between gap-1">
         {JOURNEY_STEPS.map((step, idx) => {
@@ -320,7 +285,7 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
                       : "text-indigo-muted"
                   )}
                 >
-                  {step.label}
+                  {c(step.label)}
                 </span>
               </div>
               {idx < JOURNEY_STEPS.length - 1 && (
@@ -342,29 +307,49 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
 
 /** Subtle heritage footer with UP textile note & artisan portal shortcut */
 export function HeritageFooter() {
+  const { t: c } = useText("common");
   return (
     <footer className="mt-auto border-t border-sand-border/80 bg-ivory/60">
       <div className="max-w-md mx-auto px-4 py-5 flex flex-col items-center gap-2 text-center">
+        <Logo />
         <div className="flex items-center gap-2 text-xs font-semibold text-indigo-muted">
           <LotusGlyph className="w-3.5 h-3.5" color="#D95B32" />
-          <span>Crafted for Uttar Pradesh&apos;s weaving heritage</span>
+          <span>{c("footerNote")}</span>
           <LotusGlyph className="w-3.5 h-3.5" color="#1E8C7F" />
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-semibold">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 text-sm font-semibold">
           <Link
-            href="/"
-            className="text-indigo-muted hover:text-terracotta transition-colors"
+            href="/create"
+            className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors"
           >
-            Start new design
+            {c("newDesign")}
+          </Link>
+          <span className="text-sand-line" aria-hidden="true">•</span>
+          <Link
+            href="/orders"
+            className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors"
+          >
+            {c("myOrders")}
           </Link>
           <span className="text-sand-line" aria-hidden="true">•</span>
           <Link
             href="/artisan"
-            className="text-indigo hover:text-terracotta font-body-hindi transition-colors"
+            className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors"
           >
-            कारीगर पोर्टल (Artisan)
+            {c("artisanPortal")}
           </Link>
         </div>
+        {MARKET_ON && (
+          <div className="flex items-center justify-center gap-x-2 text-sm font-semibold">
+            <Link href="/market" className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors">
+              {c("market")}
+            </Link>
+            <span className="text-sand-line" aria-hidden="true">•</span>
+            <Link href="/account" className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors">
+              {c("account")}
+            </Link>
+          </div>
+        )}
       </div>
     </footer>
   );

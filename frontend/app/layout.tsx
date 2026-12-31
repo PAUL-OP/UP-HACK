@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
 import { OrderProvider } from "@/lib/order-context";
 import "./globals.css";
@@ -25,9 +25,13 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
-  title: "KALASetu — Handwoven Carpet Designs from Your Motifs",
+  title: "KALASetu: your inspiration, made by UP's artisans",
   description:
-    "Turn a photo of a temple carving, block print, or motif into a weave-ready carpet chart with local Uttar Pradesh artisans.",
+    "Share a photo that inspires you and have it made by an Uttar Pradesh artisan. Carpets are the first craft available.",
+};
+
+export const viewport: Viewport = {
+  colorScheme: "only light",
 };
 
 export default function RootLayout({

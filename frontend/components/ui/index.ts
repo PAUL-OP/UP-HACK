@@ -1,6 +1,8 @@
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 
+export { Logo } from "./Logo";
+
 export { Card } from "./Card";
 export type { CardProps } from "./Card";
 
@@ -19,11 +21,13 @@ export type { ErrorBoxProps } from "./ErrorBox";
 export { Skeleton } from "./Skeleton";
 export type { SkeletonProps } from "./Skeleton";
 
+export { WeavingLoader } from "./WeavingLoader";
+
 export { FolkDivider } from "./FolkDivider";
 export type { FolkDividerProps } from "./FolkDivider";
 
 export {
-  BazaarMarquee,
+  ArchEdge,
   HeritageHeader,
   HeritageFooter,
   JourneyStepper,
