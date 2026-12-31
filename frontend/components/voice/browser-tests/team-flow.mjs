@@ -17,6 +17,7 @@ const API = process.env.API_URL || "http://localhost:8001";
 const photo = process.argv[2];
 const folder = process.env.OUT_DIR || mkdtempSync(join(tmpdir(), "kalasetu-flow-"));
 mkdirSync(folder, { recursive: true });
+const PROFILE = { name: "जाँच कारीगर", place: "भदोही", experience_years: 15 };
 const SAY = "पंद्रह हज़ार रुपये, बीस दिन";
 
 let failed = 0;
@@ -55,6 +56,50 @@ const shot = async (page, name) => {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   if (wide) report(false, `${name}: scrolls sideways on a phone`);
 };
+/** Customer page in both languages at five widths (needs docs/shivam/customer-language.patch). */
+const bilingual = async (page, name) => {
+  const hindi = page.getByRole("button", { name: "हिन्दी" });
+  if (!(await hindi.count())) return report(false, `${name}: Hindi and English`, "no language switch on this page yet");
+  const wrong = [];
+  for (const [button, lang] of [["हिन्दी", "hi"], ["English", "en"]]) {
+    await page.getByRole("button", { name: button, exact: true }).click();
+    await page.waitForFunction((l) => document.documentElement.lang === l, lang);
+    for (const width of [320, 360, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 740 });
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      const cut = await page.evaluate(() => { // outside the screen, or on top of each other
+        const boxes = [...document.querySelectorAll("header a, header button")].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+        return boxes.some((a, i) => a.left < 0 || a.right > innerWidth + 1 || boxes.slice(i + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1));
+      });
+      const cutText = await page.evaluate(() => (() => { // text past the screen or past its card: the page may cut it off, so scrollWidth does not show it
+        const past = (r, edge) => r.width > 1 && (r.right > edge.right + 1 || r.left < edge.left - 1);
+        for (const e of document.querySelectorAll("main *")) {
+          if (e.closest(".sr-only, [aria-hidden=true]")) continue;
+          const box = e.getBoundingClientRect();
+          if (e.matches("button, a, input, textarea") && past(box, { left: 0, right: innerWidth })) return e.name || e.textContent.trim().slice(0, 40);
+          for (const node of e.childNodes) {
+            if (node.nodeType !== 3 || !node.data.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const text = range.getBoundingClientRect();
+            let card = e;
+            while (card !== document.body && getComputedStyle(card).borderRightWidth === "0px") card = card.parentElement;
+            if (past(text, { left: 0, right: innerWidth }) || past(text, card.getBoundingClientRect())) return node.data.trim().slice(0, 40);
+          }
+        }
+        return "";
+      })());
+      if (over > 0 || cut || cutText) wrong.push(`${lang} at ${width} ${cutText}`);
+    }
+    await page.setViewportSize(phone.viewport);
+    const text = (await page.innerText("main")).replace(/KALASetu|QR|JPG|PNG|MB|Asha Verma|Lucknow|#?[0-9A-F]{6,8}\b/g, "");
+    const left = text.match(lang === "hi" ? /[A-Za-z]{2,}[^\n]*/g : /[\u0900-\u097f]+/g) ?? [];
+    const names = (word) => lang === "en" && [PROFILE.name, PROFILE.place].join(" ").includes(word);
+    if (left.some((word) => !names(word))) wrong.push(`${lang}: ${left.slice(0, 4).join(" | ")}`);
+    await page.screenshot({ path: join(folder, `${name}-${lang}.png`), fullPage: true });
+  }
+  report(wrong.length === 0, `${name}: Hindi and English, 320 to 1280 px`, wrong.join("; "));
+};
 /** Every picture on the page that did not load. */
 const broken = (page) => page.evaluate(() =>
   [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute("src")));
@@ -62,6 +107,7 @@ const broken = (page) => page.evaluate(() =>
 try {
   await customer.goto(APP);
   await shot(customer, "01-upload");
+  await bilingual(customer, "01-upload");
   await customer.setInputFiles("#motif-upload", photo);
   const motifReply = customer.waitForResponse((r) => r.url().endsWith("/api/motif"), { timeout: 100_000 });
   await customer.getByRole("button", { name: "Find Motif" }).click();
@@ -72,6 +118,7 @@ try {
   await customer.waitForURL("**/design");
   await customer.waitForTimeout(1500);
   await shot(customer, "03-design");
+  await bilingual(customer, "03-design");
   const missing = await broken(customer);
   report(missing.length === 0, "3 the customer sees the motif", missing.length ? `picture does not load: ${missing}` : "");
   const chartReply = customer.waitForResponse((r) => r.url().endsWith("/api/chart"), { timeout: 40_000 });
@@ -86,12 +133,19 @@ try {
 
   await customer.waitForURL("**/request");
   await customer.waitForTimeout(800);
-  const link = await customer.getByRole("link", { name: "/preview" }).getAttribute("href");
+  const link = await customer.getByRole("link", { name: "Open full chart" }).getAttribute("href");
   const opened = await fetch(new URL(link, APP)).then((r) => r.status);
-  report(opened === 200, "5b the customer can open the carpet picture", `link answers ${opened}`);
+  report(opened === 200, "5b the customer can open the full chart", `link answers ${opened}`);
   await customer.fill("#budget", "18000");
   await customer.fill("#deadline", "30");
+  const asksWho = (await customer.locator("#customer-name").count()) > 0; // docs/shivam/customer-order.patch
+  report(asksWho, "5c the customer gives a name and city", asksWho ? "" : "no fields on the page yet");
+  if (asksWho) {
+    await customer.fill("#customer-name", "Asha Verma");
+    await customer.fill("#customer-city", "Lucknow");
+  }
   await shot(customer, "06-request");
+  await bilingual(customer, "06-request");
   const orderReply = customer.waitForResponse((r) => r.url().endsWith("/api/orders"));
   await customer.getByRole("button", { name: "Request Quote" }).click();
   const { id } = await (await orderReply).json();
@@ -110,11 +164,24 @@ try {
   report(true, "7 the artisan sees this request");
   const seen = await order(id);
   report(Boolean(seen.chart), "7b with carpet size, knots and wool", seen.chart ? "" : "chart is null in the order");
+  if (asksWho) {
+    assert.deepEqual(seen.customer, { name: "Asha Verma", city: "Lucknow" });
+    await artisan.getByText("Asha Verma, Lucknow").filter({ visible: true }).first().waitFor();
+    report(true, "7c the artisan sees the customer's name and city");
+  }
   await artisan.getByRole("button", { name: "सुनें" }).click();
   await artisan.getByRole("button", { name: "बंद करें" }).waitFor();
   report(true, "8 the request is read aloud in Hindi");
   await shot(artisan, "08-artisan-request");
   await artisan.getByRole("link", { name: "अपना दाम बताएँ" }).click();
+  await artisan.getByRole("link", { name: "अपना नाम बताएँ" }).click(); // the first quote asks for the profile
+  for (const [field, text] of [["name", PROFILE.name], ["place", PROFILE.place], ["years", String(PROFILE.experience_years)]]) {
+    await artisan.fill(`[name=${field}]`, text);
+    await artisan.getByRole("button", { name: "आगे" }).click();
+  }
+  await artisan.getByRole("button", { name: "हाँ" }).click();
+  await artisan.waitForURL("**/quote");
+  report(true, "8b the profile is asked before the first quote");
   const heardReply = artisan.waitForResponse((r) => r.url().endsWith("/api/voice/quote"), { timeout: 40_000 });
   await artisan.getByRole("button", { name: "बोलने के लिए दबाएँ" }).click();
   await artisan.waitForTimeout(4500);
@@ -126,24 +193,50 @@ try {
   await shot(artisan, "10-confirm");
   await artisan.getByRole("button", { name: "हाँ" }).click();
   await artisan.getByText("दाम भेज दिया!").waitFor();
-  assert.deepEqual((await order(id)).quote, { price_inr: 15000, days: 20 });
+  const sent = (await order(id)).quote;
+  assert.deepEqual([sent.price_inr, sent.days], [15000, 20]);
+  assert.deepEqual(sent.artisan, PROFILE);
   report(true, "10 quote confirmed and saved on the same order");
 
   await customer.getByText("Quote Received").waitFor();
   await customer.getByText("₹15,000").first().waitFor();
   await shot(customer, "11-quote");
+  await bilingual(customer, "11-quote");
   report(true, "11 the customer sees the quote");
+  const showsWho = () => customer.getByText(PROFILE.name).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+  report(await showsWho(), "11b and who gave it");
   await customer.getByRole("button", { name: "Accept" }).click();
   await customer.waitForURL(`**/accept/${id}`);
-  await customer.getByRole("button", { name: "हाँ (Accept)" }).click();
+  await customer.getByRole("button", { name: /हाँ \(Accept\)|Yes, I accept/ }).click();
   await shot(customer, "12-accept");
-  await customer.getByRole("button", { name: "हाँ, स्वीकार करें" }).click();
+  await bilingual(customer, "12-accept");
+  await customer.getByRole("button", { name: /हाँ, स्वीकार करें|Yes, accept/ }).click();
   await customer.waitForURL(`**/passport/${id}`);
   report((await order(id)).status === "accepted", "12 the customer accepts");
   await customer.getByAltText("Order verification QR code").waitFor();
   await customer.waitForTimeout(1000);
   await shot(customer, "13-passport");
+  await bilingual(customer, "13-passport");
+  report(await showsWho(), "13a the passport names the artisan");
   report((await broken(customer)).length === 0, "13 QR passport page", `/passport/${id}`);
+
+  const again = customer.getByRole("button", { name: "Order this design again" }); // customer-reorder.patch
+  if (await again.count()) {
+    await again.click();
+    await customer.waitForURL("**/request");
+    await customer.fill("#budget", "21000");
+    await customer.fill("#deadline", "45");
+    await customer.fill("#customer-name", "Asha Verma");
+    await customer.fill("#customer-city", "Lucknow");
+    const nextReply = customer.waitForResponse((r) => r.url().endsWith("/api/orders"));
+    await customer.getByRole("button", { name: "Request Quote" }).click();
+    const next = await (await nextReply).json();
+    const old = await order(id);
+    report(next.id !== id && next.chart_id === old.chart_id && next.status === "requested" && old.status === "accepted" && old.budget_inr === 18000,
+      "14 order again: a new order, the old one is unchanged", next.id);
+  } else {
+    report(false, "14 order again", "no button on the passport yet");
+  }
 
   const visitor = await (await launch()).newPage(phone);
   await visitor.goto(`${APP}/passport/${id}`);

@@ -4,8 +4,8 @@ Real screens and the real backend, in Chrome at phone and desktop size.
 
 | Command | Speech | What it shows |
 |---|---|---|
-| `node run.mjs` | A stand-in for Sarvam that returns fixed text | The screens and the order flow work (28 tests) |
-| `node run.mjs --live` | Real Sarvam, synthetic speech | Recording, Sarvam, parser, confirm and orders work together (2 tests). Sarvam can mishear, so read a failure before blaming the code |
+| `node run.mjs` | A stand-in for Sarvam that returns fixed text | The screens and the order flow work (41 tests) |
+| `node run.mjs --live` | Real Sarvam, synthetic speech | Recording, Sarvam, parser, confirm, orders and profile work together (3 tests). Sarvam can mishear, so read a failure before blaming the code |
 | `node team-flow.mjs photo.jpg` | Real Sarvam, synthetic speech | The whole flow on the **running** app: customer, artisan, customer |
 | `node run.mjs --live --serve` | Real Sarvam, your own voice | For trying it by hand. See `docs/shivam/testing.md` |
 

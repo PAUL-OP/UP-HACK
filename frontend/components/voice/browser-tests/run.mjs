@@ -73,11 +73,13 @@ if (!existsSync(installed) || readFileSync(installed, "utf8") !== lock) {
 const next = [join(app, "node_modules/next/dist/bin/next")];
 const builds = {
   real: { DIST: ".next-real", NEXT_PUBLIC_API_URL: `http://localhost:${PORT.backend}` },
-  sample: { DIST: ".next-sample", NEXT_PUBLIC_USE_MOCKS: "true" },
+  ...(live ? {} : { sample: { DIST: ".next-sample", NEXT_PUBLIC_USE_MOCKS: "true" } }), // no live test uses it
 };
 if (!process.argv.includes("--no-build")) {
   for (const env of Object.values(builds)) {
-    must(process.execPath, [...next, "build"], { cwd: app, env: { ...process.env, ...env } }); // includes the type check
+    const build = [process.execPath, [...next, "build"], { cwd: app, env: { ...process.env, ...env } }]; // includes the type check
+    // Google Fonts sometimes sends an address Next.js cannot read, so try once more.
+    if (spawnSync(build[0], build[1], { stdio: "inherit", ...build[2] }).status !== 0) must(...build);
   }
 }
 
@@ -133,7 +135,7 @@ if live:
     from dotenv import load_dotenv
     load_dotenv(sys.argv[3])
 from app.config import settings
-settings.supabase_url = settings.supabase_key = ""
+settings.supabase_url = settings.supabase_key = settings.gemini_api_key = ""
 from app.voice import sarvam
 if live and not settings.sarvam_api_key:
     sys.exit("NOT TESTED: SARVAM_API_KEY is empty in backend/.env")
@@ -141,7 +143,11 @@ if not live:
     settings.sarvam_api_key = "test"
     sarvam.BASE_URL = "http://127.0.0.1:${PORT.sarvam}"
 from app.orders import store
-store.DATA_FILE = pathlib.Path(sys.argv[2]) / "orders.json"
+data = pathlib.Path(sys.argv[2])
+store.DATA_FILE = data / "orders.json"
+from app.chart import storage as charts
+from app.motif import storage as motifs
+charts.DATA_DIR, motifs.DATA_DIR = data / "charts", data / "motifs"
 import uvicorn
 from app.main import app
 uvicorn.run(app, port=${PORT.backend}, log_level="warning")
@@ -154,7 +160,7 @@ const running = [
   spawn(python, ["-c", startBackend, backend, data, join(frontend, "../backend/.env"), ...process.argv.slice(2)], {
     stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, FRONTEND_URL: `http://localhost:${PORT.real}` },
   }),
-  ...["real", "sample"].map((name) => spawn(process.execPath, [...next, "start", "-p", String(PORT[name])], {
+  ...Object.keys(builds).map((name) => spawn(process.execPath, [...next, "start", "-p", String(PORT[name])], {
     cwd: app, stdio: "ignore", env: { ...process.env, ...builds[name] },
   })),
 ];
@@ -188,16 +194,26 @@ async function ready(url) {
 }
 await Promise.all([
   ready(`http://localhost:${PORT.backend}/health`), ready(`http://localhost:${PORT.real}/artisan`),
-  ready(`http://localhost:${PORT.sample}/artisan`),
+  ...(live ? [] : [ready(`http://localhost:${PORT.sample}/artisan`)]),
 ]);
 
 // ---------- 4. the tests, or a running app ----------
 
+// Orders need a real chart. This one is made from a motif in the repo.
+const photo = new FormData();
+photo.append("image", new Blob([readFileSync(join(backend, "app/motif/saved/red_medallion.png"))]), "motif.png");
+const api = (path, init) => fetch(`http://localhost:${PORT.backend}/api/${path}`, { method: "POST", ...init }).then((r) => r.json());
+const asJson = (body) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const { design_id } = await api("motif", { body: photo });
+const { chart_id } = await api("chart", asJson({ design_id, width_ft: 5, length_ft: 7, knots_per_inch: 8, max_colours: 5 }));
+if (!chart_id) {
+  console.error("Stopped: the backend made no chart.");
+  stop();
+  process.exit(1);
+}
+
 if (process.argv.includes("--serve")) {
-  const order = { chart_id: "test", budget_inr: 18000, deadline_days: 30 };
-  await fetch(`http://localhost:${PORT.backend}/api/orders`, {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(order),
-  });
+  await api("orders", asJson({ chart_id, budget_inr: 18000, deadline_days: 30 }));
   console.log(`\nOpen http://localhost:${PORT.real}/artisan (one test order, ${live ? "real Sarvam" : "no real speech"}).`);
   console.log("Press Ctrl+C to stop. The test orders are deleted then.");
   await new Promise(() => {});
@@ -205,7 +221,7 @@ if (process.argv.includes("--serve")) {
 
 const file = live ? "live.browser.mjs" : "artisan.browser.mjs";
 cpSync(join(here, file), join(app, file)); // next to its packages
-const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit" });
+const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit", env: { ...process.env, CHART_ID: chart_id } });
 tests.on("exit", (code) => {
   stop();
   process.exit(code ?? 1);

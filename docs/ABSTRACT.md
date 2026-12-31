@@ -89,29 +89,30 @@ saved motif that is marked as saved, the phone's own voice, or typing.
 **Privacy.** API keys stay on our server. Our code does not store voice
 recordings. A recording goes to Sarvam only to be turned into text.
 
-## 5. Where we stand on 30 December 2026
+## 5. Where we stand on 31 December 2026
 
 | Part | State |
 |---|---|
 | Motif from a photo | Built. Tried on five photos with the real Gemini service |
-| Carpet layout | Built and tested with drawn motifs |
-| Knot chart and wool weights | Designed, not finished |
-| Orders | Built. Tested with a local file, not yet with the database |
-| Artisan screens and Hindi voice | Built. Tested in a desktop browser |
-| Customer screens, QR page | Designed, not finished |
-| The whole flow, customer to artisan | Not yet connected |
+| Carpet, knot chart, wool per colour | Built and tested. The wool weight is an estimate |
+| Customer screens, orders, QR page | Built. One order was followed from photo to QR page |
+| Artisan screens and Hindi voice | Built. Tested in a desktop browser at phone size |
+| Artisan profile, by voice or typing | Built and sent with each price. Kept in the artisan's browser. It is not a login and nobody has checked it. Showing it on the customer pages is ready, not yet added |
+| Hindi and English | Built for the artisan pages; ready for the customer pages |
+| Storefront and product catalogue | **Prototype.** Kept only in the artisan's own browser. Customers cannot see it |
+| Group wool buying | Built, with **sample prices that we made up** |
+| Schemes and melas | Built as a list of links to official pages |
 
-**What we checked.** Automatic tests cover the motif, layout, orders and voice
-code and the artisan screens. With the real Sarvam service, computer-made Hindi
-speech went from the microphone step to a saved quote in a desktop browser. One
-team member also spoke seven test sentences, and all seven gave the expected
-result. This shows that the parts work. One speaker is far too few to say how
-well people in general are understood.
+**What we checked.** Automatic tests cover the motif, chart, orders and voice code
+and the artisan screens. With the real Sarvam service, computer-made Hindi speech
+went from the microphone step to a saved quote. One team member also spoke seven
+test sentences, and all seven gave the expected result. This shows that the parts
+work. One speaker is far too few to say how well people in general are understood.
 
 **Limits.** No artisan has tried the app yet. We have not measured different
-speakers, local accents or a room with working looms. Our rules do not know every
-way of saying a price. The wool figure is not validated. There is no login, and
-payments are not part of this version.
+speakers, local accents, phones or a room with working looms. Our rules do not know
+every way of saying a price. The wool figure is not validated. There is no login,
+and payments are not part of this version.
 
 ## 6. Cultural impact we aim for
 
@@ -121,11 +122,14 @@ payments are not part of this version.
   estimate, and set their own price and time.
 - **Customers** would get a design with a meaning, and one clear price.
 
-## 7. Future scope
+## 7. Future scope (planned, not built)
 
-1. Connect all parts and test the voice step on phones with several speakers.
-2. Sit with weavers, measure real wool use and correct the 4 kg figure.
-3. Improve the knot chart and its printed form with their advice.
+1. Test the voice step on phones with several speakers. Sit with weavers, measure
+   real wool use and correct the 4 kg figure.
+2. Artisan accounts. Only then can the storefronts become public, and customers
+   browse them and keep favourite artisans.
+3. Asking for a changed design, progress of the weaving, and reviews tied to a
+   finished order.
 
 ## 8. Credits
 

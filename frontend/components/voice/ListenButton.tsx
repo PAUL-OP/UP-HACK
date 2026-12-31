@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle, Square, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "./language";
@@ -42,6 +43,7 @@ export function ListenButton({ text, disabled = false }: { text: string; disable
 
   const busy = state === "loading" || state === "playing";
   const label = state === "loading" ? "listenLoading" : state === "playing" ? "listenStop" : "listen";
+  const Icon = state === "loading" ? LoaderCircle : state === "playing" ? Square : Volume2;
   return (
     <div>
       <button
@@ -52,7 +54,7 @@ export function ListenButton({ text, disabled = false }: { text: string; disable
           busy ? "bg-[var(--color-terracotta-dark)] text-white" : "bg-ivory text-[var(--color-terracotta-dark)]"
         }`}
       >
-        <span aria-hidden="true">{state === "playing" ? "⏹" : "🔊"}</span>
+        <Icon aria-hidden="true" className={`size-6 ${state === "loading" ? "animate-spin" : ""}`} />
         {t(label)}
       </button>
       {state === "failed" && (

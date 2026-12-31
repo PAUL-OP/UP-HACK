@@ -5,11 +5,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import * as quote from "./quote.ts";
+import { MAX_PRODUCTS, readNote, readPrice, readProducts, readShop, readSize } from "./shop.ts";
 
-const { MAX_DAYS, MAX_PRICE_INR, MIN_PRICE_INR, fill, formatNumber, isConfirmed, mergeDraft, readTypedNumber, whatToAsk } = quote;
+const { MAX_DAYS, MAX_PRICE_INR, MIN_PRICE_INR, fill, formatNumber, isConfirmed, mergeDraft, readProfile, readText, readTypedNumber, readYears, whatToAsk } = quote;
 
 const load = (name) =>
-  JSON.parse(readFileSync(new URL(`../../messages/${name}.json`, import.meta.url), "utf8")).artisan;
+  JSON.parse(readFileSync(new URL(`../../messages/${name}.json`, import.meta.url), "utf8"));
 
 test("we ask only for what is missing", () => {
   assert.equal(whatToAsk({ price: null, days: null }), "both");
@@ -69,6 +70,54 @@ test("typed numbers", () => {
   assert.equal(readTypedNumber("731", 1, MAX_DAYS), null);
 });
 
+test("a name or place has letters and no numbers", () => {
+  assert.equal(readText("  रामलाल   यादव "), "रामलाल यादव");
+  assert.equal(readText("Sant Kabir Nagar, U.P."), "Sant Kabir Nagar, U.P.");
+  assert.equal(readText("अ".repeat(80)), "अ".repeat(80));
+  for (const text of ["", "   ", "अ".repeat(81), "Ram 9876543210", "मकान १२"]) assert.equal(readText(text), null, text);
+});
+
+test("years of experience are whole and from 0 to 80", () => {
+  for (const [text, years] of [["0", 0], ["15", 15], ["१५", 15], ["80", 80]]) assert.equal(readYears(text), years);
+  for (const text of ["", "-1", "81", "2.5", "पंद्रह", "1e1"]) assert.equal(readYears(text), null, text);
+});
+
+test("a damaged saved profile counts as no profile", () => {
+  const good = { name: "रामलाल", place: "भदोही", experience_years: 15 };
+  assert.deepEqual(readProfile(JSON.stringify({ ...good, phone: "98765" })), good); // nothing else is kept
+  for (const raw of ["", "{", "null", "[]", "5", JSON.stringify({ ...good, name: "" }), JSON.stringify({ ...good, place: 5 }),
+    JSON.stringify({ ...good, experience_years: -1 }), JSON.stringify({ ...good, experience_years: "15" })]) {
+    assert.equal(readProfile(raw), null, raw);
+  }
+});
+
+test("texts for the storefront: no phone numbers, not too long", () => {
+  assert.equal(readNote("  मेरे पिता   से सीखा "), "मेरे पिता से सीखा");
+  assert.equal(readNote(""), "");
+  assert.equal(readNote("5 रंग, 20 दिन, 2026"), "5 रंग, 20 दिन, 2026");
+  for (const text of ["क".repeat(301), "98765 43210", "९८७६५४३२१०", "987-654-3210"]) assert.equal(readNote(text), null, text);
+});
+
+test("size and price of a product can be empty, but not wrong", () => {
+  assert.deepEqual(readSize("", ""), [null, null]);
+  assert.deepEqual(readSize("5", "७"), [5, 7]);
+  for (const [w, l] of [["5", ""], ["", "7"], ["0", "7"], ["5", "51"], ["x", "7"]]) assert.equal(readSize(w, l), undefined);
+  assert.equal(readPrice(""), null);
+  assert.equal(readPrice("15000"), 15000);
+  for (const text of ["5", "-1", "abc"]) assert.equal(readPrice(text), undefined);
+});
+
+test("a damaged storefront or product does not break the page", () => {
+  assert.equal(readShop("{"), null);
+  assert.equal(readShop("[]"), null);
+  assert.deepEqual(readShop(JSON.stringify({ craft: "x", story: 5, photo: "javascript:alert(1)", custom: "yes", phone: "1" })),
+    { craft: "other", story: "", photo: null, custom: false, workshop: false, apprentice: false });
+  assert.equal(readProducts("null"), null);
+  const good = { id: "a", name: "कालीन", text: "", craft: "knotted", material: "wool", width_ft: 5, length_ft: 7, price_inr: 15000, custom: true, past: false, photo: null };
+  assert.deepEqual(readProducts(JSON.stringify([good, null, { id: "b" }, 7])), [good]);
+  assert.equal(readProducts(JSON.stringify(Array(40).fill(good))).length, MAX_PRODUCTS);
+});
+
 test("numbers use Indian commas", () => {
   assert.equal(formatNumber(150000), "1,50,000");
   assert.equal(formatNumber(3.25), "3.3");
@@ -84,9 +133,13 @@ test("Hindi and English have the same messages with the same values", () => {
   const en = load("en");
   assert.deepEqual(Object.keys(hi).sort(), Object.keys(en).sort());
   const names = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
-  for (const key of Object.keys(hi)) {
-    assert.ok(hi[key].trim() && en[key].trim(), key);
-    assert.deepEqual(names(hi[key]), names(en[key]), key);
+  for (const section of Object.keys(hi)) {
+    assert.deepEqual(Object.keys(hi[section]).sort(), Object.keys(en[section]).sort(), section);
+    for (const key of Object.keys(hi[section])) {
+      const [a, b] = [hi[section][key], en[section][key]];
+      assert.ok(a.trim() && b.trim(), `${section}.${key}`);
+      assert.deepEqual(names(a), names(b), `${section}.${key}`);
+    }
   }
 });
 
@@ -95,7 +148,7 @@ test("Hindi and English have the same messages with the same values", () => {
 const sourceFiles = ["../../app/artisan/", "./"].flatMap((folder) => {
   const base = new URL(folder, import.meta.url);
   return readdirSync(base, { recursive: true })
-    .filter((name) => /\.tsx?$/.test(name) && !name.includes("browser-tests"))
+    .filter((name) => /\.tsx?$/.test(name) && !/browser-tests|^(wool|opportunities)/.test(name)) // teammates' pages
     .map((name) => ({ name, text: readFileSync(new URL(name.replaceAll("\\", "/"), base), "utf8") }));
 });
 // Comments may use Hindi examples; the screen never shows them.
@@ -145,15 +198,18 @@ test("the scan finds text that is written in the code", () => {
 
 test("every message is used", () => {
   const code = sourceFiles.map((file) => withoutComments(file.text).replace(/name="\w+"/g, "")).join("\n");
-  assert.deepEqual(Object.keys(load("hi")).filter((key) => !code.includes(`"${key}"`)), []);
+  assert.deepEqual(Object.keys(load("hi").artisan).filter((key) => !code.includes(`"${key}"`)), []);
 });
 
 test("each language uses its own script", () => {
   const en = load("en");
   const hi = load("hi");
-  for (const key of Object.keys(en)) {
-    if (key === "switchLanguage" || key === "appName") continue; // a name, and the other language's name
-    assert.doesNotMatch(en[key], /[\u0900-\u097f]/, key);
-    assert.doesNotMatch(hi[key].replace(/\{\w+\}/g, ""), /[A-Za-z]/, key);
+  for (const section of Object.keys(en)) {
+    for (const key of Object.keys(en[section])) {
+      if (["englishShort", "english", "hindi", "appName"].includes(key)) continue; // names, the same in both
+      assert.doesNotMatch(en[section][key], /[\u0900-\u097f]/, `${section}.${key}`);
+      const text = hi[section][key].replace(/\{\w+\}|\b(QR|JPG|PNG|MB)\b/g, "");
+      assert.doesNotMatch(text, /[A-Za-z]/, `${section}.${key}`);
+    }
   }
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { MapPin, Mic } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -7,7 +8,7 @@ import { imageUrl, type Chart, type Order } from "../../../components/voice/arti
 import { useLanguage } from "../../../components/voice/language";
 import { ListenButton } from "../../../components/voice/ListenButton";
 import { formatNumber } from "../../../components/voice/quote";
-import { BackLink, Days, Loading, OrderName, Problem, StatusBadge, useDuration } from "../../../components/voice/ScreenParts";
+import { BackLink, CARD, Days, Loading, MAIN_BUTTON, OrderName, Picture, Problem, StatusBadge, useDuration } from "../../../components/voice/ScreenParts";
 import { useOrder } from "../../../components/voice/useOrder";
 
 function woolKg(chart: Chart): number {
@@ -29,10 +30,11 @@ export default function ArtisanOrderPage() {
 function Detail({ order }: { order: Order }) {
   const { t } = useLanguage();
   const duration = useDuration();
-  const { chart, quote } = order;
+  const { chart, customer, quote } = order;
 
   // Say the same things that are written on the screen.
-  const speech = [t("speechRequest", { budget: order.budget_inr, duration: duration(order.deadline_days) })];
+  const speech = customer ? [t("speechCustomer", { name: customer.name, city: customer.city })] : [];
+  speech.push(t("speechRequest", { budget: order.budget_inr, duration: duration(order.deadline_days) }));
   if (chart?.width_ft && chart.length_ft) {
     speech.push(t("speechSize", { width: formatNumber(chart.width_ft), length: formatNumber(chart.length_ft) }));
   }
@@ -50,6 +52,16 @@ function Detail({ order }: { order: Order }) {
         <StatusBadge status={order.status} />
       </div>
 
+      {customer && (
+        <p className={`flex items-center gap-3 p-4 text-xl ${CARD}`}>
+          <MapPin aria-hidden="true" className="size-6 shrink-0 text-[var(--color-terracotta-dark)]" />
+          <span className="min-w-0 break-words">
+            <span className="text-[var(--color-indigo-muted)]">{t("customer")} </span>
+            <span className="font-bold">{customer.name}, {customer.city}</span>
+          </span>
+        </p>
+      )}
+
       <dl className="grid grid-cols-2 gap-3 text-center">
         <Fact label={t("budget")} value={`₹${formatNumber(order.budget_inr)}`} />
         <Fact label={t("deadline")} value={<Days days={order.deadline_days} />} />
@@ -57,7 +69,7 @@ function Detail({ order }: { order: Order }) {
 
       <ListenButton text={speech.join(" ")} />
 
-      <section className="rounded-2xl border border-sand-wash bg-ivory p-4">
+      <section className={`p-4 ${CARD}`}>
         <h2 className="mb-2 text-xl font-semibold">{t("designTitle")}</h2>
         {chart ? <Design chart={chart} /> : <p className="text-lg">{t("designMissing")}</p>}
       </section>
@@ -69,18 +81,24 @@ function Detail({ order }: { order: Order }) {
             <Fact label={t("price")} value={`₹${formatNumber(quote.price_inr)}`} />
             <Fact label={t("days")} value={<Days days={quote.days} />} />
           </dl>
+          {quote.artisan && (
+            <p className="mt-2 text-lg break-words text-[var(--color-indigo-muted)]">
+              {t("sentAs", { name: quote.artisan.name, place: quote.artisan.place })}
+            </p>
+          )}
         </section>
       )}
 
       {order.status === "accepted" ? (
-        <p className="rounded-2xl bg-green-200 p-4 text-center text-xl font-semibold text-green-950">
+        <p className="rounded-2xl bg-forest p-4 text-center text-xl font-semibold text-white">
           {t("acceptedNote")}
         </p>
       ) : (
         <Link
           href={`/artisan/${encodeURIComponent(order.id)}/quote`}
-          className="flex min-h-16 items-center justify-center rounded-2xl bg-[var(--color-terracotta-dark)] px-4 text-2xl font-bold text-white"
+          className={MAIN_BUTTON}
         >
+          <Mic aria-hidden="true" className="size-6" />
           {t(quote ? "changeQuote" : "giveQuote")}
         </Link>
       )}
@@ -90,7 +108,7 @@ function Detail({ order }: { order: Order }) {
 
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-sand-wash bg-ivory p-4">
+    <div className={`p-4 ${CARD}`}>
       <dt className="text-base text-[var(--color-indigo-muted)]">{label}</dt>
       <dd className="mt-1 text-2xl font-bold break-words">{value}</dd>
     </div>
@@ -102,11 +120,10 @@ function Design({ chart }: { chart: Chart }) {
   return (
     <>
       {chart.preview_url && (
-        // eslint-disable-next-line @next/next/no-img-element -- served by our backend
-        <img
+        <Picture
           src={imageUrl(chart.preview_url)}
           alt={t("designImage")}
-          className="mx-auto mb-4 max-h-96 w-auto max-w-full rounded-lg"
+          className="mx-auto mb-4 max-h-96 min-h-24 w-auto max-w-full min-w-24 rounded-lg"
         />
       )}
       <dl className="flex flex-col gap-2 text-lg">

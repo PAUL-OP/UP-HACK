@@ -1,9 +1,11 @@
 "use client";
 
+import { Keyboard } from "lucide-react";
+
 import { useLanguage } from "./language";
 import { ListenButton } from "./ListenButton";
 import { formatNumber } from "./quote";
-import { Days, useDuration } from "./ScreenParts";
+import { Days, OTHER_BUTTON, useDuration } from "./ScreenParts";
 
 type Props = {
   price: number;
@@ -22,10 +24,10 @@ export function QuoteConfirm({ price, days, sending, onYes, onNo, onCorrect }: P
   return (
     <div className="flex flex-col gap-5">
       <h2 className="text-center text-2xl font-bold">{t("confirmTitle")}</h2>
-      <dl className="rounded-3xl border-2 border-[var(--color-terracotta-dark)] bg-ivory p-5 text-center">
+      <dl className="rounded-3xl border-2 border-[var(--color-terracotta-dark)] bg-ivory p-5 text-center shadow-heritage-lg">
         <dt className="text-xl text-[var(--color-indigo-muted)]">{t("fullPrice")}</dt>
         <dd className="mt-1 text-5xl leading-tight font-extrabold break-words">₹{formatNumber(price)}</dd>
-        <dt className="mt-5 text-xl text-[var(--color-indigo-muted)]">{t("days")}</dt>
+        <dt className="mt-5 border-t border-sand-border pt-4 text-xl text-[var(--color-indigo-muted)]">{t("days")}</dt>
         <dd className="mt-1 text-5xl leading-tight font-extrabold"><Days days={days} /></dd>
       </dl>
       <ListenButton text={t("speechConfirm", { price, duration: duration(days) })} />
@@ -41,9 +43,9 @@ export function QuoteConfirm({ price, days, sending, onYes, onNo, onCorrect }: P
         type="button"
         onClick={onCorrect}
         disabled={sending}
-        className="min-h-14 rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory text-xl font-semibold disabled:opacity-60"
+        className={OTHER_BUTTON}
       >
-        <span aria-hidden="true">⌨️ </span>
+        <Keyboard aria-hidden="true" className="size-6" />
         {t("correctByTyping")}
       </button>
     </div>
