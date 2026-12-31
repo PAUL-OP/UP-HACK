@@ -51,6 +51,7 @@ Do not add these before the 31 December submission.
 - **Frontend:** Next.js (App Router), TypeScript, Tailwind, mobile-first, on Vercel
 - **Backend:** Python 3.11, FastAPI, Pydantic, OpenCV (headless), NumPy, on Render
 - **Database and images:** Supabase (Postgres and Storage)
+- **Accounts (marketplace):** Supabase Auth. Its tables and rules: `database/002_marketplace.sql`
 - **Motif:** Gemini, called from the backend only
 - **Hindi speech:** Sarvam, called from the backend only
 
@@ -152,6 +153,10 @@ GET  /api/wool-pool            ->
 
 POST /api/voice/speak   {text, language} -> audio
 POST /api/voice/quote   audio file -> {transcript, price_inr, days}
+POST /api/voice/answer  audio file, asked_for: "name"|"place"|"years"|"story", language ->
+  {transcript, text | null}
+
+/api/market/...         orders with accounts: docs/shivam/marketplace-api.md
 
 Customer = {name, city}                              # optional, max 80 chars each
 Artisan  = {name, place, experience_years}           # optional, max 80 chars, 0-80 yrs
@@ -160,6 +165,10 @@ Order = {id, chart_id, chart, budget_inr, deadline_days, customer: Customer | nu
          quote: {price_inr, days, artisan: Artisan | null} | null, created_at}
 ```
 *(No phone numbers or addresses in `customer` or `artisan`.)*
+
+**Two kinds of orders:** `/api/orders` is the open demo, without a login. Orders under
+`/api/market` belong to a customer and an artisan with accounts, have more fields and more
+values of `status`, and never appear in `/api/orders` or `/api/wool-pool`.
 
 `background_colour` and `border` are optional. Without them the carpet keeps the
 motif's own background and has a border.
