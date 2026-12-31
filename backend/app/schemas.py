@@ -15,7 +15,8 @@ class MotifResponse(BaseModel):
     motif_name: str
     motif_url: str
     confidence: float
-    source: Literal["live", "saved"]
+    source: Literal["live", "saved", "photo"]
+    box_2d: Optional[list[int]] = None
 
 
 # ---------- Chart ----------
