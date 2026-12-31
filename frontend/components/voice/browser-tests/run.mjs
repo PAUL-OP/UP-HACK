@@ -186,31 +186,34 @@ const running = [
   })),
 ];
 let stopping = false;
-const stop = () => {
+const stop = async () => {
   stopping = true;
   running.forEach((child) => child.kill());
   sarvam.close();
-  stack?.stdin.end();
+  if (stack && stack.exitCode === null) { // wait: Windows ends it together with us, before its database has stopped
+    stack.stdin.end();
+    await Promise.race([new Promise((resolve) => stack.on("exit", resolve)), new Promise((resolve) => setTimeout(resolve, 15_000))]);
+  }
   rmSync(data, { recursive: true, force: true });
 };
 
 for (const child of running) {
-  const ended = () => {
+  const ended = async () => {
     if (stopping) return;
     console.error("Stopped: the backend or a screen server did not start, or ended by itself.");
-    stop();
+    await stop();
     process.exit(1);
   };
   child.on("exit", ended).on("error", ended);
 }
-process.on("SIGINT", () => { stop(); process.exit(130); });
+process.on("SIGINT", async () => { await stop(); process.exit(130); });
 
 async function ready(url) {
   for (let i = 0; i < 80; i++) {
     if (await fetch(url).then((r) => r.ok, () => false)) return;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  stop();
+  await stop();
   console.error(`${url} did not start.`);
   process.exit(1);
 }
@@ -230,7 +233,7 @@ const { design_id } = await api("motif", { body: photo });
 const { chart_id } = await api("chart", asJson({ design_id, width_ft: 5, length_ft: 7, knots_per_inch: 8, max_colours: 5 }));
 if (!chart_id) {
   console.error("Stopped: the backend made no chart.");
-  stop();
+  await stop();
   process.exit(1);
 }
 
@@ -244,7 +247,7 @@ if (process.argv.includes("--serve")) {
 const file = live ? "live.browser.mjs" : market ? "market.browser.mjs" : "artisan.browser.mjs";
 cpSync(join(here, file), join(app, file)); // next to its packages
 const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit", env: { ...process.env, CHART_ID: chart_id, PHOTO: join(backend, "app/motif/saved/red_medallion.png") } });
-tests.on("exit", (code) => {
-  stop();
+tests.on("exit", async (code) => {
+  await stop();
   process.exit(code ?? 1);
 });
