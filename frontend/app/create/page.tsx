@@ -14,6 +14,7 @@ import {
 import { useOrderState } from "@/lib/order-context";
 import { uploadMotif } from "@/lib/api";
 import { MARKET_ON } from "@/lib/market-on";
+import { showFor } from "@/lib/show-for";
 import {
   Button,
   Card,
@@ -82,14 +83,14 @@ export default function UploadPage() {
     setDragOver(false);
   };
 
-  const handleUpload = async (file: File | null = uploadedFile) => {
+  const handleUpload = async (file: File | null = uploadedFile, kind: "sample" | "motif" = isSample ? "sample" : "motif") => {
     if (!file) return;
 
     dispatch({ type: "setLoader", payload: true });
     dispatch({ type: "clearError" });
 
     try {
-      const result = await uploadMotif(file);
+      const result = await showFor(kind, () => uploadMotif(file));
 
       if ("error" in result) {
         dispatch({
@@ -119,7 +120,7 @@ export default function UploadPage() {
       if (!response.ok) throw new Error("sample photo missing");
       const file = new File([await response.blob()], `${name}.jpg`, { type: "image/jpeg" });
       setUploadedFile(file);
-      await handleUpload(file);
+      await handleUpload(file, "sample");
     } catch {
       dispatch({ type: "setError", payload: t("failed") }); // also ends the loading state
     }

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, RefreshCw, Sparkles } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { makeChart } from "@/lib/api";
+import { showFor } from "@/lib/show-for";
 import { imageUrl } from "@/components/chart/ChartImage";
 import {
   Button,
@@ -41,7 +42,7 @@ export default function DesignPage() {
 
     try {
       // Use the API client with mock support
-      const result = await makeChart({
+      const result = await showFor("chart", () => makeChart({
         design_id: motif.design_id,
         width_ft: state.dimensions?.width_ft ?? 5,
         length_ft: state.dimensions?.length_ft ?? 7,
@@ -49,7 +50,7 @@ export default function DesignPage() {
         max_colours: 5,
         background_colour: state.look?.background_colour ?? null,
         border: state.look?.border ?? true,
-      });
+      }));
 
       if ("error" in result) {
         throw new Error(result.error || "Failed to generate chart");

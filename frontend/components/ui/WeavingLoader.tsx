@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useText } from "@/components/voice/language";
 import styles from "./weaving-loader.module.css";
 
@@ -39,6 +39,9 @@ export function WeavingLoader({ kind }: { kind: keyof typeof LINES }) {
   const { t } = useText("loader");
   const [line, setLine] = useState(0);
   const lines = LINES[kind];
+  // A sample or a chart takes a few seconds, so its loader runs faster: 3.2 s instead of 8 s.
+  const pace = kind === "motif" ? 1 : 0.4;
+  const after = (seconds: number) => ({ animationDelay: `${(seconds * pace).toFixed(3)}s` });
 
   useEffect(() => {
     const timer = setInterval(() => setLine((n) => Math.min(n + 1, lines.length - 1)), NEXT_LINE_MS);
@@ -47,7 +50,7 @@ export function WeavingLoader({ kind }: { kind: keyof typeof LINES }) {
 
   return (
     <div role="status" className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-parchment px-6 text-center">
-      <svg viewBox="0 0 240 160" aria-hidden="true" className="w-full max-w-sm">
+      <svg viewBox="0 0 240 160" aria-hidden="true" className="w-full max-w-sm" style={{ "--cycle": `${8 * pace}s` } as CSSProperties}>
         {/* Setu: coloured threads cross the gap and become a bridge */}
         <g className={styles.bridge}>
           {CABLES.map((colour, i) => {
@@ -62,7 +65,7 @@ export function WeavingLoader({ kind }: { kind: keyof typeof LINES }) {
                 strokeWidth={3}
                 strokeLinecap="round"
                 className={styles.thread}
-                style={{ animationDelay: `${i * 0.18}s` }}
+                style={after(i * 0.18)}
               />
             );
           })}
@@ -74,15 +77,15 @@ export function WeavingLoader({ kind }: { kind: keyof typeof LINES }) {
               stroke="#1C1F4A"
               strokeWidth={1.5}
               className={styles.thread}
-              style={{ animationDelay: `${0.7 + i * 0.07}s` }}
+              style={after(0.7 + i * 0.07)}
             />
           ))}
-          <path d="M12 119 H228" pathLength={1} stroke="#1C1F4A" strokeWidth={4} strokeLinecap="round" className={styles.thread} style={{ animationDelay: "0.4s" }} />
+          <path d="M12 119 H228" pathLength={1} stroke="#1C1F4A" strokeWidth={4} strokeLinecap="round" className={styles.thread} style={after(0.4)} />
         </g>
 
         {/* Then the same colours are woven into a motif, one row at a time */}
         {ROWS.map((row, y) => (
-          <g key={y} className={styles.row} style={{ animationDelay: `${(ROWS.length - y) * 0.1}s` }}>
+          <g key={y} className={styles.row} style={after((ROWS.length - y) * 0.1)}>
             {row.map((colour, x) => (
               <rect key={x} x={LEFT + x * CELL} y={TOP + y * CELL} width={CELL - 0.8} height={CELL - 0.8} rx={2} fill={COLOURS[colour]} />
             ))}
@@ -92,7 +95,7 @@ export function WeavingLoader({ kind }: { kind: keyof typeof LINES }) {
 
       <div className="space-y-2">
         <p className="font-display text-2xl font-bold leading-snug text-indigo text-balance">{t(lines[line])}</p>
-        <p className="text-sm text-indigo-muted">{t("wait")}</p>
+        {kind === "motif" && <p className="text-sm text-indigo-muted">{t("wait")}</p>}
       </div>
     </div>
   );

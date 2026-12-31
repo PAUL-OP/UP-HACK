@@ -5,16 +5,16 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .bridge {
-    animation: bridge 8s ease-in-out infinite;
+    animation: bridge var(--cycle) ease-in-out infinite;
   }
 
   .thread {
     stroke-dasharray: 1;
-    animation: thread 8s ease-in-out infinite both;
+    animation: thread var(--cycle) ease-in-out infinite both;
   }
 
   .row {
-    animation: row 8s ease-out infinite both;
+    animation: row var(--cycle) ease-out infinite both;
   }
 }
 
