@@ -4,7 +4,8 @@ import { MapPin, Mic } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import { imageUrl, type Chart, type Order } from "../../../components/voice/artisanApi";
+import { imageUrl, isMarketOrder, type Chart, type Order } from "../../../components/voice/artisanApi";
+import { ArtisanActions, Messages, OPEN, Ordered, PassportLink, Progress, QuoteHistory } from "../../../components/market/OrderParts";
 import { useLanguage } from "../../../components/voice/language";
 import { ListenButton } from "../../../components/voice/ListenButton";
 import { formatNumber } from "../../../components/voice/quote";
@@ -18,23 +19,27 @@ function woolKg(chart: Chart): number {
 /** Artisan screen 2: one request, which can be read aloud. */
 export default function ArtisanOrderPage() {
   const { id } = useParams<{ id: string }>();
-  const { order, problem, retry } = useOrder(decodeURIComponent(id));
+  const { order, problem, retry, show } = useOrder(decodeURIComponent(id));
   return (
     <>
       <BackLink href="/artisan" />
-      {problem ? <Problem message={problem} onRetry={retry} /> : order ? <Detail order={order} /> : <Loading />}
+      {problem ? <Problem message={problem} onRetry={retry} /> : order ? <Detail order={order} show={show} again={retry} /> : <Loading />}
     </>
   );
 }
 
-function Detail({ order }: { order: Order }) {
+function Detail({ order, show, again }: { order: Order; show: (order: Order) => void; again: () => void }) {
   const { t } = useLanguage();
   const duration = useDuration();
   const { chart, customer, quote } = order;
+  const market = isMarketOrder(order) ? order : null;
+  const open = OPEN.includes(order.status);
 
   // Say the same things that are written on the screen.
   const speech = customer ? [t("speechCustomer", { name: customer.name, city: customer.city })] : [];
   speech.push(t("speechRequest", { budget: order.budget_inr, duration: duration(order.deadline_days) }));
+  if (market?.product) speech.push(t("speechProduct", { name: market.product.name, count: market.quantity }));
+  if (market?.note) speech.push(t("speechWishes", { text: market.note }));
   if (chart?.width_ft && chart.length_ft) {
     speech.push(t("speechSize", { width: formatNumber(chart.width_ft), length: formatNumber(chart.length_ft) }));
   }
@@ -69,12 +74,15 @@ function Detail({ order }: { order: Order }) {
 
       <ListenButton text={speech.join(" ")} />
 
-      <section className={`p-4 ${CARD}`}>
-        <h2 className="mb-2 text-xl font-semibold">{t("designTitle")}</h2>
-        {chart ? <Design chart={chart} /> : <p className="text-lg">{t("designMissing")}</p>}
-      </section>
+      {market && (market.product || market.note) && <Ordered order={market} />}
+      {(chart || !market) && (
+        <section className={`p-4 ${CARD}`}>
+          <h2 className="mb-2 text-xl font-semibold">{t("designTitle")}</h2>
+          {chart ? <Design chart={chart} /> : <p className="text-lg">{t("designMissing")}</p>}
+        </section>
+      )}
 
-      {quote && (
+      {quote && !market && (
         <section>
           <h2 className="mb-2 text-xl font-semibold">{t("yourQuote")}</h2>
           <dl className="grid grid-cols-2 gap-3 text-center">
@@ -93,7 +101,7 @@ function Detail({ order }: { order: Order }) {
         <p className="rounded-2xl bg-forest p-4 text-center text-xl font-semibold text-white">
           {t("acceptedNote")}
         </p>
-      ) : (
+      ) : open && (
         <Link
           href={`/artisan/${encodeURIComponent(order.id)}/quote`}
           className={MAIN_BUTTON}
@@ -101,6 +109,15 @@ function Detail({ order }: { order: Order }) {
           <Mic aria-hidden="true" className="size-6" />
           {t(quote ? "changeQuote" : "giveQuote")}
         </Link>
+      )}
+      {market && (
+        <>
+          <ArtisanActions order={market} show={show} again={again} />
+          <QuoteHistory order={market} />
+          <Progress order={market} />
+          {!open && market.quote && <PassportLink id={market.id} />}
+          <Messages order={market} show={show} again={again} side="artisan" />
+        </>
       )}
     </div>
   );

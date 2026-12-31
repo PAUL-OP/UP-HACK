@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { sendQuote, type Order } from "../../../../components/voice/artisanApi";
+import { isMarketOrder, sendQuote, type Order } from "../../../../components/voice/artisanApi";
 import { useLanguage, type MessageKey } from "../../../../components/voice/language";
 import { ListenButton } from "../../../../components/voice/ListenButton";
 import { MicButton, type Heard } from "../../../../components/voice/MicButton";
@@ -14,7 +14,7 @@ import { QuoteConfirm } from "../../../../components/voice/QuoteConfirm";
 import { QuoteForm } from "../../../../components/voice/QuoteForm";
 import { BackLink, CARD, Days, Loading, MAIN_BUTTON, OrderName, OTHER_BUTTON, Problem } from "../../../../components/voice/ScreenParts";
 import { sendProblem, useOrder } from "../../../../components/voice/useOrder";
-import { useProfile } from "../../../../components/voice/useProfile";
+import { useArtisanProfile } from "../../../../components/market/account";
 
 const QUESTION = {
   both: { ask: "sayBoth", example: "sayBothExample", speech: "speechHowTo" },
@@ -26,7 +26,7 @@ const QUESTION = {
 export default function ArtisanQuotePage() {
   const id = decodeURIComponent(useParams<{ id: string }>().id);
   const { order, problem, retry } = useOrder(id);
-  const profile = useProfile();
+  const profile = useArtisanProfile();
   const { t } = useLanguage();
   return (
     <>
@@ -35,7 +35,7 @@ export default function ArtisanQuotePage() {
         <Problem message={problem} onRetry={retry} />
       ) : !order || profile === undefined ? (
         <Loading />
-      ) : order.status === "accepted" ? (
+      ) : order.status !== "requested" && order.status !== "quoted" ? (
         <p className="rounded-2xl bg-ivory p-5 text-center text-xl">{t("alreadyAccepted")}</p>
       ) : !profile ? (
         <ProfileFirst orderId={order.id} />
@@ -76,6 +76,7 @@ function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
   const [micBusy, setMicBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<MessageKey | null>(null);
+  const [reason, setReason] = useState(""); // why the price changed, only with an account
   const alreadySending = useRef(false); // a fast double tap must send only once
 
   const visit = useRef(0); // goes up when the artisan leaves the screen
@@ -89,6 +90,7 @@ function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
       setStep("enter");
       setDraft(EMPTY_DRAFT);
       setTranscript("");
+      setReason("");
       setProblem(null);
     };
   }, []);
@@ -135,7 +137,7 @@ function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
     setSending(true);
     setProblem(null);
     try {
-      await sendQuote(order.id, draft.price, draft.days, profile);
+      await sendQuote(order, draft.price, draft.days, profile, reason);
       if (visit.current === thisVisit) setStep("sent");
     } catch (error) {
       if (visit.current === thisVisit) setProblem(sendProblem(error));
@@ -174,6 +176,12 @@ function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
     return (
       <div className="flex flex-col gap-5">
         {heardLine}
+        {order.quote && isMarketOrder(order) && (
+          <label className="text-lg font-semibold">
+            {t("quoteReason")}
+            <input name="reason" maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-2xl border-2 border-[var(--color-indigo-muted)] bg-ivory px-4 py-3 text-xl font-normal" />
+          </label>
+        )}
         <QuoteConfirm price={draft.price} days={draft.days} sending={sending} onYes={onYes} onNo={onNo} onCorrect={onCorrect} />
         <p className="text-center text-lg break-words text-[var(--color-indigo-muted)]">
           {t("sentAs", { name: profile.name, place: profile.place })}
