@@ -40,6 +40,12 @@ def _supabase_client():
     return create_client(settings.supabase_url, settings.supabase_key)
 
 
+def _is_demo(row: dict) -> bool:
+    """These open endpoints are for the demo without login. Orders with an owner are
+    private and only reachable through /api/market."""
+    return not row.get("customer_id") and not row.get("artisan_id")
+
+
 def _row_to_order(row: dict) -> Order:
     return Order(
         id=row["id"],
@@ -121,7 +127,7 @@ def list_orders() -> list[Order]:
     if client is not None:
         try:
             res = client.table(TABLE).select("*").order("created_at", desc=True).execute()
-            return [_row_to_order(r) for r in (res.data or [])]
+            return [_row_to_order(r) for r in (res.data or []) if _is_demo(r)]
         except Exception as error:
             logger.error("orders: Supabase list failed (%s)", type(error).__name__)
             raise OrderStoreError("Could not load orders right now. Please try again.") from error
@@ -138,7 +144,7 @@ def get_order(order_id: str) -> Optional[Order]:
     if client is not None:
         try:
             res = client.table(TABLE).select("*").eq("id", order_id).limit(1).execute()
-            if res.data:
+            if res.data and _is_demo(res.data[0]):
                 return _row_to_order(res.data[0])
             return None
         except Exception as error:

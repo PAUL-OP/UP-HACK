@@ -11,7 +11,7 @@ import { USE_MOCKS } from "./artisanApi";
 import { LanguageButton, useLanguage } from "./language";
 import { Loading } from "./ScreenParts";
 
-const WIDE = ["/artisan", "/artisan/shop", "/artisan/products"]; // pages with cards side by side
+const WIDE = ["/artisan", "/artisan/shop", "/artisan/products", "/artisan/workshops"]; // pages with cards side by side
 const ICON_LINK = HEADER_LINK + " min-w-11 shrink-0 justify-center";
 
 /** One thing at a time stays narrow. An order, the wool and the schemes use two columns on a laptop. */

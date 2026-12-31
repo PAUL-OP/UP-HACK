@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 31 Dec 2026, 01:29 PM IST
+Updated: 31 Dec 2026, 01:58 PM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -50,19 +50,33 @@ Updated: 31 Dec 2026, 01:29 PM IST
     "only light". Exact colours in Edge with forced dark mode. Not tested on a phone.
   - Tested in Edge at 390 px: order, reload, artisan quote, accept, passport.
 
+- Design work: home, customer, karigar, market and account pages share one header,
+  logo, footer, width and button style. The home page (`frontend/components/home/`)
+  is approved: do not change it.
+- Loader: `components/ui/WeavingLoader.tsx`, on /create, /design and /request. No
+  percentage, still when "reduce motion" is on. Prepared samples show their own name.
+- Branch `lakshya/with-marketplace` = this work + `shivam/marketplace` (not pushed).
+  - Marketplace links show only when `NEXT_PUBLIC_SUPABASE_URL` is set
+    (`frontend/lib/market-on.ts`). Without it the app works as before, and the
+    karigar's shop and products stay on the phone (`components/voice/Phone*.tsx`).
+  - Tested, marketplace off: all backend tests, 42 karigar browser tests, build and
+    full orders at 1366 and 390 px.
+  - Tested, marketplace on, with Shivam's local test database: 23 backend tests and
+    his 14 browser tests (login, access rules, orders, workshops).
+
 ## In progress
-- Design work. Home, customer and karigar pages are done and share one header,
-  logo, footer, width and button style. Two full orders passed (1366 and 390 px),
-  with the karigar quoting by typing on the real screens. The home page
-  (`frontend/components/home/`) is approved: do not change it. The loader has
-  not been started.
-- Not tested: live Gemini and Sarvam (no keys on this computer), so Shivam's
-  `team-flow.mjs` (now opens `/create`) and `run.mjs --live` were not run.
+- Not tested: a real Supabase project, live Gemini and Sarvam (no keys on this
+  computer, so `team-flow.mjs` and `run.mjs --live` were not run), a real phone,
+  the deployed site.
+
 ## Next step
 - Step 5: a printable chart. Then the video and the README.
 
 ## Blocked or needed from others
-- Shivam: please check the new Hindi text (`myOrders`, `applyFirst`, `missing`).
+- Shivam: please check the new Hindi text (`myOrders`, `applyFirst`, `missing`, the
+  `loader` part and `design.prepared`), and how your branch was merged.
+- Pranjal and Shivam: before switching the marketplace on, read "Going live" in
+  `docs/shivam/marketplace-setup.md`. The wrong `SUPABASE_KEY` breaks the open orders.
 - Arihant: `frontend/test-flow.js` line 48 uses `design-inspiration/1.jpg`, which
   does not exist. It needs another test photo.
 - Pranjal: chart images are on local disk, which Render wipes on each deploy.

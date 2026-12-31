@@ -619,6 +619,12 @@ const otherTests = [
     await page.getByRole("link", { name: "ग्राहक वाला हिस्सा" }).click();
     await page.waitForURL(`${REAL}/`);
   }],
+  ["workshops need accounts, and say so when these are switched off", async () => {
+    const { see, page } = await open(`${REAL}/artisan/workshops`); // this build has no Supabase; see market.browser.mjs
+    await see("इस संस्करण में खाते अभी चालू नहीं हैं");
+    await page.goto(`${REAL}/artisan`);
+    assert.equal(await page.locator("a[href^='/market'], a[href^='/account'], a[href='/artisan/workshops']").count(), 0);
+  }],
   ["storefront: needs a name, checked before saving, kept, changed, deleted", async () => {
     const first = await open(`${REAL}/artisan/shop`, { profile: null });
     await first.see("दुकान बनाने से पहले अपना नाम बताएँ।");
@@ -746,7 +752,7 @@ const otherTests = [
           localStorage.setItem("kalasetu-artisan-products", JSON.stringify([{ id: "a", name: "बड़ा कालीन", craft: "durrie", material: "mixed", price_inr: 150000 }]));
         }, language),
       });
-      for (const path of ["", "/profile", "/shop", "/products", "/wool", "/opportunities", `/${o.id}`, `/${o.id}/quote`]) {
+      for (const path of ["", "/profile", "/shop", "/products", "/workshops", "/wool", "/opportunities", `/${o.id}`, `/${o.id}/quote`]) {
         await page.goto(`${REAL}/artisan${path}`);
         await page.waitForLoadState("networkidle");
         for (const width of [320, 360, 390, 768, 1280]) {
@@ -803,7 +809,7 @@ const otherTests = [
     // The artisan's own name is never translated, so this one is in English letters.
     const { page, button } = await open(`${REAL}/artisan`, { profile: { name: "Test Artisan", place: "Bhadohi", experience_years: 15 } });
     await button("English").click();
-    for (const path of ["/artisan", "/artisan/profile", "/artisan/shop", "/artisan/products", "/artisan/wool", "/artisan/opportunities", `/artisan/${o.id}`, `/artisan/${o.id}/quote`]) {
+    for (const path of ["/artisan", "/artisan/profile", "/artisan/shop", "/artisan/products", "/artisan/workshops", "/artisan/wool", "/artisan/opportunities", `/artisan/${o.id}`, `/artisan/${o.id}/quote`]) {
       await page.goto(REAL + path);
       await button("हिन्दी").waitFor();
       await page.waitForTimeout(500);

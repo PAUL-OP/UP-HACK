@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Check, ClipboardList } from "lucide-react";
+import { ArrowLeft, Check, ClipboardList, Store } from "lucide-react";
+import { MARKET_ON } from "@/lib/market-on";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { SampleBadge } from "./SampleBadge";
@@ -193,6 +194,13 @@ export function HeritageHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {/* No room on a phone: there it is in the footer. */}
+          {MARKET_ON && (
+            <Link href="/market" className={cn(HEADER_LINK, "hidden md:inline-flex")}>
+              <Store className="w-5 h-5" strokeWidth={2.1} />
+              {c("market")}
+            </Link>
+          )}
           <Link
             href="/orders"
             aria-label={c("myOrders")}
@@ -331,6 +339,17 @@ export function HeritageFooter() {
             {c("artisanPortal")}
           </Link>
         </div>
+        {MARKET_ON && (
+          <div className="flex items-center justify-center gap-x-2 text-sm font-semibold">
+            <Link href="/market" className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors">
+              {c("market")}
+            </Link>
+            <span className="text-sand-line" aria-hidden="true">•</span>
+            <Link href="/account" className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors">
+              {c("account")}
+            </Link>
+          </div>
+        )}
       </div>
     </footer>
   );

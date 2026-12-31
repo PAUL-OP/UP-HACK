@@ -4,6 +4,11 @@ Updated: 31 Dec 2026, 4:00 AM IST
 Report: `docs/shivam/FINAL_REPORT.md`. How to test: `docs/shivam/testing.md`. For the
 team: `docs/shivam/issues-for-team.md`, `language-guide.md`, `marketplace-plan.md`.
 
+## Marketplace, on its own branch `shivam/marketplace` (not in pull request 8)
+Accounts, shops, products, orders, negotiation, progress, favourites, workshops and reviews.
+Works on this laptop with a real Postgres. **Not tested on a real Supabase project.**
+State of every part: `docs/shivam/marketplace-plan.md`. Numbers: `FINAL_REPORT.md`.
+
 ## Done and tested
 | Part | Where |
 |---|---|

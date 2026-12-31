@@ -14,11 +14,11 @@ type Props = {
   /** Work out what was said. Returns what to tell the artisan if it was not clear. */
   onAudio: (audio: Blob, left: () => boolean) => Promise<MessageKey | null>;
   onBusy: (busy: boolean) => void; // true while the microphone is in use
-  small?: boolean; // next to a text field
+  small?: "field" | "customer"; // next to a text field; on a customer page the text is smaller too
 };
 
 /** Tap to record, tap again to stop. */
-export function RecordButton({ onAudio, onBusy, small = false }: Props) {
+export function RecordButton({ onAudio, onBusy, small }: Props) {
   const { t } = useLanguage();
   const [state, setState] = useState<"idle" | "starting" | "recording" | "working">("idle");
   const [secondsLeft, setSecondsLeft] = useState(MAX_SECONDS);
@@ -126,6 +126,7 @@ export function RecordButton({ onAudio, onBusy, small = false }: Props) {
     recording: "micStop",
     working: "micWorking",
   };
+  const customer = small === "customer";
   const waiting = state === "starting" || state === "working";
   const Icon = waiting ? LoaderCircle : state === "recording" ? Square : Mic;
   return (
@@ -134,18 +135,18 @@ export function RecordButton({ onAudio, onBusy, small = false }: Props) {
         type="button"
         onClick={state === "recording" ? stopRecording : startRecording}
         disabled={waiting}
-        className={`flex items-center justify-center rounded-full text-white shadow-heritage-lg ring-8 ${small ? "size-20" : "size-36"} ${
+        className={`flex items-center justify-center rounded-full text-white shadow-heritage-lg ${small === "customer" ? "size-16 ring-4" : small ? "size-20 ring-8" : "size-36 ring-8"} ${
           state === "recording" ? "animate-pulse bg-coral ring-error-bg" : waiting ? "bg-[var(--color-indigo-muted)] ring-sand-wash" : "bg-[var(--color-terracotta-dark)] ring-terracotta-soft"
         }`}
         aria-label={t(label[state])}
       >
-        <Icon aria-hidden="true" className={`${small ? "size-9" : "size-16"} ${waiting ? "animate-spin" : ""}`} />
+        <Icon aria-hidden="true" className={`${small === "customer" ? "size-7" : small ? "size-9" : "size-16"} ${waiting ? "animate-spin" : ""}`} />
       </button>
-      <p aria-live="polite" className="text-xl font-semibold">{t(label[state])}</p>
+      <p aria-live="polite" className={`${customer ? "text-sm" : "text-xl"} font-semibold`}>{t(label[state])}</p>
       {state === "recording" && (
-        <p className="text-lg text-[var(--color-indigo-muted)]">{t("secondsLeft", { seconds: secondsLeft })}</p>
+        <p className={`${customer ? "text-sm" : "text-lg"} text-[var(--color-indigo-muted)]`}>{t("secondsLeft", { seconds: secondsLeft })}</p>
       )}
-      {problem && <p role="alert" className="text-lg text-coral">{t(problem)}</p>}
+      {problem && <p role="alert" className={`${customer ? "text-sm" : "text-lg"} text-coral`}>{t(problem)}</p>}
     </div>
   );
 }

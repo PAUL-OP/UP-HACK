@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import {
   CheckCircle2,
   ImagePlus,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { uploadMotif } from "@/lib/api";
+import { MARKET_ON } from "@/lib/market-on";
 import {
   Button,
   Card,
@@ -150,6 +152,11 @@ export default function UploadPage() {
             <p className="mx-auto max-w-md text-[15px] leading-relaxed text-indigo-muted">
               {t("introStart")} {t("introEnd")}
             </p>
+            {MARKET_ON && (
+              <Link href="/market" className="inline-flex min-h-11 items-center text-sm font-bold text-terracotta-dark underline underline-offset-4">
+                {c("exploreMarket")}
+              </Link>
+            )}
           </section>
 
           <div className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
