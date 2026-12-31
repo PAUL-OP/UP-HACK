@@ -1,8 +1,8 @@
 """Tests for the live path, with Gemini faked. No API key or network needed."""
 
-import asyncio
 import base64
 import json
+import threading
 import time
 from types import SimpleNamespace
 
@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from app.config import settings
 from app.main import app
 from app.motif import crop, gemini, router as motif_router, saved, storage
+from app.orders import cloud_files
 
 client = TestClient(app)
 
@@ -22,6 +23,9 @@ client = TestClient(app)
 def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(storage, "DATA_DIR", tmp_path)
     monkeypatch.setattr(settings, "gemini_api_key", "fake-key-for-tests")
+    monkeypatch.setattr(gemini, "ENABLE_AI_CLEAN", False)
+    monkeypatch.setattr(cloud_files, "upload_bytes", lambda *a, **kw: False)
+    monkeypatch.setattr(cloud_files, "download_bytes", lambda *a, **kw: None)
 
 
 def make_photo(width: int = 400, height: int = 300) -> bytes:
@@ -31,8 +35,9 @@ def make_photo(width: int = 400, height: int = 300) -> bytes:
     return encoded.tobytes()
 
 
-def post_photo(data: bytes):
-    return client.post("/api/motif", files={"image": ("p.jpg", data, "image/jpeg")})
+def post_photo(data: bytes, box: str | None = None):
+    form = {"box": box} if box is not None else {}
+    return client.post("/api/motif", files={"image": ("p.jpg", data, "image/jpeg")}, data=form)
 
 
 def fake_png(width: int = 256, height: int = 256) -> bytes:
@@ -43,12 +48,14 @@ def fake_png(width: int = 256, height: int = 256) -> bytes:
 
 def fake_gemini(monkeypatch, output_text: str, calls: list | None = None,
                 clean_image: bytes | None = None):
-    """Fake both Gemini calls: JSON for the find step, an image for the clean step."""
+    """Fake Gemini calls: JSON for vision models, image for the image model."""
     clean_b64 = base64.b64encode(clean_image or fake_png()).decode("ascii")
+    lock = threading.Lock()
 
     def fake_create(**body):
         if calls is not None:
-            calls.append(body)
+            with lock:
+                calls.append(body)
         if body["model"] == gemini.IMAGE_MODEL:
             return SimpleNamespace(output_text=None,
                                    output_image=SimpleNamespace(data=clean_b64))
@@ -83,19 +90,50 @@ def test_crop_rejects_tiny_box():
         crop.crop_motif(image, [500, 500, 501, 501])
 
 
-# ---------- find_motif with a faked Gemini ----------
+# ---------- resize + parallel race ----------
 
-def test_find_motif_sends_model_prompt_image_and_schema(monkeypatch):
-    calls = []
-    fake_gemini(monkeypatch, GOOD_JSON, calls)
-    found = gemini.find_motif(b"\xff\xd8\xffdata", "image/jpeg")
+def test_resize_for_gemini_caps_longest_side_at_1024():
+    big = make_photo(width=2000, height=1500)
+    small, mime = gemini.resize_for_gemini(big, "image/jpeg", max_side=1024)
+    decoded = cv2.imdecode(np.frombuffer(small, np.uint8), cv2.IMREAD_COLOR)
+    assert mime == "image/jpeg"
+    assert max(decoded.shape[:2]) == 1024
+
+
+def test_find_motif_races_two_models_and_returns_first_valid(monkeypatch):
+    seen_models = []
+    lock = threading.Lock()
+
+    def race_create(**body):
+        with lock:
+            seen_models.append(body["model"])
+        if body["model"] == gemini.VISION_MODEL:
+            time.sleep(1.5)
+            return SimpleNamespace(output_text=json.dumps(
+                {"motif_name": "slow model", "confidence": 0.8, "box_2d": [100, 100, 900, 900]}
+            ))
+        return SimpleNamespace(output_text=json.dumps(
+            {"motif_name": "fast model", "confidence": 0.95, "box_2d": [200, 200, 800, 800]}
+        ))
+
+    monkeypatch.setattr(gemini, "_create_interaction", race_create)
+    t0 = time.monotonic()
+    found = gemini.find_motif(b"\xff\xd8\xffdata", "image/jpeg", timeout=5)
+    elapsed = time.monotonic() - t0
+    assert found.motif_name == "fast model"
+    assert set(seen_models) == {gemini.VISION_MODEL, gemini.FAST_VISION_MODEL}
+    assert elapsed < 1.2
+
+
+def test_find_motif_falls_back_to_second_model_if_first_errors(monkeypatch):
+    def one_fails(**body):
+        if body["model"] == gemini.FAST_VISION_MODEL:
+            raise ConnectionError("boom")
+        return SimpleNamespace(output_text=GOOD_JSON)
+
+    monkeypatch.setattr(gemini, "_create_interaction", one_fails)
+    found = gemini.find_motif(b"x", "image/jpeg", timeout=5)
     assert found.motif_name == "lotus rosette"
-    body = calls[0]
-    assert body["model"] == gemini.VISION_MODEL
-    assert body["input"][1]["type"] == "image"
-    assert body["input"][1]["mime_type"] == "image/jpeg"
-    assert body["response_format"]["mime_type"] == "application/json"
-    assert body["timeout"] == gemini.FIND_TIMEOUT_S
 
 
 @pytest.mark.parametrize("bad", [
@@ -120,23 +158,29 @@ def test_find_motif_wraps_network_errors(monkeypatch):
 
 # ---------- the endpoint ----------
 
-def test_live_path_crops_then_cleans_the_motif(monkeypatch):
+def test_live_path_skips_ai_clean_by_default_and_returns_box(monkeypatch):
     calls = []
-    fake_gemini(monkeypatch, GOOD_JSON, calls, clean_image=fake_png(300, 280))
+    fake_gemini(monkeypatch, GOOD_JSON, calls)
     response = post_photo(make_photo())
     assert response.status_code == 200
     body = response.json()
     assert body["source"] == "live"
     assert body["motif_name"] == "lotus rosette"
     assert body["confidence"] == 0.92
+    assert body["box_2d"] == [250, 250, 750, 750]
+    assert gemini.IMAGE_MODEL not in [c["model"] for c in calls]
 
-    # The second call gets our crop: 200 x 150 box plus a 5% margin per side.
-    assert [c["model"] for c in calls] == [gemini.VISION_MODEL, gemini.IMAGE_MODEL]
-    sent = base64.b64decode(calls[1]["input"][1]["data"])
-    sent_crop = cv2.imdecode(np.frombuffer(sent, np.uint8), cv2.IMREAD_COLOR)
-    assert sent_crop.shape[:2] == (165, 220)
 
-    # What we save is the clean image from Gemini.
+def test_live_path_runs_ai_clean_when_enabled(monkeypatch):
+    monkeypatch.setattr(gemini, "ENABLE_AI_CLEAN", True)
+    calls = []
+    fake_gemini(monkeypatch, GOOD_JSON, calls, clean_image=fake_png(300, 280))
+    response = post_photo(make_photo())
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "live"
+    assert body["box_2d"] == [250, 250, 750, 750]
+    assert gemini.IMAGE_MODEL in [c["model"] for c in calls]
     saved_motif = storage.load_motif(body["design_id"])
     assert saved_motif.shape[:2] == (280, 300)
 
@@ -148,54 +192,59 @@ def test_clean_motif_rejects_missing_image(monkeypatch):
         gemini.clean_motif(b"png")
 
 
-def test_falls_back_to_opencv_crop_when_clean_image_is_unreadable(monkeypatch):
-    fake_gemini(monkeypatch, GOOD_JSON, clean_image=b"not an image")
-    body = post_photo(make_photo()).json()
-    assert body["source"] == "live"
-    assert body["motif_name"] == "lotus rosette"
-    saved_motif = storage.load_motif(body["design_id"])
-    assert saved_motif is not None and saved_motif.shape[:2] == (165, 220)
-
-
-def test_falls_back_to_opencv_crop_when_clean_step_is_too_slow(monkeypatch):
-    fake_gemini(monkeypatch, GOOD_JSON)
-    real_clean = gemini.clean_motif
-
-    def slow_clean(data):
-        time.sleep(2)
-        return real_clean(data)
-    monkeypatch.setattr(gemini, "clean_motif", slow_clean)
-    monkeypatch.setattr(motif_router, "CLEAN_LIMIT_S", 0.2)
-    body = post_photo(make_photo()).json()
-    assert body["source"] == "live"
-    assert body["motif_name"] == "lotus rosette"
-    saved_motif = storage.load_motif(body["design_id"])
-    assert saved_motif is not None and saved_motif.shape[:2] == (165, 220)
-
-
-def test_flatten_motif_limits_size_and_colours():
-    rng = np.random.default_rng(0)
-    noisy = rng.integers(0, 256, (800, 600, 3), dtype=np.uint8)
-    out = crop.flatten_motif(noisy, num_colours=6)
-    assert max(out.shape[:2]) == crop.MAX_CLEAN_SIDE
-    unique_colours = len(np.unique(out.reshape(-1, 3), axis=0))
-    assert unique_colours <= 6
-
-
-def test_falls_back_to_saved_when_gemini_fails(monkeypatch):
+def test_falls_back_to_middle_80_when_gemini_fails(monkeypatch):
     fake_gemini(monkeypatch, "garbage")
-    body = post_photo(make_photo()).json()
-    assert body["source"] == "saved"
+    body = post_photo(make_photo(width=400, height=300)).json()
+    assert body["source"] == "photo"
+    assert body["motif_name"] == "Your design"
+    assert body["confidence"] == 0.0
+    assert body["box_2d"] == [100, 100, 900, 900]
+    saved_motif = storage.load_motif(body["design_id"])
+    assert saved_motif is not None and saved_motif.shape[:2] == (240, 320)
 
 
-def test_falls_back_to_saved_when_gemini_is_too_slow(monkeypatch):
+def test_falls_back_to_middle_80_when_gemini_is_too_slow(monkeypatch):
     def slow(**body):
         time.sleep(2)
         return SimpleNamespace(output_text=GOOD_JSON)
     monkeypatch.setattr(gemini, "_create_interaction", slow)
     monkeypatch.setattr(motif_router, "FIND_LIMIT_S", 0.2)
-    body = post_photo(make_photo()).json()
-    assert body["source"] == "saved"
+    body = post_photo(make_photo(width=400, height=300)).json()
+    assert body["source"] == "photo"
+    assert body["motif_name"] == "Your design"
+    assert body["box_2d"] == [100, 100, 900, 900]
+
+
+def test_flatten_motif_limits_size_and_colours():
+    rng = np.random.default_rng(0)
+    noisy = rng.integers(0, 256, (800, 600, 3), dtype=np.uint8)
+    out = crop.flatten_motif(noisy, num_colours=6, keep_full_rect=True)
+    assert max(out.shape[:2]) == crop.MAX_CLEAN_SIDE
+    unique_colours = len(np.unique(out.reshape(-1, 3), axis=0))
+    assert unique_colours <= 6
+
+
+def test_grabcut_keeps_full_rect_when_all_over_pattern(monkeypatch):
+    monkeypatch.setattr(crop, "_grabcut_mask", lambda img: None)
+    pattern = np.full((120, 120, 3), (40, 120, 200), dtype=np.uint8)
+    cv2.rectangle(pattern, (0, 0), (60, 60), (10, 20, 180), -1)
+    out = crop.flatten_motif(pattern, num_colours=4, keep_full_rect=False)
+    assert out.shape == pattern.shape
+    assert len(np.unique(out.reshape(-1, 3), axis=0)) >= 2
+
+
+def test_unify_background_has_no_oval_mask():
+    image = np.full((200, 200, 3), (200, 220, 240), dtype=np.uint8)
+    # A distinct dark corner patch should NOT be erased by an oval mask
+    image[0:20, 0:20] = (30, 30, 120)
+    # Slightly noisy matching border pixel should unify to exact bg
+    image[190:200, 190:200] = (195, 215, 235)
+    cv2.circle(image, (100, 100), 40, (20, 20, 150), -1)
+
+    out = crop.unify_background(image)
+    assert tuple(out[195, 195]) == (200, 220, 240)
+    assert tuple(out[5, 5]) == (30, 30, 120)
+    assert tuple(out[100, 100]) == (20, 20, 150)
 
 
 SAMPLES = [entry for entry in saved._load_index().values() if "sample_photo" in entry]
@@ -213,8 +262,31 @@ def test_sample_photos_never_call_gemini(monkeypatch, entry):
     public = saved.SAVED_DIR.parents[3] / "frontend/public" / entry["sample_photo"]
     for photo in (saved.SAVED_DIR / entry["sample_photo"], public):
         body = post_photo(photo.read_bytes()).json()
-        assert (body["source"], body["motif_name"]) == ("saved", entry["motif_name"])
+        assert (body["source"], body["motif_name"], body["box_2d"]) == (
+            "saved", entry["motif_name"], None
+        )
     assert calls == []
+
+
+def test_sample_photo_with_user_box_skips_saved_and_crops_exact(monkeypatch):
+    calls = []
+    fake_gemini(monkeypatch, GOOD_JSON, calls)
+    entry = SAMPLES[0]
+    raw = (saved.SAVED_DIR / entry["sample_photo"]).read_bytes()
+    decoded = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+    h, w = decoded.shape[:2]
+    body = post_photo(raw, box="200,200,600,800").json()
+    assert calls == []
+    assert body["source"] == "photo"
+    assert body["motif_name"] == "Your design"
+    assert body["confidence"] == 0.0
+    assert body["box_2d"] == [200, 200, 600, 800]
+    cropped = storage.load_motif(body["design_id"])
+    expected_w = round(w * 0.6)
+    expected_h = round(h * 0.4)
+    scale = min(1.0, crop.MAX_CLEAN_SIDE / max(expected_w, expected_h))
+    assert abs(cropped.shape[1] - round(expected_w * scale)) <= 2
+    assert abs(cropped.shape[0] - round(expected_h * scale)) <= 2
 
 
 def test_tested_photos_that_are_not_samples_still_go_to_gemini_first(monkeypatch):
@@ -225,21 +297,3 @@ def test_tested_photos_that_are_not_samples_still_go_to_gemini_first(monkeypatch
     fake_gemini(monkeypatch, GOOD_JSON, calls)
     assert post_photo(photo).json()["source"] == "live"
     assert calls
-
-
-def test_unify_background_makes_outer_border_one_colour():
-    image = np.full((200, 200, 3), (200, 220, 240), dtype=np.uint8)
-    # Add slightly different border noise and a dark corner
-    image[0:10, 0:10] = (40, 40, 40)
-    image[190:200, 190:200] = (190, 210, 230)
-    # Keep a distinct centre motif
-    cv2.circle(image, (100, 100), 40, (20, 20, 150), -1)
-
-    out = crop.unify_background(image)
-    h, w = out.shape[:2]
-    edges = np.concatenate([
-        out[0, :, :], out[h - 1, :, :],
-        out[:, 0, :], out[:, w - 1, :],
-    ], axis=0)
-    assert len(np.unique(edges, axis=0)) == 1
-    assert tuple(out[100, 100]) == (20, 20, 150)
