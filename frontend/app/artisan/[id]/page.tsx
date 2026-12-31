@@ -4,6 +4,7 @@ import { MapPin, Mic } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { ColourSwatch } from "@/components/chart/ColourSwatch";
 import { imageUrl, type Chart, type Order } from "../../../components/voice/artisanApi";
 import { useLanguage } from "../../../components/voice/language";
 import { ListenButton } from "../../../components/voice/ListenButton";
@@ -147,12 +148,7 @@ function Design({ chart }: { chart: Chart }) {
           <span className="flex flex-wrap items-center justify-end gap-1">
             {chart.colours.length}
             {chart.colours.map((colour, index) => (
-              <span
-                key={index}
-                aria-hidden="true"
-                className="inline-block size-6 rounded border border-[var(--color-indigo-muted)]"
-                style={{ backgroundColor: colour.hex }}
-              />
+              <ColourSwatch key={index} hex={colour.hex} className="inline-block size-6 rounded border border-[var(--color-indigo-muted)]" />
             ))}
           </span>
         </Row>

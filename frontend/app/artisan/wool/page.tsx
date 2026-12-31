@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
+import { ColourSwatch } from "@/components/chart/ColourSwatch";
 import { getApiBase } from "@/lib/api";
 import { USE_MOCKS } from "@/components/voice/artisanApi";
 import { useLanguage, type Language } from "@/components/voice/language";
@@ -187,12 +188,7 @@ function Pool({ pool }: { pool: WoolPool }) {
               <div className="flex items-center justify-between gap-3 text-lg font-semibold">
                 <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                   {colour.hexes.map((hex) => (
-                    <span
-                      key={hex}
-                      aria-hidden="true"
-                      className="inline-block size-6 rounded border border-[var(--color-indigo-muted)]"
-                      style={{ backgroundColor: hex }}
-                    />
+                    <ColourSwatch key={hex} hex={hex} className="inline-block size-6 rounded border border-[var(--color-indigo-muted)]" />
                   ))}
                   {colourName(colour.name, language)}
                 </span>

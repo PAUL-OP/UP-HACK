@@ -21,6 +21,8 @@ export type OrderState = {
     length_ft: number;
   };
   knots_per_inch?: number;
+  /** What the carpet is drawn with, besides its size. */
+  look?: { background_colour: string | null; border: boolean };
 };
 
 export const createInitialOrderState = (): OrderState => ({

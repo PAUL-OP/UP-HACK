@@ -244,7 +244,8 @@
     "language": "Language",
     "englishShort": "EN",
     "english": "English",
-    "hindi": "हिन्दी"
+    "hindi": "हिन्दी",
+    "myOrders": "My orders"
   },
   "upload": {
     "studio": "Indian Carpet Craft Studio",
@@ -333,7 +334,8 @@
     "customerName": "Your name",
     "customerCity": "Your city",
     "customerNote": "The artisan sees your name and city. Do not write a phone number or address.",
-    "invalidCustomer": "Write your name and city, without digits (up to 80 letters each)"
+    "invalidCustomer": "Write your name and city, without digits (up to 80 letters each)",
+    "applyFirst": "You changed the design. Tap \"Apply & Regenerate Chart\" first, so that you order the carpet you see."
   },
   "status": {
     "none": "No order found. Please go back and create an order first.",
@@ -357,7 +359,9 @@
     "days": "Days",
     "accept": "Accept",
     "nextTitle": "What happens next?",
-    "next": "Once you accept the artisan's quote, you'll receive a woven Craft Passport with a scannable QR code for verification."
+    "next": "Once you accept the artisan's quote, you'll receive a woven Craft Passport with a scannable QR code for verification.",
+    "loading": "Loading your order...",
+    "missing": "This order was not found. It may have been removed."
   },
   "accept": {
     "loading": "Loading order...",
@@ -484,5 +488,26 @@
     "beginner": "New to this work",
     "unchecked": "The artisan gave these details. Nobody has checked them.",
     "missing": "The artisan did not give a name."
+  },
+  "myOrders": {
+    "title": "My Orders",
+    "intro": "Orders made in this browser",
+    "loading": "Loading your orders...",
+    "empty": "You have no orders in this browser yet.",
+    "emptyHint": "Upload a photo to design your first carpet.",
+    "start": "Design a carpet",
+    "refresh": "Refresh",
+    "orderName": "Order #{id}",
+    "picture": "Carpet of this order",
+    "noPicture": "No picture",
+    "price": "Artisan's price",
+    "budget": "Your budget",
+    "waiting": "Waiting for a price",
+    "openStatus": "See status",
+    "openQuote": "See the price",
+    "openPassport": "Open passport",
+    "missing": "This order was not found. It may have been removed.",
+    "failed": "This order could not be loaded. Check the internet and tap Refresh.",
+    "note": "The list is kept only in this browser. Another phone will not show it."
   }
 }

@@ -28,8 +28,11 @@ import {
   RugCorner,
   RugFringe,
 } from "@/components/ui";
+import { useText } from "@/components/voice/language";
 
 export default function UploadPage() {
+  const { t } = useText("upload");
+  const { t: c } = useText("common");
   const router = useRouter();
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -84,7 +87,7 @@ export default function UploadPage() {
       if ("error" in result) {
         dispatch({
           type: "setError",
-          payload: result.error || "Failed to upload image",
+          payload: t("failed"),
         });
       } else {
         dispatch({ type: "setMotif", payload: result });
@@ -93,7 +96,7 @@ export default function UploadPage() {
         router.push("/design");
       }
     } catch {
-      dispatch({ type: "setError", payload: "Unable to process image" });
+      dispatch({ type: "setError", payload: t("failed") });
     } finally {
       dispatch({ type: "setLoader", payload: false });
     }
@@ -128,22 +131,22 @@ export default function UploadPage() {
           <section className="text-center space-y-3 animate-fade-up">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ivory/90 border border-sand-border shadow-heritage text-[11px] font-bold uppercase tracking-[0.1em] text-terracotta">
               <LotusGlyph className="w-3.5 h-3.5" color="#D95B32" />
-              <span>Indian Carpet Craft Studio</span>
+              <span>{t("studio")}</span>
             </div>
 
             <h1 className="font-display font-bold text-[34px] sm:text-[42px] leading-[1.08] tracking-[-0.02em] text-indigo text-balance">
-              Upload Your{" "}
+              {t("titleStart")}{" "}
               <span className="block italic text-rani font-semibold mt-0.5">
-                Heritage Motif.
+                {t("titleEnd")}
               </span>
             </h1>
 
             <FolkDivider activeColor="marigold" className="my-2 max-w-[200px] mx-auto" />
 
             <p className="text-[15px] text-indigo-muted leading-relaxed max-w-xs mx-auto">
-              Share a photo of a carving or pattern —{" "}
+              {t("introStart")}{" "}
               <span className="marigold-swipe animate-swipe-reveal stagger-2 font-display italic font-semibold text-indigo text-[16px] mt-1">
-                we&apos;ll find the main motif
+                {t("introEnd")}
               </span>
             </p>
 
@@ -151,13 +154,13 @@ export default function UploadPage() {
             <div className="flex flex-wrap justify-center gap-2.5 pt-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo text-ivory px-4 py-1.5 text-xs font-bold tracking-wide shadow-[0_2px_0_rgba(16,18,47,0.45)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-marigold" />
-                I am a customer
+                {c("customer")}
               </span>
               <Link
                 href="/artisan"
                 className="inline-flex items-center gap-1.5 rounded-full bg-ivory text-indigo border-[1.5px] border-indigo/70 px-4 py-1.5 text-xs font-bold font-body-hindi hover:bg-marigold-soft hover:border-terracotta transition-all duration-200 motion-safe:hover:-translate-y-0.5 shadow-[0_2px_0_rgba(28,31,74,0.12)]"
               >
-                मैं कारीगर हूँ
+                {c("artisan")}
               </Link>
             </div>
           </section>
@@ -188,7 +191,7 @@ export default function UploadPage() {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={previewUrl}
-                          alt="Selected motif preview"
+                          alt={t("selectedAlt")}
                           className="w-full h-full object-cover"
                         />
                         <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-peacock text-ivory flex items-center justify-center shadow-sm">
@@ -199,7 +202,7 @@ export default function UploadPage() {
 
                     <div className="space-y-1">
                       <Label className="text-peacock-dark mb-0.5 text-center">
-                        Ready to discover motif
+                        {t("ready")}
                       </Label>
                       <p className="text-sm font-medium text-indigo break-all px-2">
                         {uploadedFile.name}
@@ -215,8 +218,8 @@ export default function UploadPage() {
                       >
                         <Sparkles className="w-4 h-4" strokeWidth={2.2} />
                         {state.isLoading
-                          ? "Processing..."
-                          : "Find Motif & Continue"}
+                          ? t("processing")
+                          : t("find")}
                       </Button>
                       <button
                         type="button"
@@ -224,7 +227,7 @@ export default function UploadPage() {
                         className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-muted hover:text-coral transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-ivory/70"
                       >
                         <X className="w-3.5 h-3.5" />
-                        Remove file
+                        {t("remove")}
                       </button>
                     </div>
                   </div>
@@ -251,10 +254,10 @@ export default function UploadPage() {
 
                     <div className="space-y-1">
                       <Label className="text-center text-xs mb-0">
-                        {dragOver ? "Release to upload" : "Drop your image here"}
+                        {dragOver ? t("release") : t("drop")}
                       </Label>
                       <p className="text-xs text-indigo-muted">
-                        JPG or PNG · temple carvings, folk art, textiles
+                        {t("fileTypes")}
                       </p>
                     </div>
 
@@ -270,10 +273,10 @@ export default function UploadPage() {
                       className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl font-semibold min-h-[48px] px-6 bg-ivory text-indigo border-[1.5px] border-indigo/80 hover:bg-sand-wash/80 shadow-[0_2px_0_rgba(28,31,74,0.16)] motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-[1px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-terracotta text-[15px]"
                     >
                       <Upload className="w-4 h-4 text-terracotta" strokeWidth={2.3} />
-                      Choose Image
+                      {t("choose")}
                     </label>
                     <p className="text-[11px] text-indigo-muted/80">
-                      or drag and drop directly into the frame
+                      {t("orDrag")}
                     </p>
                   </div>
                 )}
@@ -285,7 +288,7 @@ export default function UploadPage() {
           {/* Error Display */}
           {state.error && (
             <ErrorBox
-              title="Could not process image"
+              title={t("failedTitle")}
               message={state.error}
               onRetry={handleUpload}
             />
@@ -293,26 +296,26 @@ export default function UploadPage() {
 
           {/* 3-icon craft strip */}
           <section
-            aria-label="How KALASetu works"
+            aria-label={t("howLabel")}
             className="grid grid-cols-3 gap-2.5 animate-fade-up stagger-3"
           >
             {[
               {
                 icon: Sparkles,
-                label: "Auto Motif",
-                desc: "Clean extract",
+                label: t("autoMotif"),
+                desc: t("autoMotifNote"),
                 bg: "bg-terracotta",
               },
               {
                 icon: Grid3X3,
-                label: "Knot Chart",
-                desc: "Exact grid",
+                label: t("knotChart"),
+                desc: t("knotChartNote"),
                 bg: "bg-peacock",
               },
               {
                 icon: Handshake,
-                label: "Karigar Quote",
-                desc: "Direct weave",
+                label: t("quote"),
+                desc: t("quoteNote"),
                 bg: "bg-rani",
               },
             ].map((item) => (
@@ -344,7 +347,7 @@ export default function UploadPage() {
                 <div className="shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-sand-line bg-ivory p-1.5 shadow-sm">
                   <Image
                     src="/placeholder-motif.svg"
-                    alt="Sample motif"
+                    alt={t("sampleAlt")}
                     width={64}
                     height={64}
                     className="w-full h-full object-contain"
@@ -353,14 +356,14 @@ export default function UploadPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="font-display font-semibold text-base text-indigo">
-                      Sample Motif
+                      {t("sampleTitle")}
                     </h3>
                     <span className="text-[9px] font-bold uppercase tracking-[0.08em] px-1.5 py-0.5 rounded bg-marigold/80 text-indigo">
-                      Ideas
+                      {t("ideas")}
                     </span>
                   </div>
                   <p className="text-xs text-indigo-muted leading-relaxed mt-0.5">
-                    Temple carvings, block prints, jaali lattices, and natural floral patterns work best.
+                    {t("ideasText")}
                   </p>
                 </div>
               </div>

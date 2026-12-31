@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { getOrder, Order } from "@/lib/api";
+import { ColourSwatch } from "@/components/chart/ColourSwatch";
 import { CarpetPreview } from "@/components/chart/KnotChart";
 import {
   BazaarMarquee,
@@ -27,10 +28,20 @@ import {
   RugFringe,
   Skeleton,
 } from "@/components/ui";
+import { ArtisanIntro } from "@/components/voice/ArtisanIntro";
+import { useColourName, useText } from "@/components/voice/language";
 
 const POLLING_INTERVAL = 5000; // 5 seconds
+const STATUS_TEXT = {
+  requested: "statusRequested",
+  quoted: "statusQuoted",
+  accepted: "statusAccepted",
+} as const;
 
 export default function PassportPage() {
+  const { t } = useText("passport");
+  const { t: c } = useText("common");
+  const colourName = useColourName();
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { state, dispatch } = useOrderState();
@@ -68,7 +79,7 @@ export default function PassportPage() {
       if ("error" in result) {
         dispatch({
           type: "setError",
-          payload: result.error || "Failed to fetch order",
+          payload: "passport",
         });
         setIsLoadingOrder(false);
       } else {
@@ -106,7 +117,7 @@ export default function PassportPage() {
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-44 w-44 mx-auto" />
             <p className="text-center text-xs text-indigo-muted">
-              Loading order details...
+              {t("loading")}
             </p>
           </Card>
         </main>
@@ -125,9 +136,9 @@ export default function PassportPage() {
             variant="heritage"
             className="w-full max-w-sm p-6 text-center space-y-4"
           >
-            <p className="text-sm text-indigo-muted">{state.error}</p>
+            <p className="text-sm text-indigo-muted">{t("failed")}</p>
             <Button onClick={() => router.push("/")} className="w-full">
-              Start Over
+              {c("startOver")}
             </Button>
           </Card>
         </main>
@@ -149,10 +160,10 @@ export default function PassportPage() {
             className="w-full max-w-sm p-6 text-center space-y-4"
           >
             <p className="text-sm text-indigo-muted">
-              Order not found. Please go back and create an order first.
+              {t("none")}
             </p>
             <Button onClick={() => router.push("/")} className="w-full">
-              Start Over
+              {c("startOver")}
             </Button>
           </Card>
         </main>
@@ -160,8 +171,22 @@ export default function PassportPage() {
       </div>
     );
   }
+  const days = order.quote?.days ?? order.deadline_days;
   const totalWoolKg =
     order.chart?.colours.reduce((sum, c) => sum + c.wool_kg, 0) || 0;
+
+  // A new order for the same carpet. This order stays as it is.
+  const handleOrderAgain = () => {
+    if (!order.chart) return;
+    const { width_ft, length_ft, grid_width } = order.chart;
+    dispatch({ type: "reset" });
+    dispatch({ type: "setChart", payload: order.chart });
+    if (width_ft && length_ft) {
+      dispatch({ type: "setDesignDimensions", payload: { width_ft, length_ft } });
+      dispatch({ type: "setKnotsPerInch", payload: Math.round(grid_width / width_ft / 12) });
+    }
+    router.push("/request");
+  };
 
   const handleDownload = () => {
     if (!qrCodeDataURL || !order) return;
@@ -187,8 +212,8 @@ export default function PassportPage() {
         navigator.canShare({ files: [file] })
       ) {
         await navigator.share({
-          title: "KALASetu Order Passport",
-          text: "My carpet order verification QR code",
+          title: t("shareTitle"),
+          text: t("shareText"),
           files: [file],
         });
       } else {
@@ -213,11 +238,11 @@ export default function PassportPage() {
           {/* Header title */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
-              Order Passport
+              {t("title")}
             </h1>
             <p className="text-xs text-indigo-muted inline-flex items-center justify-center gap-1.5 tabular-nums">
               <Clock className="w-3.5 h-3.5" />
-              Updated {new Date().toLocaleTimeString()}
+              {c("updated", { time: new Date().toLocaleTimeString("en-IN", { hour12: false }) })}
             </p>
           </div>
 
@@ -244,14 +269,14 @@ export default function PassportPage() {
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-terracotta flex items-center justify-center gap-1.5">
                     <LotusGlyph className="w-3 h-3" color="#D95B32" />
-                    Handloom Verification Certificate
+                    {t("certificate")}
                     <LotusGlyph className="w-3 h-3" color="#1E8C7F" />
                   </p>
                   <h2 className="text-2xl font-display font-bold text-indigo mt-1.5 leading-tight">
-                    Verification Passport
+                    {t("heading")}
                   </h2>
                   <p className="text-xs text-indigo-muted mt-0.5">
-                    Show this QR code at pickup or delivery
+                    {t("showQr")}
                   </p>
                 </div>
               </div>
@@ -263,7 +288,7 @@ export default function PassportPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                      Order ID
+                      {t("orderId")}
                     </p>
                     <p className="font-mono text-xs font-bold text-indigo bg-ivory border border-sand-line px-2 py-1 rounded-md inline-block mt-1">
                       #{order.id.slice(0, 8).toUpperCase()}
@@ -271,15 +296,15 @@ export default function PassportPage() {
                   </div>
                   <div className="rounded-xl bg-peacock-soft/75 border border-peacock/35 p-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                      Status
+                      {t("status")}
                     </p>
                     <p className="font-bold text-peacock-dark text-sm mt-1">
-                      {order.status === "accepted" ? "Confirmed" : order.status}
+                      {t(STATUS_TEXT[order.status])}
                     </p>
                   </div>
                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                      Budget
+                      {t("budget")}
                     </p>
                     <p className="font-bold text-indigo tabular-nums mt-0.5">
                       ₹{order.budget_inr.toLocaleString()}
@@ -287,52 +312,54 @@ export default function PassportPage() {
                   </div>
                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                      Artisan Price
+                      {t("price")}
                     </p>
                     <p className="font-bold text-peacock-dark tabular-nums mt-0.5">
                       {order.quote
                         ? `₹${order.quote.price_inr.toLocaleString()}`
-                        : "Pending"}
+                        : t("pending")}
                     </p>
                   </div>
                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                      Duration
+                      {t("duration")}
                     </p>
                     <p className="font-bold text-indigo tabular-nums mt-0.5">
-                      {order.quote?.days ?? order.deadline_days} days
+                      {c(days === 1 ? "oneDay" : "daysValue", { days: days })}
                     </p>
                   </div>
                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                      Total Wool (est.)
+                      {t("wool")}
                     </p>
                     <p className="font-bold text-terracotta tabular-nums mt-0.5">
-                      {totalWoolKg.toFixed(1)} kg
+                      {c("kgValue", { kg: totalWoolKg.toFixed(1) })}
                     </p>
                   </div>
                 </div>
+
+                {order.quote && <ArtisanIntro artisan={order.quote.artisan} />}
 
                 {order.chart && (
                   <>
                     <FolkDivider activeColor="peacock" className="my-2" />
                     <div className="space-y-2.5">
                       <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-indigo text-center">
-                        Design Summary
+                        {t("design")}
                       </h3>
                       <CarpetPreview chart={order.chart} />
                       <div className="grid grid-cols-2 gap-3 text-center">
                         <div className="rounded-lg bg-sand-wash/65 border border-sand-border p-2.5">
                           <p className="text-[10px] uppercase tracking-[0.06em] font-bold text-indigo-muted">
-                            Grid Size
+                            {t("gridSize")}
                           </p>
                           <p className="font-bold text-sm text-indigo tabular-nums mt-0.5">
-                            {order.chart.grid_width} × {order.chart.grid_height} knots
+                            {t("gridValue", { width: order.chart.grid_width, height: order.chart.grid_height })}
                           </p>
                         </div>
                         <div className="rounded-lg bg-sand-wash/65 border border-sand-border p-2.5">
                           <p className="text-[10px] uppercase tracking-[0.06em] font-bold text-indigo-muted">
-                            Total Knots
+                            {t("totalKnots")}
                           </p>
                           <p className="font-bold text-sm text-indigo tabular-nums mt-0.5">
                             {order.chart.total_knots.toLocaleString()}
@@ -342,17 +369,11 @@ export default function PassportPage() {
 
                       <div className="space-y-2">
                         <p className="text-[10px] uppercase tracking-[0.08em] font-bold text-indigo-muted">
-                          Colours
+                          {t("colours")}
                         </p>
                         <div className="flex h-2.5 w-full rounded-full overflow-hidden border border-indigo/10">
                           {order.chart.colours.map((colour, idx) => (
-                            <div
-                              key={idx}
-                              style={{
-                                backgroundColor: colour.hex,
-                                width: `${colour.percent}%`,
-                              }}
-                            />
+                            <ColourSwatch key={idx} hex={colour.hex} widthPercent={colour.percent} className="h-full" />
                           ))}
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -361,12 +382,9 @@ export default function PassportPage() {
                               key={idx}
                               className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-parchment border border-sand-border text-[11px] font-medium text-indigo tabular-nums"
                             >
-                              <div
-                                className="w-2.5 h-2.5 rounded-full border border-indigo/15"
-                                style={{ backgroundColor: colour.hex }}
-                              />
+                              <ColourSwatch hex={colour.hex} className="w-2.5 h-2.5 rounded-full border border-indigo/15" />
                               <span>
-                                {colour.name}: {colour.percent}%
+                                {colourName(colour.name)}: {colour.percent}%
                               </span>
                             </div>
                           ))}
@@ -382,7 +400,7 @@ export default function PassportPage() {
                 <div className="text-center space-y-3">
                   <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-indigo inline-flex items-center justify-center gap-1.5">
                     <QrCode className="w-3.5 h-3.5 text-terracotta" />
-                    QR Code for Verification
+                    {t("qrTitle")}
                   </h3>
 
                   {qrCodeDataURL ? (
@@ -409,7 +427,7 @@ export default function PassportPage() {
                         />
                         <Image
                           src={qrCodeDataURL}
-                          alt="Order verification QR code"
+                          alt={t("qrAlt")}
                           width={256}
                           height={256}
                           className="w-44 h-44 object-contain"
@@ -420,15 +438,15 @@ export default function PassportPage() {
                     <div className="py-6 flex flex-col items-center gap-2">
                       <Skeleton className="w-44 h-44 rounded-2xl" />
                       <p className="text-xs text-indigo-muted">
-                        Generating QR code...
+                        {t("qrLoading")}
                       </p>
                     </div>
                   )}
 
                   <p className="text-xs text-indigo-muted">
-                    Showing{" "}
+                    {t("showing")}{" "}
                     <strong className="text-indigo font-mono">
-                      Order #{order.id.slice(0, 8).toUpperCase()}
+                      {t("orderName", { id: order.id.slice(0, 8).toUpperCase() })}
                     </strong>
                   </p>
                 </div>
@@ -444,7 +462,7 @@ export default function PassportPage() {
               onClick={() => router.back()}
               className="w-full"
             >
-              Back to Status
+              {t("backToStatus")}
             </Button>
             <Button
               variant="accept"
@@ -452,7 +470,7 @@ export default function PassportPage() {
               className="w-full"
             >
               <Download className="w-4 h-4" strokeWidth={2.3} />
-              Download Passport
+              {t("download")}
             </Button>
           </div>
 
@@ -463,8 +481,13 @@ export default function PassportPage() {
               className="w-full"
             >
               <Share2 className="w-4 h-4" strokeWidth={2.2} />
-              Share Passport
+              {t("share")}
             </Button>
+            {order.status === "accepted" && order.chart && (
+              <Button variant="secondary" onClick={handleOrderAgain} className="w-full mt-3">
+                {t("orderAgain")}
+              </Button>
+            )}
           </div>
 
           <FolkDivider activeColor="marigold" className="my-1" />
@@ -472,10 +495,10 @@ export default function PassportPage() {
           <div className="animate-fade-up stagger-4">
             <Card variant="sand" className="p-4 text-center space-y-1">
               <h3 className="font-display font-bold text-base text-indigo">
-                How to use your Passport
+                {t("howTitle")}
               </h3>
               <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
-                Present this QR code at pickup or delivery so the artisan can scan and verify every order detail.
+                {t("how")}
               </p>
             </Card>
           </div>

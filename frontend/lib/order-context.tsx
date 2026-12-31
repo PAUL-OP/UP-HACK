@@ -15,6 +15,7 @@ type Action =
   | { type: "setUploadedFile"; payload: File }
   | { type: "setKnotsPerInch"; payload: number }
   | { type: "setDesignDimensions"; payload: { width_ft: number; length_ft: number } }
+  | { type: "setDesignLook"; payload: { background_colour: string | null; border: boolean } }
   | { type: "proceedToDesign" }
   | { type: "proceedToRequest"; payload?: Order }
   | { type: "proceedToStatus" }
@@ -52,6 +53,9 @@ function orderStateReducer(state: OrderState, action: Action): OrderState {
 
     case "setDesignDimensions":
       return { ...state, dimensions: action.payload };
+
+    case "setDesignLook":
+      return { ...state, look: action.payload };
 
     case "setOrder":
       return { ...state, order: action.payload, isLoading: false, error: undefined };

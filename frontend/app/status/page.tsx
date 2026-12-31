@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Clock, IndianRupee, MessageSquareText } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
-import { getOrder } from "@/lib/api";
+import { getOrder, isNotFound } from "@/lib/api";
+import { useMyOrders } from "@/lib/my-orders";
 import {
   BazaarMarquee,
   Button,
@@ -16,24 +17,42 @@ import {
   JourneyStepper,
   LotusGlyph,
 } from "@/components/ui";
+import { ArtisanIntro } from "@/components/voice/ArtisanIntro";
+import { useText } from "@/components/voice/language";
 
 const POLLING_INTERVAL = 5000; // 5 seconds
 
 export default function StatusPage() {
+  // Next.js needs Suspense because the address is only known in the browser.
+  return (
+    <Suspense>
+      <OrderStatus />
+    </Suspense>
+  );
+}
+
+function OrderStatus() {
+  const { t } = useText("status");
+  const { t: c } = useText("common");
   const router = useRouter();
   const { state, dispatch } = useOrderState();
+  const myOrders = useMyOrders();
+  const [missingId, setMissingId] = useState<string>();
+
+  // The order in the address, else the current one, else this browser's latest.
+  const orderId = useSearchParams().get("order") ?? state.order?.id ?? myOrders?.[0];
 
   useEffect(() => {
-    const orderId = state.order?.id;
     if (!orderId) return;
 
     const fetchOrder = async () => {
       const result = await getOrder(orderId);
 
       if ("error" in result) {
+        if (isNotFound(result)) setMissingId(orderId);
         dispatch({
           type: "setError",
-          payload: result.error || "Failed to fetch order",
+          payload: "status",
         });
       } else {
         dispatch({ type: "setOrder", payload: result });
@@ -50,9 +69,11 @@ export default function StatusPage() {
     const interval = setInterval(fetchOrder, POLLING_INTERVAL);
 
     return () => clearInterval(interval);
-  }, [state.order?.id, router, dispatch]);
+  }, [orderId, router, dispatch]);
 
-  if (!state.order) {
+  const order = state.order?.id === orderId ? state.order : undefined;
+  if (!order) {
+    const isLoading = orderId ? missingId !== orderId : myOrders === undefined;
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
         <BazaarMarquee />
@@ -65,12 +86,17 @@ export default function StatusPage() {
             <div className="w-12 h-12 mx-auto rounded-full bg-marigold-soft border border-marigold flex items-center justify-center">
               <LotusGlyph className="w-6 h-6" color="#D95B32" />
             </div>
-            <p className="text-sm text-indigo-muted">
-              No order found. Please go back and create an order first.
+            <p role="status" className="text-sm text-indigo-muted">
+              {isLoading ? t("loading") : orderId ? t("missing") : t("none")}
             </p>
-            <Button onClick={() => router.push("/")} className="w-full">
-              Start Over
-            </Button>
+            {isLoading && state.error && (
+              <p role="alert" className="text-sm font-semibold text-indigo">{t("failed")}</p>
+            )}
+            {!isLoading && (
+              <Button onClick={() => router.push("/")} className="w-full">
+                {c("startOver")}
+              </Button>
+            )}
           </Card>
         </main>
         <HeritageFooter />
@@ -78,7 +104,6 @@ export default function StatusPage() {
     );
   }
 
-  const order = state.order;
   const getStatusColor = (status: string) => {
     switch (status) {
       case "requested":
@@ -95,11 +120,11 @@ export default function StatusPage() {
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "requested":
-        return "Request Sent";
+        return t("requested");
       case "quoted":
-        return "Quote Received";
+        return t("quoted");
       case "accepted":
-        return "Order Accepted";
+        return t("accepted");
       default:
         return status.charAt(0).toUpperCase() + status.slice(1);
     }
@@ -131,10 +156,10 @@ export default function StatusPage() {
           {/* Heading */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
-              Order Status
+              {t("title")}
             </h1>
             <p className="text-sm text-indigo-muted">
-              Live updates from our artisan network
+              {t("intro")}
             </p>
           </div>
 
@@ -155,16 +180,16 @@ export default function StatusPage() {
 
                 <p className="text-xs text-indigo-muted flex items-center justify-center gap-1.5 tabular-nums">
                   <Clock className="w-3.5 h-3.5" />
-                  Updated {new Date().toLocaleTimeString()}
+                  {c("updated", { time: new Date().toLocaleTimeString("en-IN", { hour12: false }) })}
                 </p>
               </div>
 
               {/* 3-Step Heritage Stepper */}
               <div className="grid grid-cols-3 gap-2 pt-1">
                 {[
-                  { label: "Requested", icon: MessageSquareText },
-                  { label: "Quoted", icon: IndianRupee },
-                  { label: "Accepted", icon: Check },
+                  { label: t("stepRequested"), icon: MessageSquareText },
+                  { label: t("stepQuoted"), icon: IndianRupee },
+                  { label: t("stepAccepted"), icon: Check },
                 ].map((s, idx) => {
                   const done = idx < stepIndex || (idx === 2 && order.status === "accepted");
                   const active = idx === stepIndex && order.status !== "accepted";
@@ -201,7 +226,7 @@ export default function StatusPage() {
               {order.status === "requested" && (
                 <div className="rounded-xl bg-parchment border border-dashed border-sand-line px-3.5 py-2.5 text-center text-xs text-indigo-muted flex items-center justify-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-marigold-dark animate-pulse-lotus" />
-                  <span>Waiting for artisan — checking every 5 seconds</span>
+                  <span>{t("waiting")}</span>
                 </div>
               )}
             </Card>
@@ -209,8 +234,8 @@ export default function StatusPage() {
 
           {state.error && (
             <ErrorBox
-              title="Error checking order status"
-              message={state.error}
+              title={t("failedTitle")}
+              message={t("failed")}
               onRetry={() => {}}
             />
           )}
@@ -219,13 +244,13 @@ export default function StatusPage() {
           <div className="animate-fade-up stagger-2">
             <Card className="p-5 sm:p-6 space-y-4">
               <h2 className="text-xl font-display font-bold text-indigo">
-                Order Details
+                {t("details")}
               </h2>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-parchment border border-sand-border p-3.5">
                   <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-indigo-muted">
-                    Budget
+                    {t("budget")}
                   </p>
                   <p className="text-lg font-bold text-indigo tabular-nums mt-0.5">
                     ₹{order.budget_inr.toLocaleString()}
@@ -233,10 +258,10 @@ export default function StatusPage() {
                 </div>
                 <div className="rounded-xl bg-parchment border border-sand-border p-3.5">
                   <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-indigo-muted">
-                    Deadline
+                    {t("deadline")}
                   </p>
                   <p className="text-lg font-bold text-indigo tabular-nums mt-0.5">
-                    {order.deadline_days} days
+                    {c(order.deadline_days === 1 ? "oneDay" : "daysValue", { days: order.deadline_days })}
                   </p>
                 </div>
               </div>
@@ -247,16 +272,16 @@ export default function StatusPage() {
                   <div className="rounded-2xl bg-peacock-soft/80 border-[1.5px] border-peacock/40 p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <h3 className="font-display font-bold text-lg text-indigo">
-                        Artisan Quote
+                        {t("quote")}
                       </h3>
                       <span className="text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full bg-peacock text-ivory">
-                        Ready
+                        {t("ready")}
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="bg-ivory rounded-xl p-3 border border-peacock/20">
                         <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                          Price
+                          {t("price")}
                         </p>
                         <p className="text-xl font-bold text-peacock-dark tabular-nums mt-0.5">
                           ₹{order.quote.price_inr.toLocaleString()}
@@ -264,13 +289,14 @@ export default function StatusPage() {
                       </div>
                       <div className="bg-ivory rounded-xl p-3 border border-peacock/20">
                         <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                          Days
+                          {t("days")}
                         </p>
                         <p className="text-xl font-bold text-peacock-dark tabular-nums mt-0.5">
-                          {order.quote.days} days
+                          {c(order.quote.days === 1 ? "oneDay" : "daysValue", { days: order.quote.days })}
                         </p>
                       </div>
                     </div>
+                    <ArtisanIntro artisan={order.quote.artisan} />
                   </div>
                 </div>
               )}
@@ -279,7 +305,7 @@ export default function StatusPage() {
 
           <div className="flex gap-3 animate-fade-up stagger-3">
             <Button variant="secondary" onClick={handleBack} className="flex-1">
-              Back
+              {c("back")}
             </Button>
             {order.status === "quoted" && (
               <Button
@@ -288,7 +314,7 @@ export default function StatusPage() {
                 className="flex-[1.35]"
               >
                 <Check className="w-4 h-4" strokeWidth={2.6} />
-                Accept (हाँ)
+                {t("accept")}
               </Button>
             )}
           </div>
@@ -298,10 +324,10 @@ export default function StatusPage() {
           <div className="animate-fade-up stagger-4">
             <Card variant="sand" className="p-4 text-center space-y-1">
               <h3 className="font-display font-bold text-base text-indigo">
-                What happens next?
+                {t("nextTitle")}
               </h3>
               <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
-                Once you accept the artisan&apos;s quote, you&apos;ll receive a woven Craft Passport with a scannable QR code for verification.
+                {t("next")}
               </p>
             </Card>
           </div>
