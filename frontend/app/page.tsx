@@ -163,6 +163,12 @@ export default function UploadPage() {
                 {c("artisan")}
               </Link>
             </div>
+            <Link
+              href="/market"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-terracotta-dark underline underline-offset-4"
+            >
+              {c("exploreMarket")}
+            </Link>
           </section>
 
           {/* Upload Card framed like a folk tapestry panel */}

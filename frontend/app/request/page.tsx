@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -28,6 +28,11 @@ import {
 } from "@/components/ui";
 import { useColourName, useText } from "@/components/voice/language";
 import { readText } from "@/components/voice/quote";
+import { useAccount } from "@/components/market/account";
+import { change, codeOf, newKey, type MarketOrder } from "@/components/market/api";
+import { chooseArtisan, useChosenArtisan } from "@/components/market/chosen";
+import { ChooseArtisan } from "@/components/market/ChooseArtisan";
+import { errorKey, useMarket } from "@/components/market/parts";
 
 export default function RequestPage() {
   const { t } = useText("request");
@@ -35,6 +40,12 @@ export default function RequestPage() {
   const colourName = useColourName();
   const router = useRouter();
   const { state, dispatch } = useOrderState();
+  const { t: m } = useMarket();
+  const who = useAccount();
+  const chosen = useChosenArtisan();
+  // With an artisan and an account it is a private order, otherwise the open demo as before.
+  const seller = who.state === "in" && who.profile?.role === "customer" ? chosen : null;
+  const orderKey = useRef(newKey());
 
   const [budget, setBudget] = useState<string>("");
   const [deadline, setDeadline] = useState<string>("60");
@@ -119,6 +130,28 @@ export default function RequestPage() {
 
     if (!deadlineNum || deadlineNum < 1 || deadlineNum > 365) {
       setLocalError(t("invalidDeadline"));
+      return;
+    }
+
+    if (chosen && !seller) {
+      setLocalError(m("signInFirst"));
+      return;
+    }
+    if (seller) {
+      setLocalError(null);
+      dispatch({ type: "setLoader", payload: true });
+      try {
+        const made = await change<MarketOrder>("POST", "/orders", {
+          client_key: orderKey.current, artisan_id: seller.id, chart_id: state.chart?.chart_id,
+          budget_inr: budgetNum, deadline_days: deadlineNum,
+        });
+        chooseArtisan(null);
+        router.push(`/account/orders/${made.id}`);
+      } catch (error) {
+        setLocalError(m(errorKey(codeOf(error))));
+      } finally {
+        dispatch({ type: "setLoader", payload: false });
+      }
       return;
     }
 
@@ -419,7 +452,9 @@ export default function RequestPage() {
             </Card>
           </div>
 
-          <div className="animate-fade-up stagger-3">
+          {who.state !== "off" && who.state !== "loading" && <ChooseArtisan />}
+
+          <div hidden={chosen !== null && chosen !== undefined} className="animate-fade-up stagger-3">
             <Card variant="heritage" className="p-5 space-y-4">
               <h2 className="text-xl font-display font-bold text-indigo">
                 {t("customerTitle")}
