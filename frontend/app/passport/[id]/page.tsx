@@ -27,6 +27,7 @@ import {
   RugFringe,
   Skeleton,
 } from "@/components/ui";
+import { ArtisanIntro } from "@/components/voice/ArtisanIntro";
 import { useColourName, useText } from "@/components/voice/language";
 
 const POLLING_INTERVAL = 5000; // 5 seconds
@@ -322,6 +323,8 @@ export default function PassportPage() {
                     </p>
                   </div>
                 </div>
+
+                {order.quote && <ArtisanIntro artisan={order.quote.artisan} />}
 
                 {order.chart && (
                   <>

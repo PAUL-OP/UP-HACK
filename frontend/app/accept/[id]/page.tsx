@@ -17,6 +17,7 @@ import {
   RugCorner,
   Skeleton,
 } from "@/components/ui";
+import { ArtisanIntro } from "@/components/voice/ArtisanIntro";
 import { useText } from "@/components/voice/language";
 
 export default function AcceptPage() {
@@ -174,6 +175,8 @@ export default function AcceptPage() {
                   </p>
                 </div>
               </div>
+
+              {order.quote && <ArtisanIntro artisan={order.quote.artisan} />}
 
               {savings > 0 && (
                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-marigold text-indigo text-xs font-bold tabular-nums border border-marigold-dark/40 shadow-sm">

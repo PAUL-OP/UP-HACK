@@ -27,6 +27,7 @@ import {
   LotusGlyph,
 } from "@/components/ui";
 import { useColourName, useText } from "@/components/voice/language";
+import { readText } from "@/components/voice/quote";
 
 export default function RequestPage() {
   const { t } = useText("request");
@@ -37,6 +38,8 @@ export default function RequestPage() {
 
   const [budget, setBudget] = useState<string>("");
   const [deadline, setDeadline] = useState<string>("60");
+  const [customerName, setCustomerName] = useState<string>("");
+  const [customerCity, setCustomerCity] = useState<string>("");
   const [localError, setLocalError] = useState<string | null>(null);
 
   // Customization state
@@ -119,6 +122,14 @@ export default function RequestPage() {
       return;
     }
 
+    // No digits, so nobody sends a phone or house number.
+    const name = readText(customerName);
+    const city = readText(customerCity);
+    if (name === null || city === null) {
+      setLocalError(t("invalidCustomer"));
+      return;
+    }
+
     setLocalError(null);
     dispatch({ type: "setLoader", payload: true });
     dispatch({ type: "clearError" });
@@ -129,6 +140,7 @@ export default function RequestPage() {
         chart_id: state.chart.chart_id,
         budget_inr: budgetNum,
         deadline_days: deadlineNum,
+        customer: { name, city },
       });
 
       if ("error" in result) {
@@ -404,6 +416,37 @@ export default function RequestPage() {
                   />
                 </div>
               </div>
+            </Card>
+          </div>
+
+          <div className="animate-fade-up stagger-3">
+            <Card variant="heritage" className="p-5 space-y-4">
+              <h2 className="text-xl font-display font-bold text-indigo">
+                {t("customerTitle")}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <Label htmlFor="customer-name">{t("customerName")}</Label>
+                  <Input
+                    id="customer-name"
+                    autoComplete="name"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    disabled={state.isLoading}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="customer-city">{t("customerCity")}</Label>
+                  <Input
+                    id="customer-city"
+                    autoComplete="address-level2"
+                    value={customerCity}
+                    onChange={(e) => setCustomerCity(e.target.value)}
+                    disabled={state.isLoading}
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-indigo-muted">{t("customerNote")}</p>
             </Card>
           </div>
 

@@ -16,6 +16,7 @@ import {
   JourneyStepper,
   LotusGlyph,
 } from "@/components/ui";
+import { ArtisanIntro } from "@/components/voice/ArtisanIntro";
 import { useText } from "@/components/voice/language";
 
 const POLLING_INTERVAL = 5000; // 5 seconds
@@ -274,6 +275,7 @@ export default function StatusPage() {
                         </p>
                       </div>
                     </div>
+                    <ArtisanIntro artisan={order.quote.artisan} />
                   </div>
                 </div>
               )}
