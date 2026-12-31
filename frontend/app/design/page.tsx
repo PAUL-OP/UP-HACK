@@ -16,8 +16,12 @@ import {
   JourneyStepper,
   LotusGlyph,
   RugCorner,
+  WeavingLoader,
 } from "@/components/ui";
 import { useText } from "@/components/voice/language";
+
+// The backend sends this name when it has no motif for the photo (SAMPLE_NAME in saved.py).
+const FALLBACK_NAME = "Sample motif (saved, not from your photo)";
 
 export default function DesignPage() {
   const { t } = useText("design");
@@ -99,13 +103,16 @@ export default function DesignPage() {
     );
   }
 
-  // A saved result did not come from this photo, so make no claims about it.
+  // Saved motifs were prepared before, so show no confidence for them. Only the
+  // general fallback has nothing to do with the photo.
   const isSaved = motif.source === "saved";
-  const name = isSaved ? t("savedName") : motif.motif_name;
+  const isFallback = isSaved && motif.motif_name === FALLBACK_NAME;
+  const name = isFallback ? t("savedName") : motif.motif_name.replace(/^Sample: /, "");
   const confidencePct = Math.round(motif.confidence * 100);
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
+      {state.isLoading && <WeavingLoader kind="chart" />}
       <HeritageHeader onBack={handleBack} />
       <JourneyStepper current="design" />
 
@@ -159,6 +166,12 @@ export default function DesignPage() {
                   <h2 className="text-2xl font-display font-bold text-indigo">
                     {name}
                   </h2>
+
+                  {isSaved && !isFallback && (
+                    <p className="inline-flex rounded-full bg-marigold px-3 py-1 text-xs font-bold text-indigo">
+                      {t("prepared")}
+                    </p>
+                  )}
 
                   {!isSaved && (
                     <>

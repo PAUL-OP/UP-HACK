@@ -279,7 +279,8 @@
     "howTitle": "How it works",
     "how1": "We map this motif into a weave-ready knot chart grid.",
     "how2": "Our code counts every knot per colour accurately.",
-    "how3": "We estimate wool weight so artisans can quote fairly."
+    "how3": "We estimate wool weight so artisans can quote fairly.",
+    "prepared": "Sample, prepared earlier"
   },
   "request": {
     "noChart": "No chart available. Please go back and generate a chart first.",
@@ -545,5 +546,15 @@
     "schemesText": "Government schemes and craft fairs, with links to the official websites.",
     "signSmall": "KALASetu · Uttar Pradesh",
     "odop": "One District, One Product"
+  },
+  "loader": {
+    "motif1": "Finding the main motif in your photo",
+    "motif2": "We draw it cleanly, so that it can be woven",
+    "motif3": "Still working. Please keep this page open.",
+    "chart1": "Laying the motif out as a carpet",
+    "chart2": "Our code counts every knot, colour by colour",
+    "chart3": "Still working. Please keep this page open.",
+    "sample": "Getting the sample ready",
+    "wait": "This can take up to a minute"
   }
 }

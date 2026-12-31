@@ -26,6 +26,7 @@ import {
   JourneyStepper,
   Label,
   LotusGlyph,
+  WeavingLoader,
 } from "@/components/ui";
 import { useColourName, useText } from "@/components/voice/language";
 import { readText } from "@/components/voice/quote";
@@ -42,6 +43,7 @@ export default function RequestPage() {
   const [customerName, setCustomerName] = useState<string>("");
   const [customerCity, setCustomerCity] = useState<string>("");
   const [localError, setLocalError] = useState<string | null>(null);
+  const [isDrawing, setIsDrawing] = useState(false); // a new chart, not the order
 
   // Customization state
   const [widthFt, setWidthFt] = useState<number>(state.dimensions?.width_ft ?? 5);
@@ -88,6 +90,7 @@ export default function RequestPage() {
 
   const handleRegenerateChart = async () => {
     if (!state.motif) return;
+    setIsDrawing(true);
     dispatch({ type: "setLoader", payload: true });
     dispatch({ type: "clearError" });
 
@@ -116,6 +119,7 @@ export default function RequestPage() {
         payload: t("regenerateFailed"),
       });
     } finally {
+      setIsDrawing(false);
       dispatch({ type: "setLoader", payload: false });
     }
   };
@@ -183,6 +187,7 @@ export default function RequestPage() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
+      {isDrawing && <WeavingLoader kind="chart" />}
       <HeritageHeader onBack={handleBack} />
       <JourneyStepper current="order" />
 

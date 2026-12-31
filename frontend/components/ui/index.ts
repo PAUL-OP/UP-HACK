@@ -21,6 +21,8 @@ export type { ErrorBoxProps } from "./ErrorBox";
 export { Skeleton } from "./Skeleton";
 export type { SkeletonProps } from "./Skeleton";
 
+export { WeavingLoader } from "./WeavingLoader";
+
 export { FolkDivider } from "./FolkDivider";
 export type { FolkDividerProps } from "./FolkDivider";
 

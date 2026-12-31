@@ -20,6 +20,7 @@ import {
   HeritageHeader,
   JourneyStepper,
   Label,
+  WeavingLoader,
 } from "@/components/ui";
 import { useText } from "@/components/voice/language";
 
@@ -38,6 +39,7 @@ export default function UploadPage() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [isSample, setIsSample] = useState(false);
   const { state, dispatch } = useOrderState();
 
   useEffect(() => {
@@ -53,6 +55,7 @@ export default function UploadPage() {
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setIsSample(false);
       setUploadedFile(file);
     }
   };
@@ -62,6 +65,7 @@ export default function UploadPage() {
     setDragOver(false);
     const file = e.dataTransfer.files?.[0];
     if (file) {
+      setIsSample(false);
       setUploadedFile(file);
     }
   };
@@ -105,6 +109,7 @@ export default function UploadPage() {
 
   // A sample goes through the same upload as the customer's own photo.
   const handleSample = async (name: string) => {
+    setIsSample(true);
     dispatch({ type: "setLoader", payload: true });
     dispatch({ type: "clearError" });
     try {
@@ -125,6 +130,7 @@ export default function UploadPage() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col relative overflow-x-clip">
+      {state.isLoading && <WeavingLoader kind={isSample ? "sample" : "motif"} />}
       <HeritageHeader />
 
       <JourneyStepper current="upload" />
