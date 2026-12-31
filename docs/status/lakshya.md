@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 31 Dec 2026, 12:04 PM IST
+Updated: 31 Dec 2026, 12:31 PM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -51,6 +51,12 @@ Updated: 31 Dec 2026, 12:04 PM IST
   - Tested in Edge at 390 px: order, reload, artisan quote, accept, passport.
 
 ## In progress
+- Design work in 4 stages. Stage 1 (home page, "The Craft Mela") is built and
+  waiting for Lakshya's OK: `frontend/components/home/`, new `app/page.tsx`,
+  `home` text in both message files. The upload page moved unchanged to
+  `/create`. Next: stage 2 (/create), 3 (loader), 4 (one look).
+- `components/voice/browser-tests/team-flow.mjs` (Shivam's) opens `/` to upload.
+  It must open `/create` now.
 ## Next step
 - Step 5: a printable chart. Then the video and the README.
 

@@ -1,0 +1,213 @@
+/* The night scene. Only transform and opacity move, which is cheap even on slow phones. */
+
+.scene {
+  --corner: 150px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 780px);
+  color: #fffdf9;
+  background: linear-gradient(#0d0f2c 0, #1c1f4a 34%, #46306a 56%, #a5474a 72%, #3a1f3f 73%);
+}
+
+.layer { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+
+.stars {
+  position: absolute;
+  inset: 0 0 45%;
+  background-image:
+    radial-gradient(circle, #fffdf9 1px, transparent 1.6px), radial-gradient(circle, #fef4d3 1.3px, transparent 2px),
+    radial-gradient(circle, rgb(255 253 249 / 0.6) 0.8px, transparent 1.4px);
+  background-size: 173px 149px, 251px 211px, 97px 83px;
+  background-position: 20px 30px, 90px 70px, 40px 10px;
+}
+.moon {
+  position: absolute;
+  top: 148px;
+  right: 13%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fef4d3;
+  box-shadow: 0 0 50px 12px rgb(254 244 211 / 0.35), inset -9px -5px 0 #f0dca0;
+}
+.far { position: absolute; left: -3%; width: 106%; bottom: 47%; height: 220px; }
+.wall { position: absolute; left: -3%; width: 106%; bottom: 25%; height: 460px; }
+
+.floor {
+  position: absolute;
+  inset: auto -3% 0;
+  height: 25.5%;
+  background:
+    radial-gradient(60% 90% at 50% 0, rgb(246 195 61 / 0.5), transparent),
+    repeating-linear-gradient(90deg, rgb(20 22 58 / 0.16) 0 2px, transparent 2px 90px),
+    linear-gradient(#8c3f42, #2a1836);
+}
+.runner { position: absolute; bottom: 0; left: 14%; width: 72%; height: 100%; }
+
+.lights { position: absolute; left: -3%; width: 106%; height: 90px; transform-origin: 50% 0; animation: sway 7s ease-in-out infinite alternate; }
+.lights svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lightsLow { top: 200px; }
+.lightsHigh { top: 40px; animation-duration: 9s; animation-direction: alternate-reverse; }
+.glowA { animation: twinkle 2.6s ease-in-out infinite; }
+.glowB { animation: twinkle 3.4s ease-in-out -1.7s infinite; }
+
+.corner { position: absolute; top: -12px; left: -14px; width: var(--corner); }
+.pillar { position: absolute; top: calc(var(--corner) - 16px); bottom: -12px; left: -14px; width: calc(var(--corner) / 6); background: linear-gradient(90deg, #0d0f2c, #2b2a63 70%, #14163a); border-right: 2px solid #d9a21b; }
+.garland { position: absolute; top: 92px; left: 4px; width: 12px; transform-origin: 50% 0; animation: swing 6s ease-in-out infinite alternate; }
+.right { transform: scaleX(-1); }
+
+.lantern { position: absolute; top: -20px; width: 40px; transform-origin: 50% 0; animation: swing 5s ease-in-out infinite alternate; }
+.lantern svg { position: relative; display: block; width: 100%; }
+.flame {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  width: 320%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgb(255 207 92 / 0.6), rgb(217 91 50 / 0.22) 40%, transparent 68%);
+  animation: flicker 3.7s linear infinite;
+}
+.lantern1 { left: 11%; }
+.lantern2 { right: 11%; animation-duration: 6.2s; }
+
+/* What people read and press */
+.top { display: flex; align-items: center; justify-content: center; padding: 8px 26px 0; min-height: 60px; }
+
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px 22px; }
+
+.sign { width: 100%; max-width: 420px; text-align: center; }
+.signArt { display: block; width: 100%; overflow: visible; }
+.signGlow { animation: twinkle 3.1s ease-in-out infinite; }
+.signHindi {
+  display: block;
+  margin-top: -4px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffd9e8;
+  text-shadow: 0 0 6px #d83f7d, 0 0 18px #d83f7d, 0 0 34px #d83f7d;
+}
+
+/* a cloth banner, so the words are easy to read */
+.words { text-align: center; margin: 8px 0 16px; padding: 9px 18px 10px; max-width: 34rem; text-wrap: balance; background: #14163a; border: solid #f6c33d; border-width: 2px 0; box-shadow: 0 8px 18px rgb(13 15 44 / 0.45); }
+.line { font-size: 21px; font-weight: 700; line-height: 1.25; }
+.first { margin-top: 4px; font-size: 14px; line-height: 1.45; }
+
+.stalls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px 8px; width: 100%; }
+.stall { position: relative; display: flex; flex-direction: column; text-align: center; }
+.stall > a { display: block; border-radius: 10px; }
+.stallArt { display: block; width: 100%; }
+.soon .stallArt { filter: brightness(0.72) saturate(0.85); }
+.stallOpen { order: -1; }
+.phoneFirst { order: -2; }
+.plate {
+  display: block;
+  position: relative;
+  margin: -14px 1px 0;
+  padding: 4px 2px 6px;
+  border-radius: 7px;
+  background: #14163a;
+  border: 1.5px solid #6d6496;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.place { display: block; font-size: 12px; font-weight: 500; color: #e5d7be; }
+.tag { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 99px; font-size: 11px; font-weight: 600; color: #f3e7d3; background: #3b3768; }
+.stallOpen .plate { background: #fef4d3; border-color: #f6c33d; color: #1c1f4a; }
+.stallOpen .place { color: #1c1f4a; }
+.stallOpen .tag { background: #156b61; color: #fffdf9; font-weight: 700; padding-inline: 10px; }
+.openGlow { position: absolute; inset: -14% -18% 4%; z-index: -1; background: radial-gradient(closest-side, rgb(255 207 92 / 0.85), transparent); animation: flicker 5s linear infinite; }
+
+.board {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  margin-top: 18px;
+  padding: 10px;
+  border-radius: 12px;
+  background: repeating-linear-gradient(2deg, transparent 0 9px, rgb(20 10 5 / 0.18) 9px 10px), linear-gradient(#85492a, #5f3218);
+  border: 3px solid #3f1f10;
+  box-shadow: 0 12px 26px rgb(13 15 44 / 0.55), inset 0 0 0 1.5px rgb(246 195 61 / 0.5);
+}
+.board::before, .board::after { content: ""; position: absolute; z-index: -1; top: 100%; width: 13px; height: 60px; background: #4a2513; }
+.board::before { left: 12%; }
+.board::after { right: 12%; }
+.board ul { display: grid; gap: 7px; }
+.board a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: 7px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fffdf9;
+  background: #4a2513;
+  box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.28);
+  transition: background-color 0.15s;
+}
+.board a:hover { background: #331709; }
+.board a svg { flex: none; color: #f6c33d; }
+.board a svg:last-child { margin-left: auto; }
+.board .main { color: #1c1f4a; background: #f6c33d; }
+.board .main svg { color: #1c1f4a; }
+.board .main:hover { background: #ffd661; }
+
+.scene a:focus-visible { outline: 3px solid #fffdf9; outline-offset: 3px; box-shadow: 0 0 0 3px #14163a; }
+
+/* Laptop: stalls stand on both sides of the signboard */
+@media (min-width: 1080px) {
+  .scene { --corner: min(27vw, 400px); min-height: max(100svh, 700px); }
+  .far { bottom: 57%; height: 300px; }
+  .wall { bottom: max(15%, calc(100% - 660px)); }
+  .moon { top: 40px; right: 25.5%; width: 62px; height: 62px; }
+  .lightsHigh { top: 26px; height: 100px; }
+  .lightsLow { top: 214px; height: 100px; }
+  .garland { top: min(17vw, 260px); left: 40px; width: 20px; }
+  .lantern { width: 62px; }
+  .lantern1 { left: 19%; top: -34px; }
+  .lantern2 { right: 19%; top: -34px; }
+
+  .top { position: absolute; z-index: 2; top: 8px; right: 112px; padding: 0; }
+  .stage { position: relative; max-width: 1560px; padding: 14px 54px 26px; }
+  .sign { max-width: 560px; }
+  .signHindi { font-size: 36px; margin-top: -10px; line-height: 1.25; }
+  .words { margin: 6px 0 0; padding: 7px 26px 8px; max-width: none; }
+  .line { font-size: 23px; }
+  .runner { left: 24%; width: 52%; }
+  .board { max-width: 340px; margin-top: 14px; }
+  .board::before, .board::after { height: 120px; }
+  .board a { min-height: 45px; }
+
+  .stalls { position: absolute; inset: auto 54px 26px; width: auto; display: flex; align-items: flex-end; gap: 10px; }
+  .stall { order: 0; flex: 1 1 0; max-width: 235px; margin-bottom: 34px; }
+  .stall:nth-child(1), .stall:nth-child(6) { flex-grow: 1.22; margin-bottom: 0; }
+  .stall:nth-child(3), .stall:nth-child(4) { flex-grow: 0.86; margin-bottom: 70px; }
+  .stall:nth-child(3) { margin-right: auto; }
+  .stall:nth-child(4) { margin-left: 368px; }
+  .plate { font-size: 14px; }
+}
+@media (min-width: 1500px) {
+  .plate { font-size: 16px; }
+  .place { font-size: 14px; }
+  .tag { font-size: 12px; }
+  .sign { max-width: 680px; }
+}
+
+@keyframes sway { from { transform: rotate(-0.5deg) translateY(-2px); } to { transform: rotate(0.5deg) translateY(3px); } }
+@keyframes swing { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes flicker { 0%, 100% { opacity: 0.95; } 18% { opacity: 0.72; } 24% { opacity: 0.9; } 52% { opacity: 1; } 61% { opacity: 0.68; } 72% { opacity: 0.93; } }
+
+/* Nothing moves when the scene is off the screen, or when someone asked for less motion. */
+.resting * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .scene * { animation: none !important; }
+}
