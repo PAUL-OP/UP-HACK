@@ -91,9 +91,11 @@ def test_load_motif_for_chart_code():
 def test_saved_index_entries_exist_and_load():
     from app.motif import saved
     index = saved._load_index()
-    assert len(index) == 7
-    assert not (saved.SAVED_DIR / "stone_carving.png").exists()
+    # Only the three public-domain Taj Mahal samples, and no other picture in the folder.
+    assert len(index) == 3
+    assert {path.name for path in saved.SAVED_DIR.glob("*.png")} == {e["file"] for e in index.values()}
     for entry in index.values():
+        assert entry["license"].startswith("Public domain")
         path = saved.SAVED_DIR / entry["file"]
         assert path.exists(), f"missing saved motif file: {path}"
         image = cv2.imread(str(path), cv2.IMREAD_COLOR)

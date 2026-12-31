@@ -149,7 +149,7 @@ await test("start: a product with two photos, refused while wrong, then publishe
   await next(p);
   await p.see(p.m("badSize"));
   await fill(p, { length: "6" });
-  await p.page.setInputFiles("input[type=file]", [PHOTO, PHOTO.replace("red_medallion", "star_medallion")]);
+  await p.page.setInputFiles("input[type=file]", [PHOTO, PHOTO.replace("pietra_dura", "geometry")]);
   await p.page.waitForFunction(() => document.querySelectorAll("form img").length === 2);
   await p.page.locator("[name=custom]").check();
   await p.shot("artisan-product-form-hi");

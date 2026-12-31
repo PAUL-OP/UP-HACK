@@ -13,8 +13,8 @@ Updated: 31 Dec 2026, 01:58 PM IST
 - The steps behind it: `layout.py`, `knots.py`, `wool.py`, `draw.py`,
   `storage.py`. Knots add up exactly (322,560 for the 5x7 ft carpet). The wool
   weight is an estimate: 4.0 kg per square metre is our assumption.
-- Tested with the saved red medallion. Not tested with a live Gemini motif or on
-  Render. Run the tests from `backend/` with `python -m pytest`.
+- Tested with the saved Taj Mahal samples (the four older motifs without a known source
+  are deleted). Not tested with a live Gemini motif. Run the tests from `backend/` with `python -m pytest`.
 - `frontend/components/chart/`: `KnotChart` (carpet preview, close-up, "Open full
   chart"), `CarpetPreview` and `WoolTable`. Used on the request page; the
   passport page shows only the preview.
@@ -68,9 +68,9 @@ Updated: 31 Dec 2026, 01:58 PM IST
   today's app. Old patches, `frontend/specs` and `frontend/test-flow.js` are deleted.
 
 ## In progress
-- Not tested: a real Supabase project, live Gemini and Sarvam (no keys on this
-  computer, so `team-flow.mjs` and `run.mjs --live` were not run), a real phone,
-  the deployed site.
+- Not tested by me: live Gemini and Sarvam (no keys on this computer, so
+  `team-flow.mjs` and `run.mjs --live` were not run) and a real phone. Pranjal
+  tested the live site with the real Supabase: see `pranjal.md`.
 
 ## Next step
 - Step 5: a printable chart. Then the video.

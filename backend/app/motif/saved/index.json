@@ -1,24 +1,4 @@
 {
-  "87705e83c596a637e4add1fa432e08e07eccb2ebafc59d20c13a65dc1c8f9c4d": {
-    "motif_name": "floral central medallion",
-    "confidence": 0.85,
-    "file": "red_medallion.png"
-  },
-  "bfad1fb30cc3eb242d8ad826ea4ca3a0eb81ef4cf18eaef01938357ee7f7e39d": {
-    "motif_name": "mughal floral arch",
-    "confidence": 0.85,
-    "file": "floral_arch.png"
-  },
-  "a5fdac4a9e79369b4a453779794ae7c5bb0d4bf171dbfb6cbdd7fe1db517f02e": {
-    "motif_name": "eight-point star medallion",
-    "confidence": 0.85,
-    "file": "star_medallion.png"
-  },
-  "cb71c4ec4663c84f61e90c1b6d1ed3e2d1c5ca4fba3fc98b45491d34aeab12de": {
-    "motif_name": "horn and drums motif",
-    "confidence": 0.85,
-    "file": "horn_and_drums.png"
-  },
   "01a13662fd7b72fe813459078ab439d7a3b3907e15fb6c5ec0336aa56508e739": {
     "motif_name": "Sample: Taj Mahal floral inlay",
     "confidence": 0.9,
