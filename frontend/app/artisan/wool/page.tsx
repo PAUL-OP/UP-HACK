@@ -6,7 +6,7 @@ import { ColourSwatch } from "@/components/chart/ColourSwatch";
 import { getApiBase } from "@/lib/api";
 import { USE_MOCKS } from "@/components/voice/artisanApi";
 import { useLanguage, type Language } from "@/components/voice/language";
-import { BackLink, Loading, OrderName, Problem } from "@/components/voice/ScreenParts";
+import { BackLink, CARD, Loading, OrderName, Problem } from "@/components/voice/ScreenParts";
 
 const TIMEOUT_MS = 15_000;
 
@@ -140,7 +140,7 @@ export default function WoolPoolPage() {
       ) : (
         <div className="flex flex-col gap-5">
           {pool.orders.length === 0 ? (
-            <div className="rounded-2xl border border-sand-wash bg-ivory p-6 text-center">
+            <div className={`p-6 text-center ${CARD}`}>
               <p className="text-xl font-semibold">{text.empty}</p>
               <p className="mt-2 text-lg">{text.emptyHint}</p>
             </div>
@@ -161,12 +161,14 @@ function Pool({ pool }: { pool: WoolPool }) {
     <>
       <p className="rounded-xl bg-marigold px-3 py-2 text-center text-lg font-semibold">{text.samplePrices}</p>
 
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
+      <div className="flex flex-col gap-5">
       <dl className="grid grid-cols-2 gap-3 text-center">
-        <div className="rounded-2xl border border-sand-wash bg-ivory px-2 py-4">
+        <div className={`px-2 py-4 ${CARD}`}>
           <dt className="text-base text-[var(--color-indigo-muted)]">{text.totalWool} ({text.estimate})</dt>
           <dd className="mt-1 text-2xl font-bold">{text.kg(showKg(pool.total_wool_kg))}</dd>
         </div>
-        <div className="rounded-2xl bg-green-200 px-2 py-4 text-green-950">
+        <div className="rounded-2xl border border-peacock/40 bg-peacock-soft px-2 py-4">
           <dt className="text-base">{text.saving}</dt>
           <dd className="mt-1 text-2xl font-bold">{showMoney(pool.saving_inr)}</dd>
         </div>
@@ -180,7 +182,9 @@ function Pool({ pool }: { pool: WoolPool }) {
         )}
       </Box>
 
-      <Box title={text.colours}>
+      </div>
+
+      <Box title={text.colours} className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
         <p className="mb-2 rounded-xl bg-sand-wash px-3 py-2 text-base font-semibold">{text.shades}</p>
         <ul className="divide-y divide-sand-border">
           {pool.colours.map((colour) => (
@@ -206,6 +210,7 @@ function Pool({ pool }: { pool: WoolPool }) {
         </ul>
       </Box>
 
+      <div className="flex flex-col gap-5 lg:col-start-1">
       <Box title={text.orders}>
         <ul className="divide-y divide-sand-border">
           {pool.orders.map((order) => (
@@ -227,6 +232,8 @@ function Pool({ pool }: { pool: WoolPool }) {
         ))}
         <p className="mt-2 text-base font-semibold">{text.samplePrices}</p>
       </Box>
+      </div>
+      </div>
     </>
   );
 }
@@ -234,15 +241,15 @@ function Pool({ pool }: { pool: WoolPool }) {
 function Saving({ amount }: { amount: number }) {
   const { language } = useLanguage();
   return (
-    <p className="text-right text-base font-semibold text-green-800">
+    <p className="text-right text-base font-semibold text-peacock-dark">
       {TEXT[language].saving} {showMoney(amount)}
     </p>
   );
 }
 
-function Box({ title, children }: { title?: string; children: ReactNode }) {
+function Box({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section className="rounded-2xl border border-sand-wash bg-ivory p-4">
+    <section className={`p-4 ${CARD} ${className}`}>
       {title && <h2 className="mb-2 text-xl font-semibold">{title}</h2>}
       {children}
     </section>

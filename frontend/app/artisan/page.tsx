@@ -54,7 +54,8 @@ export default function ArtisanHomePage() {
   const shown = GROUPS.filter(({ status }) => (only ? status === only : orders?.some((order) => order.status === status)));
   return (
     <div className="flex flex-col gap-8">
-      <section className={`overflow-hidden border-l-8 border-l-[var(--color-terracotta-dark)] p-5 ${CARD}`}>
+      <section className={`relative overflow-hidden p-5 pt-6 ${CARD}`}>
+        <div aria-hidden="true" className="weave-stripe absolute inset-x-0 top-0 h-1" />
         <h1 className="text-2xl leading-snug font-bold break-words sm:text-3xl">
           {profile ? t("greeting", { name: profile.name }) : t("greetingNoName")}
         </h1>
@@ -67,7 +68,7 @@ export default function ArtisanHomePage() {
           <button
             type="button"
             onClick={reload}
-            className="flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-terracotta-dark)] px-5 text-lg font-semibold text-white"
+            className="flex min-h-12 items-center gap-2 rounded-xl border-[1.5px] border-indigo/80 bg-ivory px-5 text-lg font-semibold hover:bg-sand-wash"
           >
             <RefreshCw aria-hidden="true" className="size-5" />
             {t("refresh")}

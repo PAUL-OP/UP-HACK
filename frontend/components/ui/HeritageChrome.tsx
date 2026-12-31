@@ -164,7 +164,7 @@ export function ArchEdge() {
   );
 }
 
-const HEADER_LINK =
+export const HEADER_LINK =
   "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-ivory hover:bg-ivory/12 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold";
 
 /** Thin indigo header with the logo. */
@@ -309,24 +309,24 @@ export function HeritageFooter() {
           <span>{c("footerNote")}</span>
           <LotusGlyph className="w-3.5 h-3.5" color="#1E8C7F" />
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-semibold">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 text-sm font-semibold">
           <Link
             href="/create"
-            className="text-indigo-muted hover:text-terracotta transition-colors"
+            className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors"
           >
             {c("newDesign")}
           </Link>
           <span className="text-sand-line" aria-hidden="true">•</span>
           <Link
             href="/orders"
-            className="text-indigo-muted hover:text-terracotta transition-colors"
+            className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors"
           >
             {c("myOrders")}
           </Link>
           <span className="text-sand-line" aria-hidden="true">•</span>
           <Link
             href="/artisan"
-            className="text-indigo hover:text-terracotta font-body-hindi transition-colors"
+            className="inline-flex min-h-12 items-center px-1.5 text-indigo-muted hover:text-terracotta-dark transition-colors"
           >
             {c("artisanPortal")}
           </Link>

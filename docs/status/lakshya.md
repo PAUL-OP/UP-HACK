@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 31 Dec 2026, 01:09 PM IST
+Updated: 31 Dec 2026, 01:29 PM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -51,13 +51,13 @@ Updated: 31 Dec 2026, 01:09 PM IST
   - Tested in Edge at 390 px: order, reload, artisan quote, accept, passport.
 
 ## In progress
-- Design work. The home page (`frontend/components/home/`) is approved: do not
-  change it. `/create` has 3 sample photos (`frontend/public/samples/`). The
-  customer pages (create, design, request, status, accept, passport, orders) share
-  a thin indigo header, marigold main button and two columns on laptops. Two full
-  orders from sample photos to passport passed (1366 and 390 px).
-  Waiting for Lakshya's OK. Next: the karigar pages, then the loader.
-- Shivam's `team-flow.mjs` now opens `/create`. It has not been run since.
+- Design work. Home, customer and karigar pages are done and share one header,
+  logo, footer, width and button style. Two full orders passed (1366 and 390 px),
+  with the karigar quoting by typing on the real screens. The home page
+  (`frontend/components/home/`) is approved: do not change it. The loader has
+  not been started.
+- Not tested: live Gemini and Sarvam (no keys on this computer), so Shivam's
+  `team-flow.mjs` (now opens `/create`) and `run.mjs --live` were not run.
 ## Next step
 - Step 5: a printable chart. Then the video and the README.
 

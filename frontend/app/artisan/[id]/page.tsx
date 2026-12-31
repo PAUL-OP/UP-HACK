@@ -47,12 +47,14 @@ function Detail({ order }: { order: Order }) {
   if (order.status === "requested") speech.push(t("speechAsk"));
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-2">
+    // On a laptop the design stands on the left and everything else on the right.
+    <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8">
+      <div className="flex items-center justify-between gap-2 lg:col-span-2">
         <h1 className="text-2xl font-bold"><OrderName id={order.id} /></h1>
         <StatusBadge status={order.status} />
       </div>
 
+      <div className="flex flex-col gap-5 lg:col-start-2">
       {customer && (
         <p className={`flex items-center gap-3 p-4 text-xl ${CARD}`}>
           <MapPin aria-hidden="true" className="size-6 shrink-0 text-[var(--color-terracotta-dark)]" />
@@ -69,12 +71,14 @@ function Detail({ order }: { order: Order }) {
       </dl>
 
       <ListenButton text={speech.join(" ")} />
+      </div>
 
-      <section className={`p-4 ${CARD}`}>
+      <section className={`p-4 lg:col-start-1 lg:row-start-2 lg:row-span-2 ${CARD}`}>
         <h2 className="mb-2 text-xl font-semibold">{t("designTitle")}</h2>
         {chart ? <Design chart={chart} /> : <p className="text-lg">{t("designMissing")}</p>}
       </section>
 
+      <div className="flex flex-col gap-5 lg:col-start-2">
       {quote && (
         <section>
           <h2 className="mb-2 text-xl font-semibold">{t("yourQuote")}</h2>
@@ -103,6 +107,7 @@ function Detail({ order }: { order: Order }) {
           {t(quote ? "changeQuote" : "giveQuote")}
         </Link>
       )}
+      </div>
     </div>
   );
 }
@@ -124,7 +129,7 @@ function Design({ chart }: { chart: Chart }) {
         <Picture
           src={imageUrl(chart.preview_url)}
           alt={t("designImage")}
-          className="mx-auto mb-4 max-h-96 min-h-24 w-auto max-w-full min-w-24 rounded-lg"
+          className="mx-auto mb-4 max-h-96 lg:max-h-[34rem] min-h-24 w-auto max-w-full min-w-24 rounded-lg"
         />
       )}
       <dl className="flex flex-col gap-2 text-lg">

@@ -11,9 +11,9 @@ import { useLanguage, type MessageKey } from "./language";
 
 export const CARD = "rounded-2xl border border-sand-border bg-ivory shadow-heritage";
 export const MAIN_BUTTON =
-  "flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--color-terracotta-dark)] px-4 text-xl font-bold text-white disabled:opacity-60";
+  "flex min-h-16 w-full items-center justify-center gap-2 rounded-xl bg-marigold px-4 text-xl font-bold text-indigo-ink shadow-[0_3px_0_#D9A21B] hover:bg-[#ffd661] disabled:opacity-60";
 export const OTHER_BUTTON =
-  "flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-sand-line bg-ivory px-4 text-lg font-semibold text-indigo-ink disabled:opacity-60";
+  "flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-indigo/80 bg-ivory px-4 text-lg font-semibold text-indigo-ink hover:bg-sand-wash disabled:opacity-60";
 
 export function BackLink({ href }: { href: string }) {
   const { t } = useLanguage();
