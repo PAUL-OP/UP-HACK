@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from app.config import settings
 from app.main import app
-from app.motif import crop, gemini, router as motif_router, storage
+from app.motif import crop, gemini, router as motif_router, saved, storage
 
 client = TestClient(app)
 
@@ -196,6 +196,35 @@ def test_falls_back_to_saved_when_gemini_is_too_slow(monkeypatch):
     monkeypatch.setattr(motif_router, "FIND_LIMIT_S", 0.2)
     body = post_photo(make_photo()).json()
     assert body["source"] == "saved"
+
+
+SAMPLES = [entry for entry in saved._load_index().values() if "sample_photo" in entry]
+
+
+def test_there_are_three_sample_photos():
+    assert len(SAMPLES) == 3
+
+
+@pytest.mark.parametrize("entry", SAMPLES, ids=lambda entry: entry["file"])
+def test_sample_photos_never_call_gemini(monkeypatch, entry):
+    calls = []
+    fake_gemini(monkeypatch, GOOD_JSON, calls)
+    # The copy that the create page sends must be the same file.
+    public = saved.SAVED_DIR.parents[3] / "frontend/public" / entry["sample_photo"]
+    for photo in (saved.SAVED_DIR / entry["sample_photo"], public):
+        body = post_photo(photo.read_bytes()).json()
+        assert (body["source"], body["motif_name"]) == ("saved", entry["motif_name"])
+    assert calls == []
+
+
+def test_tested_photos_that_are_not_samples_still_go_to_gemini_first(monkeypatch):
+    photo = make_photo()
+    index = {saved.photo_hash(photo): {"motif_name": "old", "confidence": 0.9, "file": "red_medallion.png"}}
+    monkeypatch.setattr(saved, "_load_index", lambda: index)
+    calls = []
+    fake_gemini(monkeypatch, GOOD_JSON, calls)
+    assert post_photo(photo).json()["source"] == "live"
+    assert calls
 
 
 def test_unify_background_makes_outer_border_one_colour():

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Check, RefreshCw, Sparkles } from "lucide-react";
@@ -30,6 +30,8 @@ export default function DesignPage() {
   const router = useRouter();
   const { state, dispatch } = useOrderState();
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => router.prefetch("/request"), [router]); // so that it opens at once
 
   // Get motif from either selection path
   const motif = state.selectedMotif || state.motif;
