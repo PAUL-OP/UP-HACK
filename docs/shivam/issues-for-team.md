@@ -19,11 +19,9 @@ the submission branch. How it works: `marketplace-plan.md`.
 ## 31 December 2026: open now
 
 **Arihant**
-1. Three ready patches for your pages, in this order: `customer-language.patch` (Hindi
-   and English), `customer-order.patch` (customer's name and city, and who gave the
-   price), `customer-reorder.patch` (order again). How and what: `language-guide.md`.
-   Until they are in, the customer pages are English only, orders carry no customer
-   name, and the customer does not see the artisan.
+1. DONE: Hindi and English on your pages, the customer's name and city, who gave the
+   price, and order again are now in the app. The three patch files are deleted.
+   How the languages work: `language-guide.md`.
 2. The build still fails now and then because of Google Fonts (seen again on 31 Dec).
    Build again if it happens on Vercel.
 
@@ -53,10 +51,9 @@ conflicts. I ran the whole flow in Chrome with the real backend and real Sarvam.
 One order kept its id from request to passport. "Ran" means I saw it happen,
 "read" means I found it in the code.
 
-**`teammate-fixes.patch` (12 lines) fixes A1, A2 and P1.** I tried it in a throwaway
-copy: 1317 backend tests and the build passed, and only the missing Gemini key
-still failed. I did not change your files. Use it with
-`git apply docs/shivam/teammate-fixes.patch` or fix it your own way.
+**A 12-line patch fixed A1, A2 and P1.** I tried it in a throwaway copy: 1317 backend
+tests and the build passed, and only the missing Gemini key still failed. The fixes
+are in the app now, so the patch file is deleted.
 
 ## Arihant
 
@@ -87,9 +84,8 @@ without checking that its id is the one in the address.
 
 **A7. Small things.** The wool on the passport is not marked "estimate". The start page
 always shows "SAMPLE" (ran). A failed picture shows "Confidence: 0%" (ran). "When the
-artisan accepts your order" should be "when you accept the quote".
-`frontend/docs/status/arihant.md` is a second, different status file. ESLint
-reports 3 errors in `test-flow.js`.
+artisan accepts your order" should be "when you accept the quote". The
+second status file and the old test script in `frontend/` are deleted.
 
 ## Pranjal
 

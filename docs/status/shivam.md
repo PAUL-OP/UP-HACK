@@ -32,18 +32,16 @@ State of every part: `docs/shivam/marketplace-plan.md`. Numbers: `FINAL_REPORT.m
 - Profile, storefront and products are in one browser. There is no login, nobody has
   checked them, and customers cannot see the storefront.
 - The rules cannot know every sentence. The artisan always checks before sending.
-- The customer pages are still English only until Arihant applies the patches.
 
 ## In progress
 Nothing half finished.
 
 ## Next step
-1. Arihant reviews pull request 8 and applies the three patches.
+1. Arihant reviews pull request 8.
 2. Test on an Android phone and an iPhone, with several speakers.
-3. After the patches are in: update the table in section 5 of the abstract.
 
 ## Blocked or needed from others
-- Arihant: `customer-language.patch`, `customer-order.patch`, `customer-reorder.patch`.
+- Done: the three patches for the customer pages are in the app. The files are deleted.
 - Pranjal: one line for `POST /api/voice/answer` in AGENTS.md, and check that the
   Supabase `orders` table has the `customer` column.
 - Team: a login, before anything of the marketplace can be public.

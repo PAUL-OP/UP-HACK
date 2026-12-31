@@ -171,7 +171,7 @@ The tests do not call live Gemini, Sarvam or Supabase.
 **Coming next:** more UP crafts, Bhojpuri and Awadhi, payments.
 
 **Team**
-- **Lakshya Vats:** carpet chart engine, wool estimate, and most of the frontend and design
+- **Lakshya Vats:** carpet chart engine, wool estimate, home page and the design of the whole website
 - **Pranjal:** AI motif, orders, database and deployment
 - **Arihant:** first version of the frontend
-- **Shivam More:** Hindi voice, karigar side and marketplace
+- **Shivam More:** Hindi voice, karigar side, marketplace and its database

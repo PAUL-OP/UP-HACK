@@ -31,6 +31,7 @@ Pictures: `screenshots/marketplace/`. All people, shops and orders in them are m
 
 # Pull request 8
 
+> History. The three patches named below are now in the app, so the patch files are deleted.
 
 - **Pull request:** https://github.com/PAUL-OP/UP-HACK/pull/8 (not merged by me)
 - **Branch:** https://github.com/PAUL-OP/UP-HACK/tree/shivam/voice
