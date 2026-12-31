@@ -20,7 +20,7 @@ than typing, the tool itself becomes the barrier.
 
 ## 2. Our solution
 
-KALASetu is a mobile web app designed to connect both sides in one flow. It is
+KALASetu is a website for phones and computers that connects both sides. It is
 for **customers** who want a carpet with a motif that means something to them,
 and for **carpet artisans** who would rather listen and speak than read and type.
 
@@ -31,6 +31,11 @@ and for **carpet artisans** who would rather listen and speak than read and type
 5. The artisan hears the request in Hindi and speaks a price and a number of
    days. They see both in large numbers and tap हाँ to send them.
 6. The customer accepts, and the order gets a page that opens from a QR code.
+
+No login is needed for this flow. With an account, there is also a **marketplace**:
+artisans publish a shop, products and workshops that anyone can browse, and
+customers order from an artisan they choose, agree a price, follow the work and
+leave a review.
 
 This version covers carpets only, in Hindi and English.
 
@@ -57,7 +62,8 @@ and answer it without typing. People say "डेढ़ लाख" for 1,50,000 a
 can be explained.
 
 **Customer and artisan deal directly.** The artisan sets the price and the time.
-The app does not rank artisans or change their price.
+In the marketplace the customer can ask for a change, and the artisan can answer
+with a new price. The app does not rank artisans or change their price.
 
 ## 4. Architecture and method
 
@@ -69,9 +75,10 @@ the AI services and keeps their keys. Our own code does all the calculations.
 | Motif | Finds, crops and cleans the motif | Gemini, OpenCV, our code |
 | Layout, knots, wool | Builds the carpet, counts knots, estimates wool | Python, NumPy, our code |
 | Orders | Stores requests, quotes and acceptances | FastAPI, Supabase |
+| Marketplace | Accounts, shops, products, orders, reviews | Supabase login and database, FastAPI |
 | Hindi voice | Reads requests aloud, turns speech into text | Sarvam |
 | Price and days | Finds the two numbers in the text | Our code |
-| Screens | Customer and artisan screens for phones | Next.js, TypeScript, Tailwind |
+| Screens | Customer and artisan screens, phone to desktop | Next.js, TypeScript, Tailwind |
 
 **From speech to a quote.** Sarvam turns the recording into text. Our code reads
 the number words, decides what each number is about, and answers only when one
@@ -86,33 +93,47 @@ transport, the app asks for one full price. Every number can also be typed.
 **When something fails.** AI steps have a time limit and another way forward: a
 saved motif that is marked as saved, the phone's own voice, or typing.
 
-**Privacy.** API keys stay on our server. Our code does not store voice
-recordings. A recording goes to Sarvam only to be turned into text.
+**Who may see what.** The database itself checks every marketplace request. Shops,
+products and reviews are public. An order, its messages and its prices are open
+only to its customer and its artisan.
+
+**Privacy.** AI keys stay on our server. Our code does not store voice
+recordings. A recording goes to Sarvam only to be turned into text. The login goes straight to Supabase, so our server never
+sees a password.
 
 ## 5. Where we stand on 31 December 2026
 
 | Part | State |
 |---|---|
-| Motif from a photo | Built. Tried on five photos with the real Gemini service |
+| Motif from a photo | Built. Tried on five photos with the real Gemini service. The sample photos use motifs prepared earlier, and the app says so |
 | Carpet, knot chart, wool per colour | Built and tested. The wool weight is an estimate |
-| Customer screens, orders, QR page | Built. One order was followed from photo to QR page |
+| Customer screens, orders, QR page | Built. Whole orders were followed from photo to QR page |
 | Artisan screens and Hindi voice | Built. Tested in a desktop browser at phone size |
-| Artisan profile, by voice or typing | Built and sent with each price. Kept in the artisan's browser. It is not a login and nobody has checked it. Showing it on the customer pages is ready, not yet added |
-| Hindi and English | Built for the artisan pages; ready for the customer pages |
-| Storefront and product catalogue | **Prototype.** Kept only in the artisan's own browser. Customers cannot see it |
-| Group wool buying | Built, with **sample prices that we made up** |
+| Website for phone and desktop, Hindi and English | Built for customer and artisan pages. Tested in a browser from 320 to 1366 px wide |
+| Accounts for customers and artisans | Built, with password recovery. Nobody checks who an artisan is |
+| Public shops, products and workshops | Built. Anyone can search them. The ones marked "Demo" are samples |
+| Negotiation, progress with photos, reviews | Built. Every price stays in the history. Only a completed order can be reviewed, once |
+| Group wool buying | Built for orders without an account, with **sample prices that we made up**. Marketplace orders are not counted yet |
 | Schemes and melas | Built as a list of links to official pages |
 
-**What we checked.** Automatic tests cover the motif, chart, orders and voice code
-and the artisan screens. With the real Sarvam service, computer-made Hindi speech
-went from the microphone step to a saved quote. One team member also spoke seven
-test sentences, and all seven gave the expected result. This shows that the parts
-work. One speaker is far too few to say how well people in general are understood.
+**What we checked.** About 1,500 automatic tests cover the motif, chart, orders,
+voice and marketplace code, and more tests use the screens in a real browser. The
+marketplace tests ran on our own computer with a real Postgres database and our
+access rules, but with stand-ins for Supabase's login and photo storage. On the
+public website we opened the marketplace pages, but did not place an order there.
+With the real Sarvam service, computer-made Hindi speech went from the microphone
+step to a saved quote. One team member also spoke seven test sentences, and all
+seven gave the expected result. This shows that the parts work. One speaker is far
+too few to say how well people in general are understood.
 
 **Limits.** No artisan has tried the app yet. We have not measured different
-speakers, local accents, phones or a room with working looms. Our rules do not know
-every way of saying a price. The wool figure is not validated. There is no login,
-and payments are not part of this version.
+speakers, local accents, real phones or a room with working looms. Our rules do not
+know every way of saying a price. The wool figure is not validated.
+
+**Still not done.** There are no payments: an accepted order is an agreement, not a
+sale. Nobody verifies artisans or checks what they publish, and there is no report
+button. The app sends no message when something changes, so people must open their
+order page to see it.
 
 ## 6. Cultural impact we aim for
 
@@ -126,12 +147,11 @@ and payments are not part of this version.
 
 1. Test the voice step on phones with several speakers. Sit with weavers, measure
    real wool use and correct the 4 kg figure.
-2. Artisan accounts. Only then can the storefronts become public, and customers
-   browse them and keep favourite artisans.
-3. Asking for a changed design, progress of the weaving, and reviews tied to a
-   finished order.
+2. Before real strangers trade here: check artisans, add a report button and
+   moderation, and send a message when an order changes.
+3. More UP crafts, Bhojpuri and Awadhi, and payments.
 
 ## 8. Credits
 
-Gemini (motif), Sarvam (Hindi speech), Supabase (database), FastAPI, Pydantic,
+Gemini (motif), Sarvam (Hindi speech), Supabase (database, login, photos), FastAPI, Pydantic,
 OpenCV, NumPy, HTTPX, Next.js, React and Tailwind CSS.

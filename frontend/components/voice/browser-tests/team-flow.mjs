@@ -56,7 +56,7 @@ const shot = async (page, name) => {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   if (wide) report(false, `${name}: scrolls sideways on a phone`);
 };
-/** Customer page in both languages at five widths (needs docs/shivam/customer-language.patch). */
+/** Customer page in both languages at five widths. */
 const bilingual = async (page, name) => {
   const hindi = page.getByRole("button", { name: "हिन्दी" });
   if (!(await hindi.count())) return report(false, `${name}: Hindi and English`, "no language switch on this page yet");
@@ -138,7 +138,7 @@ try {
   report(opened === 200, "5b the customer can open the full chart", `link answers ${opened}`);
   await customer.fill("#budget", "18000");
   await customer.fill("#deadline", "30");
-  const asksWho = (await customer.locator("#customer-name").count()) > 0; // docs/shivam/customer-order.patch
+  const asksWho = (await customer.locator("#customer-name").count()) > 0;
   report(asksWho, "5c the customer gives a name and city", asksWho ? "" : "no fields on the page yet");
   if (asksWho) {
     await customer.fill("#customer-name", "Asha Verma");
@@ -220,7 +220,7 @@ try {
   report(await showsWho(), "13a the passport names the artisan");
   report((await broken(customer)).length === 0, "13 QR passport page", `/passport/${id}`);
 
-  const again = customer.getByRole("button", { name: "Order this design again" }); // customer-reorder.patch
+  const again = customer.getByRole("button", { name: "Order this design again" });
   if (await again.count()) {
     await again.click();
     await customer.waitForURL("**/request");

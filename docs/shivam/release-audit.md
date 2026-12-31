@@ -23,7 +23,8 @@ Sarvam, synthetic speech, phone size, one order from start to end:
 | 13 QR passport | PASS | Wool shows 0.0 kg because of P1 |
 | Same order id all the way | PASS | |
 
-With `teammate-fixes.patch` in a throwaway copy, everything passes except step 2.
+With a small patch in a throwaway copy, everything passed except step 2. The fixes are
+in the app now, and the patch file is deleted.
 
 | Suite on the merged code | Passed | Failed |
 |---|---|---|
@@ -31,7 +32,7 @@ With `teammate-fixes.patch` in a throwaway copy, everything passes except step 2
 | Frontend unit tests | 14 | 0 |
 | Browser, on a copy of the real app | 28 | 0 |
 | Type check, production build | passed | One earlier build failed on Google Fonts (A3) |
-| ESLint | | 3 errors in `test-flow.js` (A7), none in Shivam's files |
+| ESLint | | 3 errors in an old test script, since deleted (A7), none in Shivam's files |
 
 The table below is from the morning, before the other branches were ready.
 

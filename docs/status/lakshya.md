@@ -64,21 +64,22 @@ Updated: 31 Dec 2026, 01:58 PM IST
   - Tested, marketplace on, with Shivam's local test database: 23 backend tests and
     his 14 browser tests (login, access rules, orders, workshops).
 
+- Root README with pictures in `assets/readme/`. `docs/ABSTRACT.md` and the PDF describe
+  today's app. Old patches, `frontend/specs` and `frontend/test-flow.js` are deleted.
+
 ## In progress
 - Not tested: a real Supabase project, live Gemini and Sarvam (no keys on this
   computer, so `team-flow.mjs` and `run.mjs --live` were not run), a real phone,
   the deployed site.
 
 ## Next step
-- Step 5: a printable chart. Then the video and the README.
+- Step 5: a printable chart. Then the video.
 
 ## Blocked or needed from others
 - Shivam: please check the new Hindi text (`myOrders`, `applyFirst`, `missing`, the
   `loader` part and `design.prepared`), and how your branch was merged.
 - Pranjal and Shivam: before switching the marketplace on, read "Going live" in
   `docs/shivam/marketplace-setup.md`. The wrong `SUPABASE_KEY` breaks the open orders.
-- Arihant: `frontend/test-flow.js` line 48 uses `design-inspiration/1.jpg`, which
-  does not exist. It needs another test photo.
 - Pranjal: chart images are on local disk, which Render wipes on each deploy.
   Supabase Storage would keep them.
 - Pranjal: motifs on a plain or transparent background. Photo backgrounds show up
