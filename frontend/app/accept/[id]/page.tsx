@@ -6,17 +6,16 @@ import { Check, CheckCircle2, Sparkles } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
 import { acceptOrder, getOrder } from "@/lib/api";
 import {
-  BazaarMarquee,
   Button,
   Card,
   ErrorBox,
-  FolkDivider,
   HeritageFooter,
   HeritageHeader,
   JourneyStepper,
   RugCorner,
   Skeleton,
 } from "@/components/ui";
+import { CarpetPreview } from "@/components/chart/KnotChart";
 import { ArtisanIntro } from "@/components/voice/ArtisanIntro";
 import { useText } from "@/components/voice/language";
 
@@ -89,10 +88,9 @@ export default function AcceptPage() {
   if (!localOrder) {
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
-        <BazaarMarquee />
         <HeritageHeader onBack={() => router.push("/status")} />
-        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
-          <Card variant="heritage" className="w-full max-w-sm p-6 space-y-4">
+        <main className="flex-1 flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm p-6 space-y-4">
             <Skeleton className="w-16 h-16 rounded-full mx-auto" />
             <Skeleton className="h-6 w-40 mx-auto" />
             <Skeleton className="h-4 w-56 mx-auto" />
@@ -118,13 +116,12 @@ export default function AcceptPage() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
-      <BazaarMarquee />
       <HeritageHeader onBack={handleCancel} />
       <JourneyStepper current="order" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
-        <div className="w-full max-w-md space-y-5">
+      <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-4 pb-12">
+        <div className="w-full max-w-md lg:max-w-6xl space-y-5">
           {/* Heading */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
@@ -138,9 +135,16 @@ export default function AcceptPage() {
             </p>
           </div>
 
+          <div className={order.chart ? "flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8" : "mx-auto max-w-xl"}>
+          {order.chart && (
+            <Card className="order-last p-4 sm:p-6 lg:order-none">
+              <div className="mx-auto max-w-sm"><CarpetPreview chart={order.chart} /></div>
+            </Card>
+          )}
+          <div className="space-y-5">
           {/* Celebratory Heritage Seal Card */}
           <div className="animate-stamp-in stagger-1">
-            <Card variant="heritage" className="p-6 text-center space-y-4 relative">
+            <Card className="p-6 text-center space-y-4 relative">
               <RugCorner position="tl" className="top-3.5 opacity-60" />
               <RugCorner position="tr" className="top-3.5 opacity-60" />
 
@@ -230,7 +234,7 @@ export default function AcceptPage() {
                     {t("cancel")}
                   </Button>
                   <Button
-                    variant="accept"
+                    variant="primary"
                     onClick={() => {
                       setShowConfirmation(false);
                       handleAccept();
@@ -248,7 +252,7 @@ export default function AcceptPage() {
           {!showConfirmation && (
             <div className="animate-fade-up stagger-2">
               <Button
-                variant="accept"
+                variant="primary"
                 size="lg"
                 onClick={() => setShowConfirmation(true)}
                 className="w-full"
@@ -260,8 +264,6 @@ export default function AcceptPage() {
             </div>
           )}
 
-          <FolkDivider activeColor="peacock" className="my-1" />
-
           <div className="animate-fade-up stagger-3">
             <Card variant="sand" className="p-4 text-center space-y-1">
               <h3 className="font-display font-bold text-base text-indigo">
@@ -271,6 +273,8 @@ export default function AcceptPage() {
                 {t("note")}
               </p>
             </Card>
+          </div>
+          </div>
           </div>
         </div>
       </main>

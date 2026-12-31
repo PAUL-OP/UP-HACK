@@ -142,55 +142,6 @@ export function RugFringe({ className }: { className?: string }) {
   );
 }
 
-/** Top marigold announcement ribbon */
-export function BazaarMarquee() {
-  const { t: c } = useText("common");
-  const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
-  const items = isMock
-    ? [
-        c("bannerSample"),
-        c("bannerHeritage"),
-        c("bannerPlaces"),
-        c("bannerCharts"),
-      ]
-    : [
-        c("bannerHeritage"),
-        c("bannerPhoto"),
-        c("bannerDirect"),
-        c("bannerWool"),
-      ];
-
-  const row = (prefix: string) => (
-    <div className="flex items-center shrink-0">
-      {items.map((text, idx) => (
-        <span
-          key={`${prefix}-${idx}`}
-          className="inline-flex items-center gap-4 px-4 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-indigo whitespace-nowrap"
-        >
-          <span>{text}</span>
-          <LotusGlyph
-            className="w-3.5 h-3.5"
-            color={idx % 2 === 0 ? "#C83E2B" : "#1E8C7F"}
-          />
-        </span>
-      ))}
-    </div>
-  );
-
-  return (
-    <div
-      role="region"
-      aria-label={c("bannerLabel")}
-      className="w-full h-7 bg-marigold border-b border-marigold-dark/40 overflow-hidden flex items-center select-none"
-    >
-      <div className="animate-marquee">
-        {row("a")}
-        {row("b")}
-      </div>
-    </div>
-  );
-}
-
 export interface HeritageHeaderProps {
   onBack?: () => void;
   backLabel?: string;
@@ -198,7 +149,25 @@ export interface HeritageHeaderProps {
   rightSlot?: React.ReactNode;
 }
 
-/** Clean ivory editorial header with lotus-accented wordmark (inspired by 1.jpeg & 4.jpeg) */
+/** One soft row of small arches, the only touch of the haveli on the inside pages. */
+export function ArchEdge() {
+  return (
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-2.5 w-full" height="10">
+      <defs>
+        <pattern id="arch-edge" width="28" height="10" patternUnits="userSpaceOnUse">
+          <path d="M0 0H28Q28 8 14 8.5Q0 8 0 0Z" fill="#1C1F4A" />
+          <path d="M28 0Q28 8 14 8.5Q0 8 0 0" fill="none" stroke="#D9A21B" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="10" fill="url(#arch-edge)" />
+    </svg>
+  );
+}
+
+const HEADER_LINK =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-ivory hover:bg-ivory/12 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold";
+
+/** Thin indigo header with the logo. */
 export function HeritageHeader({
   onBack,
   backLabel,
@@ -209,57 +178,39 @@ export function HeritageHeader({
   const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 
   return (
-    <header className="sticky top-0 z-30 bg-ivory/90 backdrop-blur-md border-b border-sand-border">
-      <div className="max-w-lg mx-auto px-2 sm:px-4 h-14 flex items-center justify-between gap-1 sm:gap-2">
-        <div className="sm:min-w-[72px] flex items-center">
-          {onBack ? (
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label={backLabel ?? c("back")}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:-ml-2 rounded-lg text-sm font-semibold text-indigo hover:bg-sand-wash/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
-            >
-              <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
+    <header className="sticky top-0 z-30 bg-indigo">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1 px-2 sm:px-6 lg:px-0">
+        <div className="flex items-center gap-1 sm:gap-2">
+          {onBack && (
+            <button type="button" onClick={onBack} aria-label={backLabel ?? c("back")} className={HEADER_LINK}>
+              <ArrowLeft className="w-5 h-5" strokeWidth={2.2} />
               <span className="hidden sm:inline">{backLabel ?? c("back")}</span>
             </button>
-          ) : (
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta whitespace-nowrap hidden sm:inline">
-              {c("region")}
-            </span>
           )}
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-lg px-1 sm:px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold">
+            <Logo onDark className="text-xl min-[360px]:text-2xl" />
+          </Link>
         </div>
 
-        <Link
-          href="/"
-          className="group inline-flex flex-col items-center leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg px-1 sm:px-2 py-1"
-        >
-          <Logo className="text-xl min-[360px]:text-2xl" />
-          <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-indigo-muted mt-0.5 whitespace-nowrap hidden sm:inline">
-            {c("tagline")}
-          </span>
-        </Link>
-
-        <div className="sm:min-w-[72px] shrink-0 flex items-center justify-end gap-1">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
             href="/orders"
             aria-label={c("myOrders")}
             title={c("myOrders")}
-            className="hidden min-[350px]:inline-flex min-h-11 min-w-9 items-center justify-center gap-1 rounded-lg text-[11px] font-bold text-indigo hover:bg-sand-wash/70 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+            className={cn(HEADER_LINK, "hidden min-[350px]:inline-flex")}
           >
             <ClipboardList className="w-5 h-5" strokeWidth={2.1} />
             <span className="hidden sm:inline">{c("myOrders")}</span>
           </Link>
           <LanguageButton />
           {rightSlot ?? ((showSampleBadge && isMock) ? <SampleBadge /> : (
-            <Link
-              href="/artisan"
-              className="text-[11px] font-bold text-indigo hover:text-terracotta font-body-hindi transition-colors px-2 py-1 rounded-lg hover:bg-sand-wash/70 whitespace-nowrap"
-            >
+            <Link href="/artisan" className={cn(HEADER_LINK, "px-1.5 text-xs sm:px-2 sm:text-sm")}>
               {c("artisanShort")}
             </Link>
           ))}
         </div>
       </div>
+      <ArchEdge />
     </header>
   );
 }
@@ -281,7 +232,7 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
   return (
     <nav
       aria-label={c("journey")}
-      className="w-full max-w-md mx-auto px-4 pt-4 pb-1"
+      className="w-full max-w-md lg:max-w-2xl mx-auto px-4 pt-6 pb-1"
     >
       <ol className="flex items-center justify-between gap-1">
         {JOURNEY_STEPS.map((step, idx) => {
@@ -360,7 +311,7 @@ export function HeritageFooter() {
         </div>
         <div className="flex items-center gap-3 text-[11px] font-semibold">
           <Link
-            href="/"
+            href="/create"
             className="text-indigo-muted hover:text-terracotta transition-colors"
           >
             {c("newDesign")}

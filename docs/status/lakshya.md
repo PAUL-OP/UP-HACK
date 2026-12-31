@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 31 Dec 2026, 12:58 PM IST
+Updated: 31 Dec 2026, 01:09 PM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -51,12 +51,13 @@ Updated: 31 Dec 2026, 12:58 PM IST
   - Tested in Edge at 390 px: order, reload, artisan quote, accept, passport.
 
 ## In progress
-- Design work. The home page (`frontend/components/home/`) is approved. Part A is
-  built and waiting for Lakshya's OK: कलाSetu sign and one shared logo
-  (`components/ui/Logo.tsx`), Taj Mahal, Rumi Darwaza, Varanasi ghats, ODOP banner.
-  Next: B (/create samples), C (inside pages), D (loader).
-- `components/voice/browser-tests/team-flow.mjs` (Shivam's) opens `/` to upload.
-  It must open `/create` now.
+- Design work. The home page (`frontend/components/home/`) is approved: do not
+  change it. `/create` has 3 sample photos (`frontend/public/samples/`). The
+  customer pages (create, design, request, status, accept, passport, orders) share
+  a thin indigo header, marigold main button and two columns on laptops. Two full
+  orders from sample photos to passport passed (1366 and 390 px).
+  Waiting for Lakshya's OK. Next: the karigar pages, then the loader.
+- Shivam's `team-flow.mjs` now opens `/create`. It has not been run since.
 ## Next step
 - Step 5: a printable chart. Then the video and the README.
 

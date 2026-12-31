@@ -105,7 +105,7 @@ const broken = (page) => page.evaluate(() =>
   [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute("src")));
 
 try {
-  await customer.goto(APP);
+  await customer.goto(APP + "/create");
   await shot(customer, "01-upload");
   await bilingual(customer, "01-upload");
   await customer.setInputFiles("#motif-upload", photo);

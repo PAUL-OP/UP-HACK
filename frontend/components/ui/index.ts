@@ -25,7 +25,7 @@ export { FolkDivider } from "./FolkDivider";
 export type { FolkDividerProps } from "./FolkDivider";
 
 export {
-  BazaarMarquee,
+  ArchEdge,
   HeritageHeader,
   HeritageFooter,
   JourneyStepper,

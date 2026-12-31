@@ -9,7 +9,6 @@ import { useMyOrders } from "@/lib/my-orders";
 import { useOrderState } from "@/lib/order-context";
 import { imageUrl } from "@/components/chart/ChartImage";
 import {
-  BazaarMarquee,
   Button,
   Card,
   HeritageFooter,
@@ -54,10 +53,9 @@ export default function MyOrdersPage() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
-      <BazaarMarquee />
       <HeritageHeader onBack={() => router.push("/")} />
-      <main className="flex-1 flex flex-col items-center px-4 pt-6 pb-10 bg-blockprint">
-        <div className="w-full max-w-md space-y-5">
+      <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-6 pb-12">
+        <div className="w-full max-w-md lg:max-w-6xl space-y-5">
           <div className="text-center space-y-1.5">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.2] text-indigo">
               {t("title")}
@@ -67,22 +65,22 @@ export default function MyOrdersPage() {
 
           {rows === null ? (
             <div role="status" className="space-y-3">
-              <Skeleton className="h-36 w-full" />
+              <Skeleton className="mx-auto h-36 w-full max-w-md" />
               <p className="text-center text-sm text-indigo-muted">{t("loading")}</p>
             </div>
           ) : rows.length === 0 ? (
-            <Card variant="heritage" className="p-6 text-center space-y-4">
+            <Card variant="heritage" className="mx-auto max-w-md p-6 text-center space-y-4">
               <p className="font-semibold text-indigo">{t("empty")}</p>
               <p className="text-sm text-indigo-muted">{t("emptyHint")}</p>
-              <Button onClick={() => router.push("/")} className="w-full">{t("start")}</Button>
+              <Button onClick={() => router.push("/create")} className="w-full">{t("start")}</Button>
             </Card>
           ) : (
             <>
-              <Button variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)} className="w-full min-h-[44px]">
+              <Button variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)} className="mx-auto flex w-full min-h-[44px] lg:w-auto">
                 <RefreshCw className="w-4 h-4" strokeWidth={2.2} />
                 {t("refresh")}
               </Button>
-              <ul className="space-y-4">
+              <ul className={rows.length > 1 ? "grid gap-4 lg:grid-cols-2 lg:gap-6" : "mx-auto max-w-xl"}>
                 {rows.map((row) => (
                   <li key={row.id}>
                     {row.order ? <OrderCard order={row.order} /> : (

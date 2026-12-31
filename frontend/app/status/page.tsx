@@ -7,16 +7,15 @@ import { useOrderState } from "@/lib/order-context";
 import { getOrder, isNotFound } from "@/lib/api";
 import { useMyOrders } from "@/lib/my-orders";
 import {
-  BazaarMarquee,
   Button,
   Card,
   ErrorBox,
-  FolkDivider,
   HeritageFooter,
   HeritageHeader,
   JourneyStepper,
   LotusGlyph,
 } from "@/components/ui";
+import { CarpetPreview } from "@/components/chart/KnotChart";
 import { ArtisanIntro } from "@/components/voice/ArtisanIntro";
 import { useText } from "@/components/voice/language";
 
@@ -76,11 +75,9 @@ function OrderStatus() {
     const isLoading = orderId ? missingId !== orderId : myOrders === undefined;
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
-        <BazaarMarquee />
         <HeritageHeader onBack={() => router.push("/")} />
-        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
+        <main className="flex-1 flex items-center justify-center p-4">
           <Card
-            variant="heritage"
             className="w-full max-w-sm p-6 text-center space-y-4 animate-fade-up"
           >
             <div className="w-12 h-12 mx-auto rounded-full bg-marigold-soft border border-marigold flex items-center justify-center">
@@ -93,7 +90,7 @@ function OrderStatus() {
               <p role="alert" className="text-sm font-semibold text-indigo">{t("failed")}</p>
             )}
             {!isLoading && (
-              <Button onClick={() => router.push("/")} className="w-full">
+              <Button onClick={() => router.push("/create")} className="w-full">
                 {c("startOver")}
               </Button>
             )}
@@ -146,13 +143,12 @@ function OrderStatus() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
-      <BazaarMarquee />
       <HeritageHeader onBack={handleBack} />
       <JourneyStepper current="order" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
-        <div className="w-full max-w-md space-y-5">
+      <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-4 pb-12">
+        <div className="w-full max-w-md lg:max-w-6xl space-y-5">
           {/* Heading */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
@@ -163,6 +159,13 @@ function OrderStatus() {
             </p>
           </div>
 
+          <div className={order.chart ? "flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8" : "mx-auto max-w-xl"}>
+          {order.chart && (
+            <Card className="order-last p-4 sm:p-6 lg:order-none">
+              <div className="mx-auto max-w-sm"><CarpetPreview chart={order.chart} /></div>
+            </Card>
+          )}
+          <div className="space-y-5">
           {/* Status Hero + 3-Step Order Tracker */}
           <div className="animate-fade-up stagger-1">
             <Card variant="heritage" className="p-5 sm:p-6 space-y-5">
@@ -268,7 +271,6 @@ function OrderStatus() {
 
               {order.quote && (
                 <div className="animate-stamp-in">
-                  <FolkDivider activeColor="peacock" className="my-3" />
                   <div className="rounded-2xl bg-peacock-soft/80 border-[1.5px] border-peacock/40 p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <h3 className="font-display font-bold text-lg text-indigo">
@@ -309,7 +311,7 @@ function OrderStatus() {
             </Button>
             {order.status === "quoted" && (
               <Button
-                variant="accept"
+                variant="primary"
                 onClick={handleAccept}
                 className="flex-[1.35]"
               >
@@ -318,8 +320,6 @@ function OrderStatus() {
               </Button>
             )}
           </div>
-
-          <FolkDivider activeColor="marigold" className="my-1" />
 
           <div className="animate-fade-up stagger-4">
             <Card variant="sand" className="p-4 text-center space-y-1">
@@ -330,6 +330,8 @@ function OrderStatus() {
                 {t("next")}
               </p>
             </Card>
+          </div>
+          </div>
           </div>
         </div>
       </main>

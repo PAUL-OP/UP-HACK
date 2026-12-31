@@ -16,15 +16,11 @@ import { getOrder, Order } from "@/lib/api";
 import { ColourSwatch } from "@/components/chart/ColourSwatch";
 import { CarpetPreview } from "@/components/chart/KnotChart";
 import {
-  BazaarMarquee,
   Button,
   Card,
-  FolkDivider,
   HeritageFooter,
   HeritageHeader,
   JourneyStepper,
-  LotusGlyph,
-  RugCorner,
   RugFringe,
   Skeleton,
 } from "@/components/ui";
@@ -108,10 +104,9 @@ export default function PassportPage() {
   if (isLoadingOrder && !state.order) {
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
-        <BazaarMarquee />
         <HeritageHeader onBack={() => router.back()} />
-        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
-          <Card variant="heritage" className="w-full max-w-sm p-6 space-y-4">
+        <main className="flex-1 flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm p-6 space-y-4">
             <Skeleton className="w-16 h-16 rounded-full mx-auto" />
             <Skeleton className="h-6 w-44 mx-auto" />
             <Skeleton className="h-32 w-full" />
@@ -129,15 +124,13 @@ export default function PassportPage() {
   if (state.error) {
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
-        <BazaarMarquee />
         <HeritageHeader onBack={() => router.push("/")} />
-        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
+        <main className="flex-1 flex items-center justify-center p-4">
           <Card
-            variant="heritage"
             className="w-full max-w-sm p-6 text-center space-y-4"
           >
             <p className="text-sm text-indigo-muted">{t("failed")}</p>
-            <Button onClick={() => router.push("/")} className="w-full">
+            <Button onClick={() => router.push("/create")} className="w-full">
               {c("startOver")}
             </Button>
           </Card>
@@ -152,17 +145,15 @@ export default function PassportPage() {
   if (!order) {
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
-        <BazaarMarquee />
         <HeritageHeader onBack={() => router.push("/")} />
-        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
+        <main className="flex-1 flex items-center justify-center p-4">
           <Card
-            variant="heritage"
             className="w-full max-w-sm p-6 text-center space-y-4"
           >
             <p className="text-sm text-indigo-muted">
               {t("none")}
             </p>
-            <Button onClick={() => router.push("/")} className="w-full">
+            <Button onClick={() => router.push("/create")} className="w-full">
               {c("startOver")}
             </Button>
           </Card>
@@ -228,13 +219,12 @@ export default function PassportPage() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
-      <BazaarMarquee />
       <HeritageHeader onBack={() => router.back()} />
       <JourneyStepper current="passport" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
-        <div className="w-full max-w-md space-y-5">
+      <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-4 pb-12">
+        <div className="w-full max-w-md lg:max-w-6xl space-y-5">
           {/* Header title */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
@@ -249,17 +239,6 @@ export default function PassportPage() {
           {/* Authentic Handloom Craft Passport Certificate */}
           <div className="animate-stamp-in stagger-1 px-1">
             <div className="relative rounded-2xl bg-ivory p-5 sm:p-6 heritage-double-frame overflow-hidden">
-              {/* Top weave stripe */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1.5 weave-stripe"
-              />
-
-              <RugCorner position="tl" className="top-3.5" />
-              <RugCorner position="tr" className="top-3.5" />
-              <RugCorner position="bl" />
-              <RugCorner position="br" />
-
               {/* Seal & Title */}
               <div className="text-center space-y-2.5 pt-2">
                 <div className="w-14 h-14 mx-auto rounded-full bg-peacock text-ivory flex items-center justify-center shadow-[0_8px_18px_-6px_rgba(30,140,127,0.55)] ring-4 ring-peacock-soft">
@@ -268,9 +247,7 @@ export default function PassportPage() {
 
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-terracotta flex items-center justify-center gap-1.5">
-                    <LotusGlyph className="w-3 h-3" color="#D95B32" />
                     {t("certificate")}
-                    <LotusGlyph className="w-3 h-3" color="#1E8C7F" />
                   </p>
                   <h2 className="text-2xl font-display font-bold text-indigo mt-1.5 leading-tight">
                     {t("heading")}
@@ -281,10 +258,9 @@ export default function PassportPage() {
                 </div>
               </div>
 
-              <FolkDivider activeColor="marigold" className="my-4" />
-
               {/* Order Details Grid */}
-              <div className="space-y-4">
+              <div className="mt-6 space-y-6 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:gap-y-6 lg:space-y-0">
+                <div className="space-y-4 lg:col-start-2">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-parchment border border-sand-border p-3">
                     <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
@@ -339,11 +315,10 @@ export default function PassportPage() {
                 </div>
 
                 {order.quote && <ArtisanIntro artisan={order.quote.artisan} />}
+                </div>
 
                 {order.chart && (
-                  <>
-                    <FolkDivider activeColor="peacock" className="my-2" />
-                    <div className="space-y-2.5">
+                    <div className="space-y-2.5 lg:col-start-1 lg:row-start-1 lg:row-span-2">
                       <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-indigo text-center">
                         {t("design")}
                       </h3>
@@ -391,13 +366,10 @@ export default function PassportPage() {
                         </div>
                       </div>
                     </div>
-                  </>
                 )}
 
-                <FolkDivider activeColor="terracotta" className="my-2" />
-
                 {/* QR Code Verification Altar */}
-                <div className="text-center space-y-3">
+                <div className="text-center space-y-3 lg:col-start-2">
                   <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-indigo inline-flex items-center justify-center gap-1.5">
                     <QrCode className="w-3.5 h-3.5 text-terracotta" />
                     {t("qrTitle")}
@@ -456,7 +428,7 @@ export default function PassportPage() {
           </div>
 
           {/* Actions */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-fade-up stagger-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-fade-up stagger-2 lg:mx-auto lg:max-w-2xl">
             <Button
               variant="secondary"
               onClick={() => router.back()}
@@ -465,7 +437,7 @@ export default function PassportPage() {
               {t("backToStatus")}
             </Button>
             <Button
-              variant="accept"
+              variant="primary"
               onClick={handleDownload}
               className="w-full"
             >
@@ -474,7 +446,7 @@ export default function PassportPage() {
             </Button>
           </div>
 
-          <div className="animate-fade-up stagger-3">
+          <div className="animate-fade-up stagger-3 lg:mx-auto lg:max-w-2xl">
             <Button
               variant="ghost"
               onClick={handleShare}
@@ -489,8 +461,6 @@ export default function PassportPage() {
               </Button>
             )}
           </div>
-
-          <FolkDivider activeColor="marigold" className="my-1" />
 
           <div className="animate-fade-up stagger-4">
             <Card variant="sand" className="p-4 text-center space-y-1">

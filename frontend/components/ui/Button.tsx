@@ -11,13 +11,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-terracotta text-ivory hover:bg-terracotta-dark shadow-[0_3px_0_#B84420,0_8px_18px_-8px_rgba(217,91,50,0.45)] active:shadow-[0_1px_0_#B84420] focus-visible:ring-terracotta",
+          "bg-marigold text-indigo hover:bg-[#ffd661] shadow-[0_3px_0_#D9A21B,0_8px_18px_-8px_rgba(217,162,27,0.5)] active:shadow-[0_1px_0_#D9A21B] focus-visible:ring-indigo",
         secondary:
           "bg-ivory text-indigo border-[1.5px] border-indigo/80 hover:bg-sand-wash/70 hover:border-indigo shadow-[0_2px_0_rgba(28,31,74,0.16)] active:shadow-[0_0px_0_rgba(28,31,74,0.16)] focus-visible:ring-terracotta",
         accept:
           "bg-peacock text-ivory hover:bg-peacock-dark shadow-[0_3px_0_#156B61,0_8px_18px_-8px_rgba(30,140,127,0.45)] active:shadow-[0_1px_0_#156B61] focus-visible:ring-peacock",
         ghost:
-          "bg-transparent text-terracotta hover:bg-terracotta-soft/70 hover:text-terracotta-dark focus-visible:ring-terracotta",
+          "bg-transparent text-terracotta-dark hover:bg-terracotta-soft/70 hover:text-terracotta-dark focus-visible:ring-terracotta",
       },
       size: {
         default: "min-h-[48px] px-5 text-[15px]",

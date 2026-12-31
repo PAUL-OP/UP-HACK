@@ -17,11 +17,9 @@ import { DesignOptions } from "@/components/chart/DesignOptions";
 import { KnotChart } from "@/components/chart/KnotChart";
 import { WoolTable } from "@/components/chart/WoolTable";
 import {
-  BazaarMarquee,
   Button,
   Card,
   ErrorBox,
-  FolkDivider,
   HeritageFooter,
   HeritageHeader,
   Input,
@@ -66,10 +64,9 @@ export default function RequestPage() {
   if (!state.chart) {
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
-        <BazaarMarquee />
         <HeritageHeader onBack={() => router.back()} />
-        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
-          <Card variant="heritage" className="w-full max-w-sm p-6 text-center space-y-4 animate-fade-up">
+        <main className="flex-1 flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm p-6 text-center space-y-4 animate-fade-up">
             <div className="w-12 h-12 mx-auto rounded-full bg-marigold-soft border border-marigold flex items-center justify-center">
               <LotusGlyph className="w-6 h-6" color="#D95B32" />
             </div>
@@ -186,13 +183,12 @@ export default function RequestPage() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
-      <BazaarMarquee />
       <HeritageHeader onBack={handleBack} />
       <JourneyStepper current="order" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
-        <div className="w-full max-w-md space-y-5">
+      <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-4 pb-12">
+        <div className="w-full max-w-md lg:max-w-6xl space-y-5">
           {/* Heading */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
@@ -206,6 +202,7 @@ export default function RequestPage() {
             </p>
           </div>
 
+          <div className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
           {/* Design Summary */}
           <div className="animate-fade-up stagger-1">
             <Card variant="heritage" className="p-5 space-y-4">
@@ -293,6 +290,7 @@ export default function RequestPage() {
             </Card>
           </div>
 
+          <div className="space-y-5">
           {/* Customization Controls. Not for "order again": there is no motif to draw from. */}
           <div hidden={!state.motif} className="animate-fade-up stagger-2">
             <Card className="p-5 space-y-4">
@@ -407,7 +405,7 @@ export default function RequestPage() {
 
           {/* Order Request Form */}
           <div className="animate-fade-up stagger-3">
-            <Card variant="heritage" className="p-5 space-y-4">
+            <Card className="p-5 space-y-4">
               <h2 className="text-xl font-display font-bold text-indigo">
                 {t("offer")}
               </h2>
@@ -440,7 +438,7 @@ export default function RequestPage() {
           </div>
 
           <div className="animate-fade-up stagger-3">
-            <Card variant="heritage" className="p-5 space-y-4">
+            <Card className="p-5 space-y-4">
               <h2 className="text-xl font-display font-bold text-indigo">
                 {t("customerTitle")}
               </h2>
@@ -491,8 +489,6 @@ export default function RequestPage() {
             </Button>
           </div>
 
-          <FolkDivider activeColor="marigold" className="my-1" />
-
           <div className="animate-fade-up stagger-5">
             <Card variant="sand" className="p-4 text-center space-y-1">
               <h3 className="font-display font-bold text-base text-indigo">
@@ -502,6 +498,8 @@ export default function RequestPage() {
                 {t("note")}
               </p>
             </Card>
+          </div>
+          </div>
           </div>
         </div>
       </main>

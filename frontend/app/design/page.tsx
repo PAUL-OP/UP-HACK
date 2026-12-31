@@ -8,17 +8,14 @@ import { useOrderState } from "@/lib/order-context";
 import { makeChart } from "@/lib/api";
 import { imageUrl } from "@/components/chart/ChartImage";
 import {
-  BazaarMarquee,
   Button,
   Card,
   ErrorBox,
-  FolkDivider,
   HeritageFooter,
   HeritageHeader,
   JourneyStepper,
   LotusGlyph,
   RugCorner,
-  RugFringe,
 } from "@/components/ui";
 import { useText } from "@/components/voice/language";
 
@@ -72,16 +69,15 @@ export default function DesignPage() {
 
   const handleTryAnother = () => {
     dispatch({ type: "reset" });
-    router.push("/");
+    router.push("/create");
   };
 
   if (!motif) {
     return (
       <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col">
-        <BazaarMarquee />
-        <HeritageHeader onBack={() => router.push("/")} />
-        <main className="flex-1 flex items-center justify-center p-4 bg-blockprint">
-          <Card variant="heritage" className="w-full max-w-sm p-6 text-center space-y-4 animate-fade-up">
+        <HeritageHeader onBack={() => router.push("/create")} />
+        <main className="flex-1 flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm p-6 text-center space-y-4 animate-fade-up">
             <div className="w-12 h-12 mx-auto rounded-full bg-marigold-soft border border-marigold flex items-center justify-center">
               <LotusGlyph className="w-6 h-6" color="#D95B32" />
             </div>
@@ -110,13 +106,12 @@ export default function DesignPage() {
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
-      <BazaarMarquee />
       <HeritageHeader onBack={handleBack} />
       <JourneyStepper current="design" />
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center px-4 pt-4 pb-10 bg-blockprint">
-        <div className="w-full max-w-md space-y-6">
+      <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-4 pb-12">
+        <div className="w-full max-w-md lg:max-w-6xl space-y-6">
           {/* Editorial heading */}
           <div className="text-center space-y-2 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
@@ -125,13 +120,12 @@ export default function DesignPage() {
             </h1>
             {!isSaved && (
               <p className="text-sm text-indigo-muted">
-                <span className="marigold-swipe animate-swipe-reveal stagger-1 font-display italic font-semibold text-indigo">
-                  {t("extracted")}
-                </span>
+                {t("extracted")}
               </p>
             )}
           </div>
 
+          <div className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
           {/* Woven carpet tapestry motif preview */}
           <div className="animate-stamp-in stagger-2 px-1">
             <div className="relative rounded-2xl bg-ivory p-5 sm:p-6 heritage-double-frame">
@@ -148,12 +142,12 @@ export default function DesignPage() {
                     onRetry={motif.motif_url ? () => setImgFailed(false) : undefined}
                   />
                 ) : (
-                  <div className="relative mx-auto w-52 h-52 sm:w-56 sm:h-56 rounded-xl overflow-hidden border-[1.5px] border-sand-border bg-parchment p-2 shadow-inner">
+                  <div className="relative mx-auto w-52 h-52 sm:w-56 sm:h-56 lg:w-full lg:max-w-96 lg:h-auto lg:aspect-square rounded-xl overflow-hidden border-[1.5px] border-sand-border bg-parchment p-2 shadow-inner">
                     <Image
                       src={imageUrl(motif.motif_url)}
                       alt={name}
-                      width={224}
-                      height={224}
+                      width={448}
+                      height={448}
                       unoptimized
                       onError={() => setImgFailed(true)}
                       className="w-full h-full object-cover rounded-lg"
@@ -185,9 +179,9 @@ export default function DesignPage() {
                 </div>
               </div>
             </div>
-            <RugFringe className="mt-1" />
           </div>
 
+          <div className="space-y-6">
           {state.error && (
             <ErrorBox
               title={t("failedTitle")}
@@ -217,22 +211,20 @@ export default function DesignPage() {
             </Button>
           </div>
 
-          <FolkDivider activeColor="peacock" className="my-1" />
-
           {/* How it works card */}
           <div className="animate-fade-up stagger-4">
             <Card variant="sand" className="p-4 sm:p-5">
               <h3 className="font-display font-bold text-base text-indigo text-center mb-3">
                 {t("howTitle")}
               </h3>
-              <ol className="space-y-2.5 text-xs sm:text-sm text-indigo-muted">
+              <ol className="space-y-2.5 text-sm text-indigo-muted">
                 {[
                   t("how1"),
                   t("how2"),
                   t("how3"),
                 ].map((line, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <span className="shrink-0 w-5 h-5 rounded-full bg-terracotta text-ivory text-[10px] font-bold flex items-center justify-center mt-0.5">
+                    <span className="shrink-0 w-5 h-5 rounded-full bg-peacock-dark text-ivory text-[11px] font-bold flex items-center justify-center mt-0.5">
                       {i + 1}
                     </span>
                     <span className="leading-snug">{line}</span>
@@ -240,6 +232,8 @@ export default function DesignPage() {
                 ))}
               </ol>
             </Card>
+          </div>
+          </div>
           </div>
         </div>
       </main>
