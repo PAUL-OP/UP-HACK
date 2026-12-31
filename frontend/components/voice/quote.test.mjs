@@ -145,7 +145,7 @@ test("Hindi and English have the same messages with the same values", () => {
 
 // ---------- all visible text lives in messages/ (AGENTS.md rule 7) ----------
 
-const sourceFiles = ["../../app/artisan/", "./"].flatMap((folder) => {
+const sourceFiles = ["../../app/artisan/", "../../app/market/", "../../app/account/", "./", "../market/"].flatMap((folder) => {
   const base = new URL(folder, import.meta.url);
   return readdirSync(base, { recursive: true })
     .filter((name) => /\.tsx?$/.test(name) && !/browser-tests|^(wool|opportunities)/.test(name)) // teammates' pages
@@ -198,7 +198,9 @@ test("the scan finds text that is written in the code", () => {
 
 test("every message is used", () => {
   const code = sourceFiles.map((file) => withoutComments(file.text).replace(/name="\w+"/g, "")).join("\n");
-  assert.deepEqual(Object.keys(load("hi").artisan).filter((key) => !code.includes(`"${key}"`)), []);
+  const used = (key) => code.includes(`"${key}"`) || (key.startsWith("booking_") && code.includes("`booking_$"));
+  const { artisan, market } = load("hi");
+  assert.deepEqual([...Object.keys(artisan), ...Object.keys(market)].filter((key) => !used(key)), []);
 });
 
 test("each language uses its own script", () => {

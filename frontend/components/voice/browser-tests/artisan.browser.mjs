@@ -26,7 +26,6 @@ const savedQuote = async (id) => {
   const { price_inr, days } = (await saved(id)).quote;
   return { price_inr, days };
 };
-const carpet = async () => Buffer.from(await (await fetch(`${API}/api/chart/${process.env.CHART_ID}/preview`)).arrayBuffer());
 const browserOptions = (args) => ({
   ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" }),
   args: ["--use-fake-device-for-media-stream", "--autoplay-policy=user-gesture-required", ...args],
@@ -172,35 +171,6 @@ async function voiceTests() {
     assert.deepEqual((await saved(o.id)).quote.artisan, { name: "रामलाल यादव", place: "भदोही", experience_years: 15 });
     await page.goto(quotePage(order()));
     await button(START).waitFor(); // not asked again
-  });
-
-  await test("a spoken description fills the text, and can be corrected", async () => {
-    const { page, see, button, say } = await open(`${REAL}/artisan/products`);
-    await button("कालीन जोड़ें").click();
-    await say("मेरा नंबर 9876543210 है");
-    await see("छोटा करके फिर से बोलें"); // a phone number is not taken over
-    assert.equal(await page.inputValue("[name=text]"), "");
-    await say("लाल और नीले रंग का कालीन, बीस दिन में बना");
-    await page.waitForFunction(() => document.querySelector("[name=text]")?.value === "लाल और नीले रंग का कालीन, बीस दिन में बना");
-    await page.fill("[name=text]", "लाल कालीन");
-    assert.equal(await page.inputValue("[name=text]"), "लाल कालीन");
-  });
-
-  await test("changes made while a recording is being read are kept", async () => {
-    const { page, button, say } = await open(`${REAL}/artisan/products`);
-    let answer;
-    const wait = new Promise((resolve) => (answer = resolve));
-    await page.route("**/api/voice/answer", async (route) => { await wait; await route.continue(); });
-    await button("कालीन जोड़ें").click();
-    const asked = page.waitForRequest("**/api/voice/answer");
-    await say("हाथ से बना लाल कालीन");
-    await asked;
-    await page.fill("[name=name]", "नया कालीन");
-    await page.locator("[name=custom]").check();
-    answer();
-    await page.waitForFunction(() => document.querySelector("[name=text]")?.value === "हाथ से बना लाल कालीन");
-    assert.equal(await page.inputValue("[name=name]"), "नया कालीन");
-    assert.ok(await page.locator("[name=custom]").isChecked());
   });
 
   await test("a quote can be changed later, and starts fresh", async () => {
@@ -608,7 +578,7 @@ const otherTests = [
     assert.equal(await page.locator("section[aria-labelledby=requested]").count(), 0);
     await button("सभी ऑर्डर दिखाएँ").click();
     await page.locator("section[aria-labelledby=requested]").waitFor();
-    for (const [link, heading] of [["मेरी जानकारी", "मेरी जानकारी"], ["मेरी दुकान", "मेरी दुकान"], ["मेरे कालीन", "मेरे कालीन"], ["मिलकर ऊन खरीदें", "साथ मिलकर ऊन खरीदें"], ["योजनाएँ और मेले", "योजनाएँ और मेले"]]) {
+    for (const [link, heading] of [["मेरी जानकारी", "मेरी जानकारी"], ["मेरी दुकान", "मेरी दुकान"], ["मेरे कालीन", "मेरे कालीन"], ["कार्यशालाएँ", "कार्यशालाएँ"], ["मिलकर ऊन खरीदें", "साथ मिलकर ऊन खरीदें"], ["योजनाएँ और मेले", "योजनाएँ और मेले"]]) {
       await page.goto(`${REAL}/artisan`);
       await page.getByRole("navigation").getByRole("link", { name: link }).click();
       await page.getByRole("heading", { name: heading, level: 1 }).waitFor();
@@ -619,103 +589,11 @@ const otherTests = [
     await page.getByRole("link", { name: "ग्राहक वाला हिस्सा" }).click();
     await page.waitForURL(`${REAL}/`);
   }],
-  ["storefront: needs a name, checked before saving, kept, changed, deleted", async () => {
-    const first = await open(`${REAL}/artisan/shop`, { profile: null });
-    await first.see("दुकान बनाने से पहले अपना नाम बताएँ।");
-    const { page, see, count, button, shot } = await open(`${REAL}/artisan/shop`);
-    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("kalasetu-artisan-shop")));
-    await see("ग्राहक इसे अभी नहीं देख सकते"); // never shown as a public shop
-    await button("दुकान बनाएँ").click();
-    await page.fill("[name=story]", "मुझे 98765 43210 पर फ़ोन करें");
-    await see("फ़ोन नंबर न लिखें");
-    await button("आगे").click();
-    assert.equal(await count("क्या यह सही है?"), 0);
-    await page.fill("[name=story]", "यह काम मैंने अपने पिता से सीखा।");
-    await page.locator("[name=custom]").check();
-    await page.locator("[name=workshop]").check();
-    await page.locator("input[type=file]").setInputFiles({ name: "notes.png", mimeType: "image/png", buffer: Buffer.from("no picture") });
-    await see("यह फ़ोटो नहीं खुली");
-    await page.locator("input[type=file]").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: await carpet() });
-    await page.getByRole("img", { name: "फ़ोटो" }).waitFor();
-    await button("आगे").click();
-    await see("क्या यह सही है?");
-    assert.equal(await stored(), null); // not before हाँ
-    await button("हाँ").click();
-    await button("दुकान बदलें").waitFor();
-    await page.reload();
-    await see("यह काम मैंने अपने पिता से सीखा।");
-    await see("यहाँ से बुकिंग नहीं होती");
-    const saved = await stored();
-    assert.ok(saved.photo.startsWith("data:image/jpeg") && saved.photo.length <= 250_000);
-    await shot("shop-phone");
-    await button("दुकान बदलें").click();
-    await page.locator("[name=workshop]").uncheck();
-    await button("आगे").click();
-    await button("नहीं").click(); // back to the form, nothing lost
-    assert.equal(await page.inputValue("[name=story]"), "यह काम मैंने अपने पिता से सीखा।");
-    await button("आगे").click();
-    await button("हाँ").click();
-    await button("दुकान बदलें").waitFor();
-    assert.equal((await stored()).workshop, false);
-    await button("दुकान मिटाएँ").click();
-    await button("हाँ").click();
-    await button("दुकान बनाएँ").waitFor();
-    assert.equal(await stored(), null);
-  }],
-  ["catalogue: add, refuse mistakes, change, past work, remove, nothing sent", async () => {
-    const { page, see, count, button, shot } = await open(`${REAL}/artisan/products`);
-    const sent = [];
-    page.on("request", (r) => { if (r.url().startsWith(API)) sent.push(r.url()); });
-    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("kalasetu-artisan-products")) ?? []);
-    await button("कालीन जोड़ें").click();
-    await page.fill("[name=width]", "5");
-    await page.fill("[name=price]", "7");
-    await button("आगे").click();
-    await see("नाम लिखें, 80 अक्षर तक");
-    await see("चौड़ाई और लंबाई दोनों लिखें");
-    await see("या खाली छोड़ें");
-    await page.fill("[name=name]", "लाल फूल वाला कालीन");
-    await page.fill("[name=length]", "७");
-    await page.fill("[name=price]", "15000");
-    await page.locator("[name=custom]").check();
-    await page.locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: await carpet() });
-    await page.getByRole("img", { name: "फ़ोटो" }).waitFor();
-    await button("आगे").click();
-    await see("लगभग ₹15,000");
-    assert.deepEqual(await stored(), []); // not before हाँ
-    await button("हाँ").click();
-    await see("इस फ़ोन में सेव हो गया।");
-    await page.reload();
-    await see("5 × 7 फुट");
-    await shot("products-phone");
-    await button("लाल फूल वाला कालीन बदलें").click();
-    await page.fill("[name=name]", "नीला कालीन");
-    await page.locator("[name=past]").check();
-    await button("आगे").click();
-    await button("हाँ").click();
-    await see("पहले किया हुआ काम");
-    assert.equal(await count("लगभग ₹15,000"), 0); // past work has no price
-    const [one, ...others] = await stored();
-    assert.equal(others.length, 0);
-    assert.deepEqual([one.name, one.width_ft, one.length_ft, one.past], ["नीला कालीन", 5, 7, true]);
-    await button("नीला कालीन हटाएँ").click();
-    await button("नहीं").click();
-    await see("नीला कालीन");
-    await button("नीला कालीन हटाएँ").click();
-    await button("हाँ").click();
-    await see("अभी कोई कालीन नहीं जोड़ा है।");
-    assert.deepEqual(sent, []);
-  }],
-  ["catalogue: no room left on the phone is said clearly", async () => {
-    const { page, see, count, button } = await open(`${REAL}/artisan/products`, {
-      before: (p) => p.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }; }),
-    });
-    await button("कालीन जोड़ें").click();
-    await page.fill("[name=name]", "कालीन");
-    await button("आगे").click();
-    await button("हाँ").click();
-    await see("फ़ोन में जगह कम है");
-    assert.equal(await count("इस फ़ोन में सेव हो गया।"), 0);
+  ["shop, products and workshops say that accounts are not switched on", async () => {
+    for (const path of ["shop", "products", "workshops"]) { // this build has no Supabase; see market.browser.mjs
+      const { see } = await open(`${REAL}/artisan/${path}`);
+      await see("इस संस्करण में खाते अभी चालू नहीं हैं");
+    }
   }],
   ["wool of accepted orders: real numbers, sample prices labelled", async () => {
     for (let i = 0; i < 2; i++) {
@@ -742,11 +620,9 @@ const otherTests = [
         profile: { name: "मोहम्मद इरफ़ान अंसारी बुनकर", place: "संत रविदास नगर", experience_years: 32 },
         before: (p) => p.addInitScript((l) => {
           localStorage.setItem("kalasetu-language", l);
-          localStorage.setItem("kalasetu-artisan-shop", JSON.stringify({ craft: "knotted", story: "अ".repeat(120), custom: true, workshop: true, apprentice: true }));
-          localStorage.setItem("kalasetu-artisan-products", JSON.stringify([{ id: "a", name: "बड़ा कालीन", craft: "durrie", material: "mixed", price_inr: 150000 }]));
         }, language),
       });
-      for (const path of ["", "/profile", "/shop", "/products", "/wool", "/opportunities", `/${o.id}`, `/${o.id}/quote`]) {
+      for (const path of ["", "/profile", "/shop", "/products", "/workshops", "/wool", "/opportunities", `/${o.id}`, `/${o.id}/quote`]) {
         await page.goto(`${REAL}/artisan${path}`);
         await page.waitForLoadState("networkidle");
         for (const width of [320, 360, 390, 768, 1280]) {
@@ -803,7 +679,7 @@ const otherTests = [
     // The artisan's own name is never translated, so this one is in English letters.
     const { page, button } = await open(`${REAL}/artisan`, { profile: { name: "Test Artisan", place: "Bhadohi", experience_years: 15 } });
     await button("English").click();
-    for (const path of ["/artisan", "/artisan/profile", "/artisan/shop", "/artisan/products", "/artisan/wool", "/artisan/opportunities", `/artisan/${o.id}`, `/artisan/${o.id}/quote`]) {
+    for (const path of ["/artisan", "/artisan/profile", "/artisan/shop", "/artisan/products", "/artisan/workshops", "/artisan/wool", "/artisan/opportunities", `/artisan/${o.id}`, `/artisan/${o.id}/quote`]) {
       await page.goto(REAL + path);
       await button("हिन्दी").waitFor();
       await page.waitForTimeout(500);
@@ -882,18 +758,6 @@ const otherTests = [
       await s.button("बदलें").click();
       await s.button(START).waitFor();
       await check("sample-profile-question");
-      await s.page.goto(`${SAMPLE}/artisan/shop`);
-      await s.button("दुकान बनाएँ").click();
-      await check("sample-shop-form");
-      await s.page.goto(`${SAMPLE}/artisan/products`);
-      await s.button("कालीन जोड़ें").click();
-      await s.button("आगे").click();
-      await check("sample-product-form");
-      await s.page.fill("[name=name]", "लाल फूल वाला कालीन");
-      await s.button("आगे").click();
-      await check("sample-product-confirm");
-      await s.button("हाँ").click();
-      await check("sample-products");
     }
   }],
 ];
