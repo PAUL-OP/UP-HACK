@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useText } from "@/components/voice/language";
 
 /** The names match POST /api/chart, so a choice can be sent as it is. */
 export interface DesignChoice {
@@ -12,31 +13,21 @@ export interface DesignChoice {
   border: boolean;
 }
 
-// All visible text of this file. Can move to messages/ later.
-const TEXT = {
-  type: "Carpet type",
-  size: (width: number, length: number) => `${width} × ${length} ft`,
-  background: "Background colour",
-  border: "Border",
-  withBorder: "With border",
-  withoutBorder: "No border",
-};
-
 const CARPET_TYPES = [
-  { name: "Floor", width_ft: 5, length_ft: 7 },
-  { name: "Runner", width_ft: 2.5, length_ft: 8 },
-  { name: "Wall hanging", width_ft: 2, length_ft: 3 },
-];
+  { name: "floor", width_ft: 5, length_ft: 7 },
+  { name: "runner", width_ft: 2.5, length_ft: 8 },
+  { name: "wall", width_ft: 2, length_ft: 3 },
+] as const;
 
 const BACKGROUNDS = [
-  { name: "Original", hex: null },
-  { name: "Cream", hex: "#FAF0DC" },
-  { name: "Maroon", hex: "#6B1420" },
-  { name: "Blue", hex: "#143C78" },
-  { name: "Green", hex: "#1E5A3C" },
-  { name: "Yellow", hex: "#D7A032" },
-  { name: "Black", hex: "#1E1A1C" },
-];
+  { name: "original", hex: null },
+  { name: "cream", hex: "#FAF0DC" },
+  { name: "maroon", hex: "#6B1420" },
+  { name: "blue", hex: "#143C78" },
+  { name: "green", hex: "#1E5A3C" },
+  { name: "yellow", hex: "#D7A032" },
+  { name: "black", hex: "#1E1A1C" },
+] as const;
 
 export const DEFAULT_DESIGN_CHOICE: DesignChoice = {
   width_ft: 5,
@@ -53,12 +44,13 @@ export interface DesignOptionsProps {
 
 /** Shows the choices and reports them. The page decides when to make a chart. */
 export function DesignOptions({ value, onChange, disabled }: DesignOptionsProps) {
+  const { t } = useText("chart");
   const id = useId(); // keeps the radio groups apart if it is used twice
   const change = (part: Partial<DesignChoice>) => onChange({ ...value, ...part });
 
   return (
     <div className="space-y-4">
-      <Group title={TEXT.type} columns="grid-cols-3" disabled={disabled}>
+      <Group title={t("type")} columns="grid-cols-3" disabled={disabled}>
         {CARPET_TYPES.map(({ name, width_ft, length_ft }) => (
           <Option
             key={name}
@@ -71,13 +63,13 @@ export function DesignOptions({ value, onChange, disabled }: DesignOptionsProps)
               className="mb-1 rounded-[2px] border-2 border-terracotta bg-terracotta-soft"
               style={{ width: width_ft * 5, height: length_ft * 5 }}
             />
-            <span className="mt-auto font-semibold">{name}</span>
-            <span className="text-indigo-muted tabular-nums">{TEXT.size(width_ft, length_ft)}</span>
+            <span className="mt-auto font-semibold">{t(name)}</span>
+            <span className="text-indigo-muted tabular-nums">{t("size", { width: width_ft, length: length_ft })}</span>
           </Option>
         ))}
       </Group>
 
-      <Group title={TEXT.background} columns="grid-cols-4" disabled={disabled}>
+      <Group title={t("background")} columns="grid-cols-4" disabled={disabled}>
         {BACKGROUNDS.map(({ name, hex }) => (
           <Option
             key={name}
@@ -93,12 +85,12 @@ export function DesignOptions({ value, onChange, disabled }: DesignOptionsProps)
               )}
               style={hex ? { backgroundColor: hex } : undefined}
             />
-            <span className="font-semibold">{name}</span>
+            <span className="font-semibold">{t(name)}</span>
           </Option>
         ))}
       </Group>
 
-      <Group title={TEXT.border} columns="grid-cols-2" disabled={disabled}>
+      <Group title={t("border")} columns="grid-cols-2" disabled={disabled}>
         {[true, false].map((border) => (
           <Option
             key={String(border)}
@@ -106,7 +98,7 @@ export function DesignOptions({ value, onChange, disabled }: DesignOptionsProps)
             checked={value.border === border}
             onSelect={() => change({ border })}
           >
-            <span className="font-semibold">{border ? TEXT.withBorder : TEXT.withoutBorder}</span>
+            <span className="font-semibold">{border ? t("withBorder") : t("withoutBorder")}</span>
           </Option>
         ))}
       </Group>

@@ -20,8 +20,11 @@ import {
   RugCorner,
   RugFringe,
 } from "@/components/ui";
+import { useText } from "@/components/voice/language";
 
 export default function DesignPage() {
+  const { t } = useText("design");
+  const { t: c } = useText("common");
   const router = useRouter();
   const { state, dispatch } = useOrderState();
   const [imgFailed, setImgFailed] = useState(false);
@@ -54,7 +57,7 @@ export default function DesignPage() {
     } catch {
       dispatch({
         type: "setError",
-        payload: "Failed to generate chart. Please try again.",
+        payload: t("failed"),
       });
     } finally {
       dispatch({ type: "setLoader", payload: false });
@@ -82,14 +85,14 @@ export default function DesignPage() {
             </div>
             <div className="space-y-1">
               <h1 className="font-display font-bold text-xl text-indigo">
-                No motif selected
+                {t("noMotif")}
               </h1>
               <p className="text-sm text-indigo-muted">
-                Please upload a photo first so we can extract your carpet motif.
+                {t("noMotifText")}
               </p>
             </div>
             <Button onClick={handleBack} className="w-full">
-              Go Back
+              {c("goBack")}
             </Button>
           </Card>
         </main>
@@ -100,6 +103,7 @@ export default function DesignPage() {
 
   // A saved result did not come from this photo, so make no claims about it.
   const isSaved = motif.source === "saved";
+  const name = isSaved ? t("savedName") : motif.motif_name;
   const confidencePct = Math.round(motif.confidence * 100);
 
   return (
@@ -114,13 +118,13 @@ export default function DesignPage() {
           {/* Editorial heading */}
           <div className="text-center space-y-2 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
-              Is this your{" "}
-              <span className="italic text-rani font-semibold">design?</span>
+              {t("titleStart")}{" "}
+              <span className="italic text-rani font-semibold">{t("titleEnd")}</span>
             </h1>
             {!isSaved && (
               <p className="text-sm text-indigo-muted">
                 <span className="marigold-swipe animate-swipe-reveal stagger-1 font-display italic font-semibold text-indigo">
-                  Extracted cleanly for weaving
+                  {t("extracted")}
                 </span>
               </p>
             )}
@@ -138,14 +142,14 @@ export default function DesignPage() {
                 {imgFailed || !motif.motif_url ? (
                   <ErrorBox
                     className="text-left"
-                    message="The motif picture could not be loaded."
+                    message={t("pictureFailed")}
                     onRetry={motif.motif_url ? () => setImgFailed(false) : undefined}
                   />
                 ) : (
                   <div className="relative mx-auto w-52 h-52 sm:w-56 sm:h-56 rounded-xl overflow-hidden border-[1.5px] border-sand-border bg-parchment p-2 shadow-inner">
                     <Image
                       src={imageUrl(motif.motif_url)}
-                      alt={motif.motif_name}
+                      alt={name}
                       width={224}
                       height={224}
                       unoptimized
@@ -157,14 +161,14 @@ export default function DesignPage() {
 
                 <div className="space-y-2">
                   <h2 className="text-2xl font-display font-bold text-indigo">
-                    {motif.motif_name}
+                    {name}
                   </h2>
 
                   {!isSaved && (
                     <>
                       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-peacock-soft border border-peacock/30 text-xs font-bold text-peacock-dark tabular-nums">
                         <Sparkles className="w-3.5 h-3.5" strokeWidth={2.2} />
-                        <span>Confidence: {confidencePct}%</span>
+                        <span>{t("confidence", { percent: confidencePct })}</span>
                       </div>
 
                       {/* Smooth confidence bar */}
@@ -184,7 +188,7 @@ export default function DesignPage() {
 
           {state.error && (
             <ErrorBox
-              title="Could not generate chart"
+              title={t("failedTitle")}
               message={state.error}
               onRetry={handleMakeChart}
             />
@@ -198,7 +202,7 @@ export default function DesignPage() {
               className="flex-1"
             >
               <RefreshCw className="w-4 h-4" strokeWidth={2.2} />
-              Try another
+              {t("tryAnother")}
             </Button>
             <Button
               variant="primary"
@@ -207,7 +211,7 @@ export default function DesignPage() {
               className="flex-[1.2]"
             >
               <Check className="w-4 h-4" strokeWidth={2.5} />
-              {state.isLoading ? "Generating..." : "Yes, this is fine"}
+              {state.isLoading ? t("generating") : t("yes")}
             </Button>
           </div>
 
@@ -217,13 +221,13 @@ export default function DesignPage() {
           <div className="animate-fade-up stagger-4">
             <Card variant="sand" className="p-4 sm:p-5">
               <h3 className="font-display font-bold text-base text-indigo text-center mb-3">
-                How it works
+                {t("howTitle")}
               </h3>
               <ol className="space-y-2.5 text-xs sm:text-sm text-indigo-muted">
                 {[
-                  "We map this motif into a weave-ready knot chart grid.",
-                  "Our code counts every knot per colour accurately.",
-                  "We estimate wool weight so artisans can quote fairly.",
+                  t("how1"),
+                  t("how2"),
+                  t("how3"),
                 ].map((line, i) => (
                   <li key={i} className="flex items-start gap-2.5">
                     <span className="shrink-0 w-5 h-5 rounded-full bg-terracotta text-ivory text-[10px] font-bold flex items-center justify-center mt-0.5">

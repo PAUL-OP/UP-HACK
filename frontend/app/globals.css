@@ -73,11 +73,11 @@
 
 @layer utilities {
   .font-display {
-    font-family: var(--font-playfair-display), Georgia, serif;
+    font-family: var(--font-playfair-display), var(--font-noto-sans-devanagari), Georgia, serif;
   }
 
   .font-body {
-    font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-plus-jakarta-sans), var(--font-noto-sans-devanagari), system-ui, -apple-system, sans-serif;
   }
 
   .font-body-hindi {
@@ -350,7 +350,7 @@ html {
 body {
   background: var(--color-parchment);
   color: var(--color-indigo);
-  font-family: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-plus-jakarta-sans), var(--font-noto-sans-devanagari), system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   min-height: 100dvh;
   margin: 0;

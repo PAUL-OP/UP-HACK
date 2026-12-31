@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SampleBadge } from "./SampleBadge";
+import { LanguageButton, useText } from "@/components/voice/language";
 
 /** Tiny 8-petal folk marigold/lotus glyph used in marquee & accents */
 export function LotusGlyph({
@@ -142,19 +143,20 @@ export function RugFringe({ className }: { className?: string }) {
 
 /** Top marigold announcement ribbon */
 export function BazaarMarquee() {
+  const { t: c } = useText("common");
   const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
   const items = isMock
     ? [
-        "Sample data — preview mode",
-        "Uttar Pradesh Handloom Heritage",
-        "Bhadohi & Mirzapur Craft",
-        "Code-computed knot charts",
+        c("bannerSample"),
+        c("bannerHeritage"),
+        c("bannerPlaces"),
+        c("bannerCharts"),
       ]
     : [
-        "Uttar Pradesh Handloom Heritage",
-        "Photo to handwoven carpet",
-        "Direct with local karigars",
-        "True knot charts & wool estimates",
+        c("bannerHeritage"),
+        c("bannerPhoto"),
+        c("bannerDirect"),
+        c("bannerWool"),
       ];
 
   const row = (prefix: string) => (
@@ -177,7 +179,7 @@ export function BazaarMarquee() {
   return (
     <div
       role="region"
-      aria-label="Heritage banner"
+      aria-label={c("bannerLabel")}
       className="w-full h-7 bg-marigold border-b border-marigold-dark/40 overflow-hidden flex items-center select-none"
     >
       <div className="animate-marquee">
@@ -198,38 +200,39 @@ export interface HeritageHeaderProps {
 /** Clean ivory editorial header with lotus-accented wordmark (inspired by 1.jpeg & 4.jpeg) */
 export function HeritageHeader({
   onBack,
-  backLabel = "Back",
+  backLabel,
   showSampleBadge = true,
   rightSlot,
 }: HeritageHeaderProps) {
+  const { t: c } = useText("common");
   const isMock = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 
   return (
     <header className="sticky top-0 z-30 bg-ivory/90 backdrop-blur-md border-b border-sand-border">
-      <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-2">
-        <div className="min-w-[72px] flex items-center">
+      <div className="max-w-lg mx-auto px-2 sm:px-4 h-14 flex items-center justify-between gap-1 sm:gap-2">
+        <div className="sm:min-w-[72px] flex items-center">
           {onBack ? (
             <button
               type="button"
               onClick={onBack}
-              aria-label={backLabel}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 -ml-2 rounded-lg text-sm font-semibold text-indigo hover:bg-sand-wash/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+              aria-label={backLabel ?? c("back")}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:-ml-2 rounded-lg text-sm font-semibold text-indigo hover:bg-sand-wash/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
-              <span className="hidden sm:inline">{backLabel}</span>
+              <span className="hidden sm:inline">{backLabel ?? c("back")}</span>
             </button>
           ) : (
-            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta">
-              ODOP · UP
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-terracotta whitespace-nowrap hidden sm:inline">
+              {c("region")}
             </span>
           )}
         </div>
 
         <Link
           href="/"
-          className="group inline-flex flex-col items-center leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg px-2 py-1"
+          className="group inline-flex flex-col items-center leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg px-1 sm:px-2 py-1"
         >
-          <span className="relative font-display font-bold text-xl tracking-[0.06em] text-indigo">
+          <span className="relative font-display font-bold text-lg min-[360px]:text-xl tracking-[0.06em] text-indigo">
             KALA
             <span className="text-terracotta italic font-semibold tracking-normal">
               Setu
@@ -239,18 +242,19 @@ export function HeritageHeader({
               className="absolute -top-0.5 right-0 w-1.5 h-1.5 rounded-full bg-rani transition-transform duration-300 group-hover:scale-125"
             />
           </span>
-          <span className="text-[8px] font-bold uppercase tracking-[0.22em] text-indigo-muted mt-0.5">
-            Kala · Karigar · Carpet
+          <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-indigo-muted mt-0.5 whitespace-nowrap hidden sm:inline">
+            {c("tagline")}
           </span>
         </Link>
 
-        <div className="min-w-[72px] flex items-center justify-end">
+        <div className="sm:min-w-[72px] shrink-0 flex items-center justify-end gap-1">
+          <LanguageButton />
           {rightSlot ?? ((showSampleBadge && isMock) ? <SampleBadge /> : (
             <Link
               href="/artisan"
               className="text-[11px] font-bold text-indigo hover:text-terracotta font-body-hindi transition-colors px-2 py-1 rounded-lg hover:bg-sand-wash/70 whitespace-nowrap"
             >
-              कारीगर
+              {c("artisanShort")}
             </Link>
           ))}
         </div>
@@ -260,21 +264,22 @@ export function HeritageHeader({
 }
 
 const JOURNEY_STEPS = [
-  { key: "upload", label: "Upload" },
-  { key: "design", label: "Design" },
-  { key: "order", label: "Order" },
-  { key: "passport", label: "Passport" },
+  { key: "upload", label: "stepUpload" },
+  { key: "design", label: "stepDesign" },
+  { key: "order", label: "stepOrder" },
+  { key: "passport", label: "stepPassport" },
 ] as const;
 
 export type JourneyStep = (typeof JOURNEY_STEPS)[number]["key"];
 
 /** Compact woven-thread 4-step journey bar for customer pages */
 export function JourneyStepper({ current }: { current: JourneyStep }) {
+  const { t: c } = useText("common");
   const currentIdx = JOURNEY_STEPS.findIndex((s) => s.key === current);
 
   return (
     <nav
-      aria-label="Order journey"
+      aria-label={c("journey")}
       className="w-full max-w-md mx-auto px-4 pt-4 pb-1"
     >
       <ol className="flex items-center justify-between gap-1">
@@ -320,7 +325,7 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
                       : "text-indigo-muted"
                   )}
                 >
-                  {step.label}
+                  {c(step.label)}
                 </span>
               </div>
               {idx < JOURNEY_STEPS.length - 1 && (
@@ -342,12 +347,13 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
 
 /** Subtle heritage footer with UP textile note & artisan portal shortcut */
 export function HeritageFooter() {
+  const { t: c } = useText("common");
   return (
     <footer className="mt-auto border-t border-sand-border/80 bg-ivory/60">
       <div className="max-w-md mx-auto px-4 py-5 flex flex-col items-center gap-2 text-center">
         <div className="flex items-center gap-2 text-xs font-semibold text-indigo-muted">
           <LotusGlyph className="w-3.5 h-3.5" color="#D95B32" />
-          <span>Crafted for Uttar Pradesh&apos;s weaving heritage</span>
+          <span>{c("footerNote")}</span>
           <LotusGlyph className="w-3.5 h-3.5" color="#1E8C7F" />
         </div>
         <div className="flex items-center gap-3 text-[11px] font-semibold">
@@ -355,14 +361,14 @@ export function HeritageFooter() {
             href="/"
             className="text-indigo-muted hover:text-terracotta transition-colors"
           >
-            Start new design
+            {c("newDesign")}
           </Link>
           <span className="text-sand-line" aria-hidden="true">•</span>
           <Link
             href="/artisan"
             className="text-indigo hover:text-terracotta font-body-hindi transition-colors"
           >
-            कारीगर पोर्टल (Artisan)
+            {c("artisanPortal")}
           </Link>
         </div>
       </div>

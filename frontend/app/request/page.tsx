@@ -26,8 +26,12 @@ import {
   Label,
   LotusGlyph,
 } from "@/components/ui";
+import { useColourName, useText } from "@/components/voice/language";
 
 export default function RequestPage() {
+  const { t } = useText("request");
+  const { t: c } = useText("common");
+  const colourName = useColourName();
   const router = useRouter();
   const { state, dispatch } = useOrderState();
 
@@ -52,10 +56,10 @@ export default function RequestPage() {
               <LotusGlyph className="w-6 h-6" color="#D95B32" />
             </div>
             <p className="text-sm text-indigo-muted">
-              No chart available. Please go back and generate a chart first.
+              {t("noChart")}
             </p>
             <Button onClick={() => router.back()} className="w-full">
-              Go Back
+              {c("goBack")}
             </Button>
           </Card>
         </main>
@@ -94,7 +98,7 @@ export default function RequestPage() {
     } catch {
       dispatch({
         type: "setError",
-        payload: "Failed to regenerate chart. Please try again.",
+        payload: t("regenerateFailed"),
       });
     } finally {
       dispatch({ type: "setLoader", payload: false });
@@ -106,12 +110,12 @@ export default function RequestPage() {
     const deadlineNum = parseInt(deadline, 10);
 
     if (!budgetNum || budgetNum <= 0 || budgetNum > 1000000) {
-      setLocalError("Please enter a valid budget (₹1 - ₹10,00,000)");
+      setLocalError(t("invalidBudget"));
       return;
     }
 
     if (!deadlineNum || deadlineNum < 1 || deadlineNum > 365) {
-      setLocalError("Please enter a valid deadline (1 - 365 days)");
+      setLocalError(t("invalidDeadline"));
       return;
     }
 
@@ -130,7 +134,7 @@ export default function RequestPage() {
       if ("error" in result) {
         dispatch({
           type: "setError",
-          payload: result.error || "Failed to create order",
+          payload: t("failed"),
         });
       } else {
         dispatch({ type: "setOrder", payload: result });
@@ -138,7 +142,7 @@ export default function RequestPage() {
         router.push("/status");
       }
     } catch {
-      dispatch({ type: "setError", payload: "Unable to create order" });
+      dispatch({ type: "setError", payload: t("failed") });
     } finally {
       dispatch({ type: "setLoader", payload: false });
     }
@@ -160,12 +164,12 @@ export default function RequestPage() {
           {/* Heading */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">
-              Create Order
+              {t("title")}
             </h1>
             <p className="text-sm text-indigo-muted">
-              Fine-tune dimensions & share your{" "}
+              {t("introStart")}{" "}
               <span className="italic font-display font-semibold text-terracotta text-[15px]">
-                budget & timeline
+                {t("introEnd")}
               </span>
             </p>
           </div>
@@ -176,25 +180,25 @@ export default function RequestPage() {
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xl font-display font-bold text-indigo flex items-center gap-2">
                   <Ruler className="w-4 h-4 text-terracotta" strokeWidth={2.3} />
-                  Your Design
+                  {t("yourDesign")}
                 </h2>
                 <span className="text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full bg-marigold text-indigo border border-marigold-dark/30">
-                  Estimate
+                  {t("estimate")}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                    Carpet Size
+                    {t("size")}
                   </p>
                   <p className="text-base font-bold text-indigo tabular-nums mt-0.5">
-                    {widthFt} × {lengthFt} ft
+                    {t("sizeValue", { width: widthFt, length: lengthFt })}
                   </p>
                 </div>
                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                    Knots / Inch
+                    {t("knotsPerInch")}
                   </p>
                   <p className="text-base font-bold text-indigo tabular-nums mt-0.5">
                     {knotsPerInch} × {knotsPerInch}
@@ -202,7 +206,7 @@ export default function RequestPage() {
                 </div>
                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                    Grid Size
+                    {t("gridSize")}
                   </p>
                   <p className="text-sm font-bold text-indigo tabular-nums mt-0.5">
                     {chart.grid_width} × {chart.grid_height}
@@ -210,7 +214,7 @@ export default function RequestPage() {
                 </div>
                 <div className="rounded-xl bg-parchment border border-sand-border p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-indigo-muted">
-                    Total Knots
+                    {t("totalKnots")}
                   </p>
                   <p className="text-base font-bold text-terracotta tabular-nums mt-0.5">
                     {chart.total_knots.toLocaleString()}
@@ -223,10 +227,10 @@ export default function RequestPage() {
                 <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
                   <span className="font-semibold text-indigo flex items-center gap-1.5 min-w-0">
                     <Palette className="w-4 h-4 text-peacock shrink-0" strokeWidth={2.2} />
-                    <span>Estimated wool (estimate)</span>
+                    <span>{t("wool")}</span>
                   </span>
                   <span className="font-bold text-indigo tabular-nums whitespace-nowrap shrink-0">
-                    {totalWoolKg.toFixed(1)} kg · {chart.colours.length} colours
+                    {c("kgValue", { kg: totalWoolKg.toFixed(1) })} · {c("coloursValue", { count: chart.colours.length })}
                   </span>
                 </div>
 
@@ -235,7 +239,7 @@ export default function RequestPage() {
                   {chart.colours.map((colour, idx) => (
                     <div
                       key={idx}
-                      title={`${colour.name}: ${colour.percent}%`}
+                      title={`${colourName(colour.name)}: ${colour.percent}%`}
                       style={{
                         backgroundColor: colour.hex,
                         width: `${colour.percent}%`,
@@ -255,7 +259,7 @@ export default function RequestPage() {
                         style={{ backgroundColor: colour.hex }}
                       />
                       <span>
-                        {colour.name} {colour.percent}%
+                        {colourName(colour.name)} {colour.percent}%
                       </span>
                     </span>
                   ))}
@@ -272,12 +276,12 @@ export default function RequestPage() {
             <Card className="p-5 space-y-4">
               <h2 className="text-xl font-display font-bold text-indigo flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-peacock" strokeWidth={2.3} />
-                Customize Your Carpet
+                {t("customize")}
               </h2>
 
               <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <Label htmlFor="width">Width (ft)</Label>
+                  <Label htmlFor="width">{t("width")}</Label>
                   <Input
                     id="width"
                     type="number"
@@ -289,7 +293,7 @@ export default function RequestPage() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="length">Length (ft)</Label>
+                  <Label htmlFor="length">{t("length")}</Label>
                   <Input
                     id="length"
                     type="number"
@@ -304,7 +308,7 @@ export default function RequestPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <Label htmlFor="kpi">Knots per inch</Label>
+                  <Label htmlFor="kpi">{t("kpi")}</Label>
                   <select
                     id="kpi"
                     value={knotsPerInch}
@@ -312,15 +316,15 @@ export default function RequestPage() {
                     disabled={state.isLoading}
                     className="heritage-select w-full min-h-[46px] pl-3.5 rounded-xl border-[1.5px] bg-ivory border-sand-line hover:border-indigo/40 focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/25 text-indigo text-sm font-medium transition-all"
                   >
-                    <option value={6}>6 knots/inch</option>
-                    <option value={8}>8 knots/inch (default)</option>
-                    <option value={10}>10 knots/inch</option>
-                    <option value={12}>12 knots/inch</option>
+                    <option value={6}>{t("kpiValue", { count: 6 })}</option>
+                    <option value={8}>{t("kpiValue", { count: 8 })} {t("usual")}</option>
+                    <option value={10}>{t("kpiValue", { count: 10 })}</option>
+                    <option value={12}>{t("kpiValue", { count: 12 })}</option>
                   </select>
                 </div>
 
                 <div>
-                  <Label htmlFor="colours">Max colours</Label>
+                  <Label htmlFor="colours">{t("maxColours")}</Label>
                   <select
                     id="colours"
                     value={maxColours}
@@ -328,11 +332,11 @@ export default function RequestPage() {
                     disabled={state.isLoading}
                     className="heritage-select w-full min-h-[46px] pl-3.5 rounded-xl border-[1.5px] bg-ivory border-sand-line hover:border-indigo/40 focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/25 text-indigo text-sm font-medium transition-all"
                   >
-                    <option value={3}>3 colours</option>
-                    <option value={4}>4 colours</option>
-                    <option value={5}>5 colours (default)</option>
-                    <option value={6}>6 colours</option>
-                    <option value={8}>8 colours</option>
+                    <option value={3}>{c("coloursValue", { count: 3 })}</option>
+                    <option value={4}>{c("coloursValue", { count: 4 })}</option>
+                    <option value={5}>{c("coloursValue", { count: 5 })} {t("usual")}</option>
+                    <option value={6}>{c("coloursValue", { count: 6 })}</option>
+                    <option value={8}>{c("coloursValue", { count: 8 })}</option>
                   </select>
                 </div>
               </div>
@@ -347,14 +351,14 @@ export default function RequestPage() {
                   className={`w-4 h-4 ${state.isLoading ? "animate-spin" : ""}`}
                   strokeWidth={2.2}
                 />
-                {state.isLoading ? "Regenerating..." : "Apply & Regenerate Chart"}
+                {state.isLoading ? t("regenerating") : t("regenerate")}
               </Button>
             </Card>
           </div>
 
           {state.error && (
             <ErrorBox
-              title="Something went wrong"
+              title={t("failedTitle")}
               message={state.error}
               onRetry={handleCreateOrder}
             />
@@ -373,11 +377,11 @@ export default function RequestPage() {
           <div className="animate-fade-up stagger-3">
             <Card variant="heritage" className="p-5 space-y-4">
               <h2 className="text-xl font-display font-bold text-indigo">
-                Your Offer Details
+                {t("offer")}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <Label htmlFor="budget">Budget (₹)</Label>
+                  <Label htmlFor="budget">{t("budget")}</Label>
                   <Input
                     id="budget"
                     type="number"
@@ -389,7 +393,7 @@ export default function RequestPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="deadline">Deadline (days)</Label>
+                  <Label htmlFor="deadline">{t("deadline")}</Label>
                   <Input
                     id="deadline"
                     type="number"
@@ -405,7 +409,7 @@ export default function RequestPage() {
 
           <div className="flex gap-3 animate-fade-up stagger-4">
             <Button variant="secondary" onClick={handleBack} className="flex-1">
-              Back
+              {c("back")}
             </Button>
             <Button
               variant="primary"
@@ -413,7 +417,7 @@ export default function RequestPage() {
               disabled={state.isLoading || !budget || !deadline}
               className="flex-[1.35]"
             >
-              {state.isLoading ? "Submitting..." : "Request Quote"}
+              {state.isLoading ? t("submitting") : t("submit")}
               <ArrowRight className="w-4 h-4" strokeWidth={2.4} />
             </Button>
           </div>
@@ -423,10 +427,10 @@ export default function RequestPage() {
           <div className="animate-fade-up stagger-5">
             <Card variant="sand" className="p-4 text-center space-y-1">
               <h3 className="font-display font-bold text-base text-indigo">
-                By sending a request
+                {t("noteTitle")}
               </h3>
               <p className="text-xs sm:text-sm text-indigo-muted leading-relaxed">
-                A local artisan will hear your request in Hindi and reply with a fair price and weaving timeline.
+                {t("note")}
               </p>
             </Card>
           </div>
