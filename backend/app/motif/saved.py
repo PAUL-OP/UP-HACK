@@ -64,6 +64,12 @@ def draw_sample_motif(size: int = 512) -> np.ndarray:
     return image
 
 
+def is_sample_photo(photo: bytes) -> bool:
+    """True only for our own sample photos (index entries with "sample_photo")."""
+    entry = _load_index().get(photo_hash(photo), {})
+    return "sample_photo" in entry and (SAVED_DIR / entry["file"]).exists()
+
+
 def find_saved(photo: bytes) -> SavedResult:
     entry = _load_index().get(photo_hash(photo))
     if entry:

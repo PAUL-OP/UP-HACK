@@ -45,6 +45,8 @@ export default function UploadPage() {
   const [isSample, setIsSample] = useState(false);
   const { state, dispatch } = useOrderState();
 
+  useEffect(() => router.prefetch("/design"), [router]); // so that it opens at once
+
   useEffect(() => {
     if (!uploadedFile) {
       setPreviewUrl(null);

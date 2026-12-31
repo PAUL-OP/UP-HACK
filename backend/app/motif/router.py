@@ -3,7 +3,8 @@
 Steps: check the upload -> Gemini finds the motif -> our code crops it
 -> Gemini redraws it clean and flat -> save -> respond.
 If anything in the live path fails or takes too long, we return a saved
-result with source "saved".
+result with source "saved". Our own sample photos always use their saved motif,
+so they are quick and use no Gemini quota.
 """
 
 import asyncio
@@ -98,6 +99,9 @@ async def create_motif(image: UploadFile = File(...)) -> MotifResponse:
         image, mime = check_upload(photo)
     except UploadError as error:
         raise HTTPException(status_code=400, detail=str(error))
+
+    if saved.is_sample_photo(photo):
+        return _saved_response(photo)
 
     if not settings.gemini_api_key:
         logger.warning("motif: GEMINI_API_KEY not set, using saved result")
