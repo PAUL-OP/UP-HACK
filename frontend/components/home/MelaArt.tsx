@@ -32,21 +32,112 @@ function Jali({ id, size, colour, line = 2 }: { id: string; size: number; colour
   );
 }
 
-/** Layer 1: far palace roofs against the sky. */
-export function FarPalace({ className }: { className: string }) {
-  const dome = (x: number, y: number, s: number) => (
-    <path key={`${x}`} d={`M${x} ${y - 78 * s}V${y - 60 * s}C${x + 12 * s} ${y - 48 * s} ${x + 42 * s} ${y - 40 * s} ${x + 34 * s} ${y - 8 * s}H${x + 42 * s}V${y}H${x + 32 * s}V${y + 90 * s}H${x - 32 * s}V${y}H${x - 42 * s}V${y - 8 * s}H${x - 34 * s}C${x - 42 * s} ${y - 40 * s} ${x - 12 * s} ${y - 48 * s} ${x} ${y - 60 * s}`} />
+const DUSK = { fill: "#37346f", stroke: "#6a5fa6", strokeWidth: 1.5, strokeLinejoin: "round" } as const;
+const SHADE = "#221f52"; // openings and deep arches
+const LIT = "#c99a45"; // small lit windows, dimmer than the mela lights
+
+const pointed = (x: number, half: number, top: number, ground: number) =>
+  `M${x - half} ${ground}V${top + half * 1.1}Q${x - half} ${top + half * 0.35} ${x} ${top}Q${x + half} ${top + half * 0.35} ${x + half} ${top + half * 1.1}V${ground}Z`;
+
+/** Layer 1, far away: the Taj Mahal, Agra. */
+export function TajMahal({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" className={className} viewBox="0 0 260 150" preserveAspectRatio="xMidYMax meet">
+      <g {...DUSK}>
+        {[[16, 34, 7], [244, 34, 7], [52, 50, 5.5], [208, 50, 5.5]].map(([x, top, w]) => (
+          <g key={x}>
+            <path d={`M${x - w * 0.6} ${top + 14}L${x - w} 138H${x + w}L${x + w * 0.6} ${top + 14}Z`} />
+            <path d={`M${x - w} ${top + 14}H${x + w}M${x - w} ${top + 42}H${x + w}M${x - w - 1} ${top + 72}H${x + w + 1}`} strokeWidth="3" />
+            <path d={`M${x - w * 0.8} ${top + 13}Q${x - w} ${top + 3} ${x} ${top - 3}Q${x + w} ${top + 3} ${x + w * 0.8} ${top + 13}Z`} />
+          </g>
+        ))}
+        {[92, 168].map((x) => <path key={x} d={`M${x - 9} 86V72H${x - 12}Q${x - 14} 58 ${x} 49Q${x + 14} 58 ${x + 12} 72H${x + 9}V86Z`} />)}
+        <path d="M108 78V64C97 52 102 32 130 13C158 32 163 52 152 64V78Z" />
+        <path d="M130 13V2" strokeWidth="2.5" />
+        <path d="M76 138V90L82 84H178L184 90V138Z" />
+        <path d="M108 138V72H152V138Z" />
+        <path d="M2 138H258V150H2Z" />
+      </g>
+      <g fill={SHADE}>
+        <path d={pointed(130, 15, 80, 138)} />
+        {[92, 168].map((x) => <path key={x} d={`${pointed(x, 7, 91, 110)}${pointed(x, 7, 115, 138)}`} />)}
+      </g>
+      <path d={pointed(130, 6, 112, 138)} fill={LIT} />
+    </svg>
+  );
+}
+
+/** Layer 1, far away: the Rumi Darwaza, Lucknow. */
+export function RumiDarwaza({ className }: { className: string }) {
+  const petals = Array.from({ length: 15 }, (_, i) => {
+    const angle = Math.PI * (0.02 + (i / 14) * 0.96);
+    return [r(90 - Math.cos(angle) * 58), r(82 - Math.sin(angle) * 54), r((angle * 180) / Math.PI - 90)];
+  });
+  return (
+    <svg aria-hidden="true" className={className} viewBox="0 0 180 150" preserveAspectRatio="xMidYMax meet">
+      <g {...DUSK}>
+        {[14, 166].map((x) => (
+          <g key={x}>
+            <path d={`M${x - 11} 150V74H${x + 11}V150Z`} />
+            <path d={`M${x - 13} 74H${x + 13}M${x - 12} 108H${x + 12}`} strokeWidth="3" />
+            <path d={`M${x - 9} 73Q${x - 13} 58 ${x} 50Q${x + 13} 58 ${x + 9} 73ZM${x} 50V43`} />
+          </g>
+        ))}
+        {petals.map(([x, y, turn], i) => <path key={i} d="M-4 3L-3 -9Q0 -17 3 -9L4 3Z" transform={`translate(${x} ${y}) rotate(${turn})`} />)}
+        <path d="M32 150V84A58 54 0 0 1 148 84V150Z" />
+        <path d="M78 28V16H102V28ZM76 16Q78 5 90 1Q102 5 104 16Z" />
+      </g>
+      <path d={pointed(90, 45, 40, 150)} fill={SHADE} stroke="#6a5fa6" strokeWidth="1.5" />
+      <g fill="none" stroke="#6a5fa6" strokeWidth="1.5">
+        <path d={pointed(90, 37, 52, 150)} />
+        <path d="M53 98H127M90 52V84M72 64L78 88M108 64L102 88" />
+      </g>
+      <path d="M53 104H127V150H53Z" {...DUSK} />
+      <path d={`${pointed(90, 13, 110, 150)}${pointed(64, 7, 120, 150)}${pointed(116, 7, 120, 150)}`} fill={LIT} />
+    </svg>
+  );
+}
+
+/** Layer 1, far away: the ghats of Varanasi, with temples, steps, umbrellas and a boat. */
+export function VaranasiGhats({ className }: { className: string }) {
+  const temple = (x: number, top: number, w: number) => (
+    <g key={x}>
+      <path d={`M${x - w} 96V84C${x - w} ${top + 34} ${x - w * 0.5} ${top + 14} ${x - 3} ${top}H${x + 3}C${x + w * 0.5} ${top + 14} ${x + w} ${top + 34} ${x + w} 84V96Z`} />
+      <path d={`M${x} ${top}V${top - 12}M${x} ${top - 12}L${x + 11} ${top - 8}L${x} ${top - 4}`} />
+      <path d={`M${x - w * 0.4} 88Q${x - w * 0.35} ${top + 34} ${x} ${top + 10}Q${x + w * 0.35} ${top + 34} ${x + w * 0.4} 88`} fill="none" />
+    </g>
   );
   return (
-    <svg aria-hidden="true" className={className} viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice">
-      <g fill="#2b2a63" stroke="#4a3f7d" strokeWidth="2">
-        {dome(800, 130, 1.5)}
-        {[[620, 170, 0.8], [980, 170, 0.8], [430, 190, 1], [1170, 190, 1], [210, 210, 0.75], [1390, 210, 0.75], [60, 220, 1], [1540, 220, 1]].map(([x, y, s]) => dome(x, y, s))}
-        <path d="M0 250H1600V360H0Z" />
+    <svg aria-hidden="true" className={className} viewBox="0 0 330 150" preserveAspectRatio="xMidYMax meet">
+      <g {...DUSK}>
+        {temple(106, 18, 19)}
+        {temple(140, 42, 13)}
+        {temple(238, 28, 17)}
+        {temple(74, 48, 12)}
+        <path d="M4 104V58H12V52H22V58H34V52H44V58H56V104ZM160 104V62H168V56H178V62H190V56H200V62H212V104ZM264 104V50H274V44H284V50H298V44H308V50H322V104Z" />
+        {[96, 104, 112, 120, 128].map((y, i) => <path key={y} d={`M${8 - i * 2} ${y}H${322 + i * 2}V${y + 8}H${8 - i * 2}Z`} />)}
+        <path d="M0 136H330V150H0Z" fill={SHADE} />
       </g>
-      <g fill="#F6C33D" opacity="0.75">
-        {[60, 210, 430, 620, 740, 800, 860, 980, 1170, 1390, 1540].map((x) => <path key={x} d={`M${x - 7} 238V222Q${x} 206 ${x + 7} 222V238Z`} />)}
+      <g fill="#6a5fa6">
+        {[[46, 108], [92, 120], [186, 110], [250, 121], [296, 108]].map(([x, y]) => <path key={x} d={`M${x - 13} ${y}Q${x} ${y - 14} ${x + 13} ${y}ZM${x - 0.8} ${y}H${x + 0.8}V${y + 11}H${x - 0.8}Z`} />)}
+        <path d="M128 134Q134 143 146 144H186Q200 143 206 130Q196 138 184 138H148Q136 138 128 134Z" />
       </g>
+      <g fill={LIT}>
+        {[16, 30, 44, 172, 186, 200, 278, 293, 308].map((x) => <path key={x} d={pointed(x, 3, 68, 80)} />)}
+      </g>
+    </svg>
+  );
+}
+
+/** A small clay lamp. */
+export function Diya() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 40 40">
+      <circle cx="20" cy="16" r="16" fill="#F6C33D" opacity="0.16" />
+      <path d="M20 23Q12 15 20 4Q28 15 20 23Z" fill="#ffcf5c" />
+      <path d="M20 22Q17 17 20 11Q23 17 20 22Z" fill="#fff6d5" />
+      <path d="M4 22Q20 28 36 22Q33 36 20 36Q7 36 4 22Z" fill="#B84420" />
+      <path d="M7 27Q20 33 33 27" fill="none" stroke="#F6C33D" strokeWidth="1.6" strokeDasharray="2 2.5" />
     </svg>
   );
 }

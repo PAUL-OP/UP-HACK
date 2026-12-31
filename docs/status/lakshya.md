@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 31 Dec 2026, 12:31 PM IST
+Updated: 31 Dec 2026, 12:58 PM IST
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -51,10 +51,10 @@ Updated: 31 Dec 2026, 12:31 PM IST
   - Tested in Edge at 390 px: order, reload, artisan quote, accept, passport.
 
 ## In progress
-- Design work in 4 stages. Stage 1 (home page, "The Craft Mela") is built and
-  waiting for Lakshya's OK: `frontend/components/home/`, new `app/page.tsx`,
-  `home` text in both message files. The upload page moved unchanged to
-  `/create`. Next: stage 2 (/create), 3 (loader), 4 (one look).
+- Design work. The home page (`frontend/components/home/`) is approved. Part A is
+  built and waiting for Lakshya's OK: कलाSetu sign and one shared logo
+  (`components/ui/Logo.tsx`), Taj Mahal, Rumi Darwaza, Varanasi ghats, ODOP banner.
+  Next: B (/create samples), C (inside pages), D (loader).
 - `components/voice/browser-tests/team-flow.mjs` (Shivam's) opens `/` to upload.
   It must open `/create` now.
 ## Next step

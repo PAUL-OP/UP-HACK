@@ -6,7 +6,8 @@ import { useEffect, useRef } from "react";
 
 import { LanguageButton, useText, type KeyOf } from "@/components/voice/language";
 import { cn } from "@/lib/utils";
-import { CourtyardWall, FarPalace, FloorRunner, FrameCorner, Garland, Lantern, LightString, StallArt, type Craft } from "./MelaArt";
+import { CourtyardWall, Diya, FloorRunner, FrameCorner, Garland, Lantern, LightString, RumiDarwaza, StallArt, TajMahal, VaranasiGhats, type Craft } from "./MelaArt";
+import { SIGN_BULBS, SIGN_SHAPE } from "./signShape";
 import css from "./mela.module.css";
 
 const MENU = [
@@ -87,12 +88,11 @@ function Lights({ className }: { className: string }) {
 /** Big letters with light bulbs along their edges. */
 function Sign() {
   const { t } = useText("home");
-  const letters = { x: 300, y: 112, textAnchor: "middle", textLength: 560, lengthAdjust: "spacingAndGlyphs", fontSize: 122, fontWeight: 700 } as const;
-  const name = t("appName");
+  const { t: c } = useText("common");
   return (
     <h1 className={css.sign}>
-      <span className="sr-only">{name}, </span>
-      <svg aria-hidden="true" className={cn(css.signArt, "font-body")} viewBox="0 0 600 140">
+      <span className="sr-only">{c("appName")}, </span>
+      <svg aria-hidden="true" className={css.signArt} viewBox="0 0 600 150">
         <defs>
           <radialGradient id="sign-light">
             <stop offset="0" stopColor="#F6C33D" stopOpacity="0.55" />
@@ -101,11 +101,11 @@ function Sign() {
           </radialGradient>
         </defs>
         <ellipse cx="300" cy="72" rx="330" ry="110" fill="url(#sign-light)" />
-        <text {...letters} y="118" fill="#6d2412" stroke="#6d2412" strokeWidth="12" strokeLinejoin="round">{name}</text>
-        <text {...letters} fill="#D95B32" stroke="#F6C33D" strokeWidth="9" strokeLinejoin="round" paintOrder="stroke">{name}</text>
-        <text {...letters} fill="none" stroke="#fff3c4" strokeWidth="4.6" strokeLinecap="round" strokeDasharray="0 11">{name}</text>
+        <path d={SIGN_SHAPE} transform="translate(0 6)" fill="#6d2412" stroke="#6d2412" strokeWidth="13" strokeLinejoin="round" />
+        <path d={SIGN_SHAPE} fill="#D95B32" stroke="#F6C33D" strokeWidth="11" strokeLinejoin="round" paintOrder="stroke" />
+        <path d={SIGN_BULBS} fill="none" stroke="#fff3c4" strokeWidth="5" strokeLinecap="round" />
       </svg>
-      <span lang="hi" className={cn(css.signHindi, "font-body-hindi")}>{t("hindi")}</span>
+      <span className={css.signSmall}>{t("signSmall")}</span>
     </h1>
   );
 }
@@ -120,7 +120,12 @@ export function MelaScene() {
         <div className={css.stars} />
         <div className={css.moon} />
       </div>
-      <div className={css.layer} data-depth="6"><FarPalace className={css.far} /></div>
+      <div className={css.layer} data-depth="6">
+        <RumiDarwaza className={cn(css.far, css.rumi)} />
+        <TajMahal className={cn(css.far, css.taj)} />
+        <VaranasiGhats className={cn(css.far, css.ghats)} />
+        {[css.diya1, css.diya2, css.diya3, css.diya4].map((place) => <span key={place} className={cn(css.diya, place)}><Diya /></span>)}
+      </div>
       <div className={css.layer} data-depth="10">
         <CourtyardWall className={css.wall} />
         <div className={css.floor}><FloorRunner className={css.runner} /></div>
@@ -150,6 +155,8 @@ export function MelaScene() {
           <p className={cn(css.line, "font-display")}>{t("mainLine")}</p>
           <p className={css.first}>{t("firstCraft")}</p>
         </div>
+
+        <p className={css.odop}><span lang="hi">{t("hindi")}</span> · {t("odop")}</p>
 
         <ul aria-label={t("stallsLabel")} className={css.stalls}>
           {STALLS.map(({ craft, place }) => {

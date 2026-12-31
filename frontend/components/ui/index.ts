@@ -1,6 +1,8 @@
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 
+export { Logo } from "./Logo";
+
 export { Card } from "./Card";
 export type { CardProps } from "./Card";
 

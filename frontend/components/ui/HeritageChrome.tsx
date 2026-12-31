@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, Check, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "./Logo";
 import { SampleBadge } from "./SampleBadge";
 import { LanguageButton, useText } from "@/components/voice/language";
 
@@ -232,16 +233,7 @@ export function HeritageHeader({
           href="/"
           className="group inline-flex flex-col items-center leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg px-1 sm:px-2 py-1"
         >
-          <span className="relative font-display font-bold text-lg min-[360px]:text-xl tracking-[0.06em] text-indigo">
-            KALA
-            <span className="text-terracotta italic font-semibold tracking-normal">
-              Setu
-            </span>
-            <span
-              aria-hidden="true"
-              className="absolute -top-0.5 right-0 w-1.5 h-1.5 rounded-full bg-rani transition-transform duration-300 group-hover:scale-125"
-            />
-          </span>
+          <Logo className="text-xl min-[360px]:text-2xl" />
           <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-indigo-muted mt-0.5 whitespace-nowrap hidden sm:inline">
             {c("tagline")}
           </span>
@@ -360,6 +352,7 @@ export function HeritageFooter() {
   return (
     <footer className="mt-auto border-t border-sand-border/80 bg-ivory/60">
       <div className="max-w-md mx-auto px-4 py-5 flex flex-col items-center gap-2 text-center">
+        <Logo />
         <div className="flex items-center gap-2 text-xs font-semibold text-indigo-muted">
           <LotusGlyph className="w-3.5 h-3.5" color="#D95B32" />
           <span>{c("footerNote")}</span>

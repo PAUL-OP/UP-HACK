@@ -25,21 +25,30 @@
 }
 .moon {
   position: absolute;
-  top: 148px;
-  right: 13%;
-  width: 46px;
-  height: 46px;
+  top: 152px;
+  right: 9%;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: #fef4d3;
-  box-shadow: 0 0 50px 12px rgb(254 244 211 / 0.35), inset -9px -5px 0 #f0dca0;
+  box-shadow: 0 0 30px 6px rgb(254 244 211 / 0.3), inset -5px -3px 0 #f0dca0;
 }
-.far { position: absolute; left: -3%; width: 106%; bottom: 47%; height: 220px; }
-.wall { position: absolute; left: -3%; width: 106%; bottom: 25%; height: 460px; }
+/* Three places of Uttar Pradesh, quiet and far away. On phones they stand in the gap under the sign. */
+.far { position: absolute; top: 180px; height: 82px; }
+.rumi { left: 6%; width: 24%; }
+.taj { left: 28%; width: 36%; }
+.ghats { left: 60%; width: 40%; }
+.wall { position: absolute; left: -3%; width: 106%; top: 262px; height: 460px; }
+
+.diya { position: absolute; width: 18px; animation: bob 5s ease-in-out infinite alternate; }
+.diya1 { left: 8%; top: 168px; }
+.diya2 { left: 27%; top: 186px; animation-delay: -2s; }
+.diya3 { left: 63%; top: 180px; animation-delay: -3.4s; }
+.diya4 { display: none; }
 
 .floor {
   position: absolute;
-  inset: auto -3% 0;
-  height: 25.5%;
+  inset: 720px -3% 0;
   background:
     radial-gradient(60% 90% at 50% 0, rgb(246 195 61 / 0.5), transparent),
     repeating-linear-gradient(90deg, rgb(20 22 58 / 0.16) 0 2px, transparent 2px 90px),
@@ -49,7 +58,7 @@
 
 .lights { position: absolute; left: -3%; width: 106%; height: 90px; transform-origin: 50% 0; animation: sway 7s ease-in-out infinite alternate; }
 .lights svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lightsLow { top: 200px; }
+.lightsLow { top: 330px; }
 .lightsHigh { top: 40px; animation-duration: 9s; animation-direction: alternate-reverse; }
 .glowA { animation: twinkle 2.6s ease-in-out infinite; }
 .glowB { animation: twinkle 3.4s ease-in-out -1.7s infinite; }
@@ -82,20 +91,15 @@
 .sign { width: 100%; max-width: 420px; text-align: center; }
 .signArt { display: block; width: 100%; overflow: visible; }
 .signGlow { animation: twinkle 3.1s ease-in-out infinite; }
-.signHindi {
-  display: block;
-  margin-top: -4px;
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: #ffd9e8;
-  text-shadow: 0 0 6px #d83f7d, 0 0 18px #d83f7d, 0 0 34px #d83f7d;
-}
+.signSmall { display: block; font-size: 15px; font-weight: 700; line-height: 1.4; letter-spacing: 0.02em; color: #ffd9e8; text-shadow: 0 0 8px #d83f7d, 0 0 18px #d83f7d; }
 
 /* a cloth banner, so the words are easy to read */
-.words { text-align: center; margin: 8px 0 16px; padding: 9px 18px 10px; max-width: 34rem; text-wrap: balance; background: #14163a; border: solid #f6c33d; border-width: 2px 0; box-shadow: 0 8px 18px rgb(13 15 44 / 0.45); }
+.words { text-align: center; margin: 86px 0 0; padding: 7px 18px 8px; max-width: 34rem; text-wrap: balance; background: #14163a; border: solid #f6c33d; border-width: 2px 0; box-shadow: 0 8px 18px rgb(13 15 44 / 0.45); }
 .line { font-size: 21px; font-weight: 700; line-height: 1.25; }
 .first { margin-top: 4px; font-size: 14px; line-height: 1.45; }
+
+/* a small pennant with notched ends */
+.odop { margin: 0 0 9px; padding: 5px 24px 6px; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: center; color: #fffdf9; background: #9c2355; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); }
 
 .stalls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px 8px; width: 100%; }
 .stall { position: relative; display: flex; flex-direction: column; text-align: center; }
@@ -107,7 +111,7 @@
 .plate {
   display: block;
   position: relative;
-  margin: -14px 1px 0;
+  margin: -22px 1px 0;
   padding: 4px 2px 6px;
   border-radius: 7px;
   background: #14163a;
@@ -127,7 +131,7 @@
   position: relative;
   width: 100%;
   max-width: 380px;
-  margin-top: 18px;
+  margin-top: 13px;
   padding: 10px;
   border-radius: 12px;
   background: repeating-linear-gradient(2deg, transparent 0 9px, rgb(20 10 5 / 0.18) 9px 10px), linear-gradient(#85492a, #5f3218);
@@ -165,24 +169,34 @@
 /* Laptop: stalls stand on both sides of the signboard */
 @media (min-width: 1080px) {
   .scene { --corner: min(27vw, 400px); min-height: max(100svh, 700px); }
-  .far { bottom: 57%; height: 300px; }
-  .wall { bottom: max(15%, calc(100% - 660px)); }
-  .moon { top: 40px; right: 25.5%; width: 62px; height: 62px; }
+  .far { top: auto; bottom: calc(17% + 356px); height: 128px; }
+  .rumi { left: 8%; width: 9.5%; }
+  .taj { left: auto; right: 67.5%; width: 13.5%; }
+  .ghats { left: 67.5%; width: 23%; height: 134px; }
+  .wall { left: -16%; width: 132%; top: auto; bottom: 17%; transform: scale(0.8); transform-origin: 50% 100%; }
+  .floor { top: 74.5%; }
+  .moon { top: 48px; right: 22.5%; width: 52px; height: 52px; }
+  .diya { width: 26px; }
+  .diya1 { left: 10%; top: auto; bottom: calc(17% + 500px); }
+  .diya2 { left: 18.5%; top: auto; bottom: calc(17% + 470px); }
+  .diya3 { left: 68.5%; top: auto; bottom: calc(17% + 470px); }
+  .diya4 { display: block; left: 87%; bottom: calc(17% + 486px); animation-delay: -1s; }
   .lightsHigh { top: 26px; height: 100px; }
-  .lightsLow { top: 214px; height: 100px; }
+  .lightsLow { top: auto; bottom: calc(17% + 262px); height: 100px; }
   .garland { top: min(17vw, 260px); left: 40px; width: 20px; }
   .lantern { width: 62px; }
-  .lantern1 { left: 19%; top: -34px; }
-  .lantern2 { right: 19%; top: -34px; }
+  .lantern1 { left: 15%; top: -46px; }
+  .lantern2 { right: 15%; top: -46px; }
 
   .top { position: absolute; z-index: 2; top: 8px; right: 112px; padding: 0; }
   .stage { position: relative; max-width: 1560px; padding: 14px 54px 26px; }
-  .sign { max-width: 560px; }
-  .signHindi { font-size: 36px; margin-top: -10px; line-height: 1.25; }
-  .words { margin: 6px 0 0; padding: 7px 26px 8px; max-width: none; }
+  .sign { max-width: min(41vw, 660px); }
+  .signSmall { font-size: 17px; margin-top: -4px; }
+  .words { margin: 8px 0 0; padding: 6px 26px 7px; max-width: none; }
   .line { font-size: 23px; }
   .runner { left: 24%; width: 52%; }
-  .board { max-width: 340px; margin-top: 14px; }
+  .odop { margin: 0; font-size: 14px; }
+  .board { max-width: 340px; margin-top: 10px; }
   .board::before, .board::after { height: 120px; }
   .board a { min-height: 45px; }
 
@@ -198,11 +212,11 @@
   .plate { font-size: 16px; }
   .place { font-size: 14px; }
   .tag { font-size: 12px; }
-  .sign { max-width: 680px; }
 }
 
 @keyframes sway { from { transform: rotate(-0.5deg) translateY(-2px); } to { transform: rotate(0.5deg) translateY(3px); } }
 @keyframes swing { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+@keyframes bob { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @keyframes flicker { 0%, 100% { opacity: 0.95; } 18% { opacity: 0.72; } 24% { opacity: 0.9; } 52% { opacity: 1; } 61% { opacity: 0.68; } 72% { opacity: 0.93; } }
 

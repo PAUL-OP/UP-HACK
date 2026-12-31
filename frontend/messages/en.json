@@ -1,6 +1,5 @@
 {
   "artisan": {
-    "appName": "KALASetu",
     "sampleNotice": "Sample: these are not real orders",
     "sampleTranscript": "Sample: fifteen thousand rupees, twenty days",
     "listTitle": "Orders",
@@ -245,7 +244,8 @@
     "englishShort": "EN",
     "english": "English",
     "hindi": "हिन्दी",
-    "myOrders": "My orders"
+    "myOrders": "My orders",
+    "appName": "कलाSetu"
   },
   "upload": {
     "studio": "Indian Carpet Craft Studio",
@@ -511,8 +511,7 @@
     "note": "The list is kept only in this browser. Another phone will not show it."
   },
   "home": {
-    "appName": "KALASetu",
-    "hindi": "कला सेतु",
+    "hindi": "उत्तर प्रदेश",
     "sceneLabel": "The Craft Mela",
     "mainLine": "Your inspiration, made by UP's artisans.",
     "firstCraft": "Carpets are the first craft you can order. More are coming.",
@@ -558,6 +557,8 @@
     "wool": "Buy wool together",
     "woolText": "See how much wool all accepted orders need, and what buying as a group could save. Prices are samples for now.",
     "schemes": "Schemes and melas",
-    "schemesText": "Government schemes and craft fairs, with links to the official websites."
+    "schemesText": "Government schemes and craft fairs, with links to the official websites.",
+    "signSmall": "KALASetu · Uttar Pradesh",
+    "odop": "One District, One Product"
   }
 }

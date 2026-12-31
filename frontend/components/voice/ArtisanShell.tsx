@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
-import { LotusGlyph } from "../ui/HeritageChrome";
+import { HeritageFooter, LotusGlyph } from "../ui/HeritageChrome";
+import { Logo } from "../ui/Logo";
 import { USE_MOCKS } from "./artisanApi";
 import { LanguageButton, useLanguage } from "./language";
 import { Loading } from "./ScreenParts";
@@ -24,7 +25,7 @@ export function ArtisanShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-1 px-3 py-2 sm:px-4">
           <Link href="/artisan" className="flex min-h-11 items-center gap-1.5">
             <LotusGlyph className="hidden size-6 min-[360px]:block" />
-            <span className="font-display text-xl font-bold text-[var(--color-terracotta-dark)]">{t("appName")}</span>
+            <Logo />
           </Link>
           <div className="flex items-center gap-1">
             <LanguageButton />
@@ -49,6 +50,7 @@ export function ArtisanShell({ children }: { children: ReactNode }) {
           <Suspense fallback={<Loading />}>{children}</Suspense>
         </main>
       </div>
+      <HeritageFooter />
     </div>
   );
 }
