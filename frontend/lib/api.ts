@@ -18,6 +18,8 @@ export type Chart = {
   chart_id: string;
   preview_url: string;
   chart_url: string;
+  width_ft?: number; // not in the sample data
+  length_ft?: number;
   grid_width: number;
   grid_height: number;
   total_knots: number;

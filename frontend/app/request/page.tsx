@@ -283,8 +283,8 @@ export default function RequestPage() {
             </Card>
           </div>
 
-          {/* Customization Controls */}
-          <div className="animate-fade-up stagger-2">
+          {/* Customization Controls. Not for "order again": there is no motif to draw from. */}
+          <div hidden={!state.motif} className="animate-fade-up stagger-2">
             <Card className="p-5 space-y-4">
               <h2 className="text-xl font-display font-bold text-indigo flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-peacock" strokeWidth={2.3} />

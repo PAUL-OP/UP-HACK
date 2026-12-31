@@ -174,6 +174,19 @@ export default function PassportPage() {
   const totalWoolKg =
     order.chart?.colours.reduce((sum, c) => sum + c.wool_kg, 0) || 0;
 
+  // A new order for the same carpet. This order stays as it is.
+  const handleOrderAgain = () => {
+    if (!order.chart) return;
+    const { width_ft, length_ft, grid_width } = order.chart;
+    dispatch({ type: "reset" });
+    dispatch({ type: "setChart", payload: order.chart });
+    if (width_ft && length_ft) {
+      dispatch({ type: "setDesignDimensions", payload: { width_ft, length_ft } });
+      dispatch({ type: "setKnotsPerInch", payload: Math.round(grid_width / width_ft / 12) });
+    }
+    router.push("/request");
+  };
+
   const handleDownload = () => {
     if (!qrCodeDataURL || !order) return;
 
@@ -478,6 +491,11 @@ export default function PassportPage() {
               <Share2 className="w-4 h-4" strokeWidth={2.2} />
               {t("share")}
             </Button>
+            {order.status === "accepted" && order.chart && (
+              <Button variant="secondary" onClick={handleOrderAgain} className="w-full mt-3">
+                {t("orderAgain")}
+              </Button>
+            )}
           </div>
 
           <FolkDivider activeColor="marigold" className="my-1" />
