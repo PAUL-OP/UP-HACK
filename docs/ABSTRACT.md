@@ -105,7 +105,7 @@ sees a password.
 
 | Part | State |
 |---|---|
-| Motif from a photo | Built. Tried on five photos with the real Gemini service. The sample photos use motifs prepared earlier, and the app says so |
+| Motif from a photo | Built. Tried on several photos with the real Gemini service. The sample photos use motifs prepared earlier, and the app says so |
 | Carpet, knot chart, wool per colour | Built and tested. The wool weight is an estimate |
 | Customer screens, orders, QR page | Built. Whole orders were followed from photo to QR page |
 | Artisan screens and Hindi voice | Built. Tested in a desktop browser at phone size |
@@ -119,8 +119,9 @@ sees a password.
 **What we checked.** About 1,500 automatic tests cover the motif, chart, orders,
 voice and marketplace code, and more tests use the screens in a real browser. The
 marketplace tests ran on our own computer with a real Postgres database and our
-access rules, but with stand-ins for Supabase's login and photo storage. On the
-public website we opened the marketplace pages, but did not place an order there.
+access rules, but with stand-ins for Supabase's login and photo storage. On the live
+site, with the real Supabase login and storage, we completed one demo order, from the
+request to a review and the QR page. The price there was typed, not spoken.
 With the real Sarvam service, computer-made Hindi speech went from the microphone
 step to a saved quote. One team member also spoke seven test sentences, and all
 seven gave the expected result. This shows that the parts work. One speaker is far

@@ -138,7 +138,7 @@ Open http://localhost:3000.
 
 | What | Folder | Command | Tests |
 |---|---|---|---|
-| Backend | `backend/` | `python -m pytest` | 1,497 |
+| Backend | `backend/` | `python -m pytest` | 1,500 |
 | Reading spoken prices and days | `frontend/` | `node --test components/voice/quote.test.mjs` | 20 |
 | Karigar pages in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs` | 42 |
 | Marketplace in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs --market` | 14 |
@@ -164,7 +164,7 @@ The tests do not call live Gemini, Sarvam or Supabase.
 
 **Photos:** three Taj Mahal photos from Wikimedia Commons, all public domain. Links are in [the photo credits](backend/app/motif/saved/samples/CREDITS.md).
 
-**AI coding tools:** Claude Code
+**AI coding tools:** Claude Code, Antigravity
 
 </details>
 

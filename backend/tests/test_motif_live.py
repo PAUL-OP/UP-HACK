@@ -219,7 +219,7 @@ def test_sample_photos_never_call_gemini(monkeypatch, entry):
 
 def test_tested_photos_that_are_not_samples_still_go_to_gemini_first(monkeypatch):
     photo = make_photo()
-    index = {saved.photo_hash(photo): {"motif_name": "old", "confidence": 0.9, "file": "red_medallion.png"}}
+    index = {saved.photo_hash(photo): {"motif_name": "old", "confidence": 0.9, "file": "sample_taj_geometry.png"}}
     monkeypatch.setattr(saved, "_load_index", lambda: index)
     calls = []
     fake_gemini(monkeypatch, GOOD_JSON, calls)

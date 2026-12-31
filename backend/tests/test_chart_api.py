@@ -16,7 +16,7 @@ from app.schemas import ChartResponse
 
 client = TestClient(app)
 OUTPUT = Path(__file__).parent / "output"
-MEDALLION = Path(motif_storage.__file__).parent / "saved" / "red_medallion.png"
+SAMPLE = Path(motif_storage.__file__).parent / "saved" / "sample_taj_pietra_dura.png"
 
 CONTRACT_FIELDS = {
     "chart_id", "preview_url", "chart_url", "width_ft", "length_ft",
@@ -37,9 +37,9 @@ def temp_folders(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def design_id(temp_folders):
-    """Pranjal's saved red medallion, stored the way POST /api/motif does it."""
+    """Our public-domain Taj Mahal sample motif, stored the way POST /api/motif does it."""
     new_id = motif_storage.new_design_id()
-    motif_storage.save_motif(new_id, cv2.imread(str(MEDALLION)))
+    motif_storage.save_motif(new_id, cv2.imread(str(SAMPLE)))
     return new_id
 
 
@@ -92,9 +92,9 @@ def test_both_image_addresses_open(reply):
 
     OUTPUT.mkdir(exist_ok=True)
     for url, name in ((reply["preview_url"], "preview"), (reply["chart_url"], "chart")):
-        (OUTPUT / f"red_medallion_{name}.png").write_bytes(client.get(url).content)
+        (OUTPUT / f"taj_pietra_dura_{name}.png").write_bytes(client.get(url).content)
     text = json.dumps(reply, indent=2)
-    (OUTPUT / "red_medallion_reply.json").write_text(text, encoding="utf-8")
+    (OUTPUT / "taj_pietra_dura_reply.json").write_text(text, encoding="utf-8")
 
 
 def test_load_chart_returns_the_same_chart(reply):

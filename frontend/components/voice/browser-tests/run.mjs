@@ -226,7 +226,7 @@ await Promise.all([
 
 // Orders need a real chart. This one is made from a motif in the repo.
 const photo = new FormData();
-photo.append("image", new Blob([readFileSync(join(backend, "app/motif/saved/red_medallion.png"))]), "motif.png");
+photo.append("image", new Blob([readFileSync(join(backend, "app/motif/saved/sample_taj_pietra_dura.png"))]), "motif.png");
 const api = (path, init) => fetch(`http://localhost:${PORT.backend}/api/${path}`, { method: "POST", ...init }).then((r) => r.json());
 const asJson = (body) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const { design_id } = await api("motif", { body: photo });
@@ -246,7 +246,7 @@ if (process.argv.includes("--serve")) {
 
 const file = live ? "live.browser.mjs" : market ? "market.browser.mjs" : "artisan.browser.mjs";
 cpSync(join(here, file), join(app, file)); // next to its packages
-const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit", env: { ...process.env, CHART_ID: chart_id, PHOTO: join(backend, "app/motif/saved/red_medallion.png") } });
+const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit", env: { ...process.env, CHART_ID: chart_id, PHOTO: join(backend, "app/motif/saved/sample_taj_pietra_dura.png") } });
 tests.on("exit", async (code) => {
   await stop();
   process.exit(code ?? 1);

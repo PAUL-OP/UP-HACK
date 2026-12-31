@@ -298,14 +298,44 @@ SAVED = Path(__file__).parents[1] / "app" / "motif" / "saved"
 @pytest.mark.parametrize(
     "file, expected",
     [
-        ("floral_arch.png", {"Cream", "Brown", "Red"}),
-        ("horn_and_drums.png", {"Yellow", "Orange", "Brown"}),
-        ("red_medallion.png", {"Maroon", "Pink", "Off-white", "Mauve", "Black"}),
-        ("star_medallion.png", {"Black", "Grey", "Mauve", "Maroon"}),
+        ("sample_taj_pietra_dura.png", {"Grey", "Black", "Brown"}),
+        ("sample_taj_jali.png", {"Black", "Beige", "Brown", "Cream"}),
+        ("sample_taj_geometry.png", {"Red", "Brown", "Beige"}),
     ],
 )
 def test_names_on_saved_motifs(file, expected):
     carpet = make_layout(cv2.imread(str(SAVED / file)), 5, 7, 8)
     grid, colours = make_knots(carpet)
     assert_valid(carpet, grid, colours)  # also checks that no name repeats
+    assert expected <= {c["name"] for c in colours}
+
+
+def draw_rings(hex_codes):
+    """A round pattern drawn in code: one ring per colour, soft edges, a little noise."""
+    bgr = [[int(code[i : i + 2], 16) for i in (5, 3, 1)] for code in hex_codes]
+    image = np.full((270, 240, 3), bgr[0], np.uint8)
+    for number, colour in enumerate(bgr[1:]):
+        cv2.circle(image, (120, 135), 105 - number * 95 // (len(bgr) - 1), colour, -1)
+    image = cv2.GaussianBlur(image, (0, 0), 0.7).astype(np.float32)
+    image += np.random.default_rng(3).normal(0, 3, image.shape)
+    return np.clip(image, 0, 255).astype(np.uint8)
+
+
+@pytest.mark.parametrize(
+    "hex_codes, expected",
+    [
+        (["#E9DCC7", "#795F36", "#B65C57", "#973930", "#5C441E"], {"Cream", "Brown", "Red"}),
+        (["#F6CB43", "#DA7F25", "#E1BF73", "#A67D4A", "#CE5622", "#4E1B0A"],
+         {"Yellow", "Orange", "Brown"}),
+        (["#8D070A", "#D2B1AB", "#F1E1DA", "#5E4449", "#24121D"],
+         {"Maroon", "Pink", "Off-white", "Mauve", "Black"}),
+        (["#1C0F12", "#A6999C", "#543C42", "#D4CCCE", "#642435"],
+         {"Black", "Grey", "Mauve", "Maroon"}),
+    ],
+    ids=["cream", "yellow", "maroon", "black"],
+)
+def test_names_on_drawn_patterns(hex_codes, expected):
+    carpet = make_layout(draw_rings(hex_codes), 5, 7, 8)
+    grid, colours = make_knots(carpet)
+    assert_valid(carpet, grid, colours)
     assert expected <= {c["name"] for c in colours}
