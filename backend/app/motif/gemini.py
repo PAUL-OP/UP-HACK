@@ -160,10 +160,16 @@ def _find_with_model(model: str, photo: bytes, mime: str, timeout: float) -> Fou
     return found
 
 
+def _is_retryable_server_error(detail: str) -> bool:
+    return "InternalServerError" in detail or "ServiceUnavailable" in detail
+
+
 def find_motif(photo: bytes, mime: str, timeout: float | None = None) -> FoundMotif:
     """Race VISION_MODEL and FAST_VISION_MODEL together; return the first valid reply.
 
     Stops waiting after `timeout` seconds (default FIND_TIMEOUT_S = 20s) in total.
+    If a model fails quickly with a transient 500/503 error and time remains,
+    retries that model once after a short 0.5s pause.
     """
     limit = FIND_TIMEOUT_S if timeout is None else timeout
     small_photo, small_mime = resize_for_gemini(photo, mime, GEMINI_MAX_SIDE)
@@ -174,6 +180,7 @@ def find_motif(photo: bytes, mime: str, timeout: float | None = None) -> FoundMo
 
     deadline = time.monotonic() + limit
     errors: list[str] = []
+    retried: set[str] = set()
 
     executor = ThreadPoolExecutor(max_workers=len(models))
     try:
@@ -197,11 +204,26 @@ def find_motif(photo: bytes, mime: str, timeout: float | None = None) -> FoundMo
                 try:
                     return future.result()
                 except MotifAIError as error:
-                    errors.append(str(error))
+                    detail = str(error)
+                    errors.append(detail)
+                    left = deadline - time.monotonic()
+                    if (
+                        model not in retried
+                        and _is_retryable_server_error(detail)
+                        and left > 3.0
+                    ):
+                        retried.add(model)
+                        logger.info("motif: retrying model=%s once (%.1fs left)", model, left)
+                        time.sleep(0.5)
+                        retry_left = max(1.0, deadline - time.monotonic())
+                        pending[
+                            executor.submit(
+                                _find_with_model, model, small_photo, small_mime, retry_left
+                            )
+                        ] = model
                 except Exception as error:
                     errors.append(f"{model}: {type(error).__name__}")
-            # Keep polling remaining pending futures if any failed.
-            if not still_pending:
+            if not pending and not still_pending:
                 break
     finally:
         # Do not block waiting on a slow losing model.

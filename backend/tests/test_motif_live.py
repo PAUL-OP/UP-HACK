@@ -297,3 +297,28 @@ def test_tested_photos_that_are_not_samples_still_go_to_gemini_first(monkeypatch
     fake_gemini(monkeypatch, GOOD_JSON, calls)
     assert post_photo(photo).json()["source"] == "live"
     assert calls
+
+
+def test_find_motif_retries_once_on_transient_503(monkeypatch):
+    class InternalServerError(Exception):
+        pass
+
+    attempts = {gemini.FAST_VISION_MODEL: 0}
+    lock = threading.Lock()
+
+    def flaky(**body):
+        model = body["model"]
+        if model == gemini.VISION_MODEL:
+            time.sleep(2.0)
+            return SimpleNamespace(output_text=GOOD_JSON)
+        with lock:
+            attempts[model] += 1
+            count = attempts[model]
+        if count == 1:
+            raise InternalServerError("503 temporary")
+        return SimpleNamespace(output_text=GOOD_JSON)
+
+    monkeypatch.setattr(gemini, "_create_interaction", flaky)
+    found = gemini.find_motif(b"x", "image/jpeg", timeout=10)
+    assert found.motif_name == "lotus rosette"
+    assert attempts[gemini.FAST_VISION_MODEL] == 2
