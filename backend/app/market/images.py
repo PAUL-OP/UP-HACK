@@ -1,10 +1,12 @@
 """Check a picture and make a clean, small JPEG of it."""
 
 import cv2
+import numpy as np
 
 from app.motif.validate import MAX_PIXELS, UploadError, check_upload
 
 MAX_SIDE = 1280
+CARD_SIDE = 560  # wide enough for one card on a sharp phone screen
 
 
 def _pixels(data: bytes) -> int:
@@ -36,3 +38,14 @@ def clean_picture(data: bytes) -> bytes | None:
     except (UploadError, cv2.error):
         return None
     return jpeg.tobytes() if ok else None
+
+
+def card_picture(jpeg: bytes) -> bytes | None:
+    """A small WebP of one of our own pictures, for lists. None if it cannot be read."""
+    picture = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
+    if picture is None:
+        return None
+    scale = min(1, CARD_SIDE / max(picture.shape[:2]))
+    size = (max(1, round(picture.shape[1] * scale)), max(1, round(picture.shape[0] * scale)))
+    ok, small = cv2.imencode(".webp", cv2.resize(picture, size, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 78])
+    return small.tobytes() if ok else None

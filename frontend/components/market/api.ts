@@ -109,8 +109,9 @@ export async function uploadPicture(photo: string, productId?: string): Promise<
   return (await (await send("/images", { method: "POST", body: form }, 60_000)).json()).id;
 }
 
-export const pictureUrl = (id: string) => `${API_URL}/api/market/images/${id}`;
-export const loadPicture = async (id: string) => (await send(`/images/${id}`, {}, 20_000)).blob();
+const pictureSize = (small: boolean) => (small ? "?size=card" : "");
+export const pictureUrl = (id: string, small = false) => `${API_URL}/api/market/images/${id}${pictureSize(small)}`;
+export const loadPicture = async (id: string, small = false) => (await send(`/images/${id}${pictureSize(small)}`, {}, 20_000)).blob();
 
 /** "?a=1&b=2" without the empty ones. */
 export function queryText(values: Record<string, string | number | boolean | null | undefined>): string {

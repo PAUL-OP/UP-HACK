@@ -293,12 +293,15 @@ def test_pictures_are_checked_and_private_until_published(stack, artisan, custom
     image = artisan.picture(product_id=product["id"]).json()["id"]
     path = f"{M}/images/{image}"
     refused(client.get(path), 404, "not_found")
+    refused(client.get(path, params={"size": "card"}), 404, "not_found")  # the small one is as private
     refused(customer("GET", f"/images/{image}"), 404, "not_found")
     assert artisan("GET", f"/images/{image}").content.startswith(b"\xff\xd8\xff")
     raw = f"{stack['url']}/storage/v1/object/market-images/{artisan.id}/{image}.jpg"
     assert httpx.get(raw, headers={"Authorization": f"Bearer {customer.token}"}).status_code == 400
     artisan.ok("PUT", f"/my/products/{product['id']}", PRODUCT, params={"seen": product["updated_at"]})
     assert client.get(path).headers["content-type"] == "image/jpeg"
+    card = client.get(path, params={"size": "card"})
+    assert card.headers["content-type"] == "image/webp" and "private" in card.headers["cache-control"]
     # writing into somebody else's folder, and over an existing picture
     for owner in (customer, artisan):
         assert httpx.post(raw, content=b"\xff\xd8\xffx", headers={"Authorization": f"Bearer {owner.token}", "Content-Type": "image/jpeg"}).status_code == 400
@@ -319,6 +322,15 @@ def test_hidden_data_in_a_photo_does_not_survive():
     secret = b"GPS 26.4N 82.5E"
     tagged = jpeg[:2] + b"\xff\xe1" + (len(secret) + 2).to_bytes(2, "big") + secret + jpeg[2:]
     assert clean_picture(tagged) and secret not in clean_picture(tagged)
+
+
+def test_the_small_picture_keeps_its_shape():
+    from app.market.images import card_picture
+    wide = cv2.imencode(".jpg", np.zeros((500, 1000, 3), np.uint8))[1].tobytes()
+    tiny = cv2.imencode(".jpg", np.zeros((40, 30, 3), np.uint8))[1].tobytes()
+    shape = lambda data: cv2.imdecode(np.frombuffer(card_picture(data), np.uint8), 1).shape[:2]  # noqa: E731
+    assert shape(wide) == (280, 560) and shape(tiny) == (40, 30)  # smaller ones are not blown up
+    assert card_picture(b"no picture") is None
 
 
 # ---------- Orders ----------
