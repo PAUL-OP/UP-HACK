@@ -67,7 +67,14 @@ Updated: 31 Dec 2026, 01:58 PM IST
 - Root README with pictures in `assets/readme/`. `docs/ABSTRACT.md` and the PDF describe
   today's app. Old patches, `frontend/specs` and `frontend/test-flow.js` are deleted.
 
+- Branch `lakshya/crop-box`: "Adjust crop" on the design page (`components/design/`).
+  The customer moves a frame on their own photo, and the same photo is sent again with
+  `box`. Tested in Edge with a fake API reply: mouse, touch at 390 px, arrow keys, tall,
+  wide and turned (EXIF) photos. Frame maths: `components/design/crop-box.test.mjs`.
+
 ## In progress
+- "Adjust crop" needs Pranjal's change to `POST /api/motif`. An older backend ignores
+  `box`. Not tested with the real one, or on a real phone.
 - Not tested by me: live Gemini and Sarvam (no keys on this computer, so
   `team-flow.mjs` and `run.mjs --live` were not run) and a real phone. Pranjal
   tested the live site with the real Supabase: see `pranjal.md`.
