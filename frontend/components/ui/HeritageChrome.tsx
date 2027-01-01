@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Check, ClipboardList, Store } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowLeft, Check } from "lucide-react";
+import { currentTab } from "@/components/pwa/BottomNav";
+import { InstallButton } from "@/components/pwa/Install";
 import { MARKET_ON } from "@/lib/market-on";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
@@ -168,6 +171,33 @@ export function ArchEdge() {
 export const HEADER_LINK =
   "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-ivory hover:bg-ivory/12 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold";
 
+const SITE_LINKS = [
+  ...(MARKET_ON ? [{ href: "/market", text: "explore" } as const] : []),
+  { href: "/create", text: "design" },
+  { href: "/orders", text: "orders" },
+  ...(MARKET_ON ? [{ href: "/account", text: "account" } as const] : []),
+] as const;
+
+/** The links of the website on a laptop. Smaller screens have the same ones in the bar at the bottom. */
+function SiteLinks() {
+  const { t } = useText("nav");
+  const here = currentTab(usePathname() ?? "/");
+  return (
+    <nav aria-label={t("main")} className="hidden lg:block">
+      <ul className="flex items-center gap-1">
+        {SITE_LINKS.map(({ href, text }) => (
+          <li key={href}>
+            <Link href={href} aria-current={here === href ? "page" : undefined}
+              className={cn(HEADER_LINK, "px-3.5 text-[15px]", here === href && "bg-ivory/12 text-marigold")}>
+              {t(text)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** Thin indigo header with the logo. */
 export function HeritageHeader({
   onBack,
@@ -180,7 +210,7 @@ export function HeritageHeader({
 
   return (
     <header className="sticky top-0 z-30 bg-indigo">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1 px-2 sm:px-6 lg:px-0">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1 px-2 sm:px-6 lg:h-16">
         <div className="flex items-center gap-1 sm:gap-2">
           {onBack && (
             <button type="button" onClick={onBack} aria-label={backLabel ?? c("back")} className={HEADER_LINK}>
@@ -193,23 +223,9 @@ export function HeritageHeader({
           </Link>
         </div>
 
+        <SiteLinks />
+
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          {/* No room on a phone: there it is in the footer. */}
-          {MARKET_ON && (
-            <Link href="/market" className={cn(HEADER_LINK, "hidden md:inline-flex")}>
-              <Store className="w-5 h-5" strokeWidth={2.1} />
-              {c("market")}
-            </Link>
-          )}
-          <Link
-            href="/orders"
-            aria-label={c("myOrders")}
-            title={c("myOrders")}
-            className={cn(HEADER_LINK, "hidden min-[350px]:inline-flex")}
-          >
-            <ClipboardList className="w-5 h-5" strokeWidth={2.1} />
-            <span className="hidden sm:inline">{c("myOrders")}</span>
-          </Link>
           <LanguageButton />
           {rightSlot ?? ((showSampleBadge && isMock) ? <SampleBadge /> : (
             <Link href="/artisan" className={cn(HEADER_LINK, "px-1.5 text-xs sm:px-2 sm:text-sm")}>
@@ -240,7 +256,7 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
   return (
     <nav
       aria-label={c("journey")}
-      className="w-full max-w-md lg:max-w-2xl mx-auto px-4 pt-6 pb-1"
+      className="w-full max-w-md md:max-w-2xl mx-auto px-4 pt-6 pb-1"
     >
       <ol className="flex items-center justify-between gap-1">
         {JOURNEY_STEPS.map((step, idx) => {
@@ -309,7 +325,7 @@ export function JourneyStepper({ current }: { current: JourneyStep }) {
 export function HeritageFooter() {
   const { t: c } = useText("common");
   return (
-    <footer className="mt-auto border-t border-sand-border/80 bg-ivory/60">
+    <footer className="site-footer mt-auto border-t border-sand-border/80 bg-ivory/60">
       <div className="max-w-md mx-auto px-4 py-5 flex flex-col items-center gap-2 text-center">
         <Logo />
         <div className="flex items-center gap-2 text-xs font-semibold text-indigo-muted">
@@ -350,6 +366,7 @@ export function HeritageFooter() {
             </Link>
           </div>
         )}
+        <InstallButton className="mt-1" />
       </div>
     </footer>
   );
