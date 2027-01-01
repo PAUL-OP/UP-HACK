@@ -9,6 +9,7 @@ const LINES = {
   motif: ["motif1", "motif2", "motif3"],
   chart: ["chart1", "chart2", "chart3"],
   sample: ["sample"],
+  crop: ["crop", "motif3"],
 } as const;
 const NEXT_LINE_MS = 9000;
 
@@ -39,7 +40,7 @@ export function WeavingLoader({ kind }: { kind: keyof typeof LINES }) {
   const { t } = useText("loader");
   const [line, setLine] = useState(0);
   const lines = LINES[kind];
-  // A sample or a chart takes a few seconds, so its loader runs faster: 3.2 s instead of 8 s.
+  // A sample, a crop or a chart takes a few seconds, so its loader runs faster: 3.2 s instead of 8 s.
   const pace = kind === "motif" ? 1 : 0.4;
   const after = (seconds: number) => ({ animationDelay: `${(seconds * pace).toFixed(3)}s` });
 

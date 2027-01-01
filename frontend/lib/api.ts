@@ -54,7 +54,8 @@ export type MotifResponse = {
   motif_name: string;
   motif_url: string;
   confidence: number;
-  source?: string;
+  source?: string; // "live", "saved", or "photo": cut from the customer's photo, without AI
+  box_2d?: number[] | null; // [ymin, xmin, ymax, xmax], 0 to 1000. Older servers do not send it
 };
 
 export type ApiResponse<T> = T | { error: string; message?: string };
@@ -203,10 +204,12 @@ const mockOrder = async (id: string): Promise<Order> => {
 };
 
 // API client functions
-export const uploadMotif = async (file: File): Promise<ApiResponse<MotifResponse>> => {
+/** With a box the server skips the AI and cuts the photo exactly there. */
+export const uploadMotif = async (file: File, box?: number[]): Promise<ApiResponse<MotifResponse>> => {
   if (checkMocksEnabled()) {
     try {
-      return await mockMotif();
+      const motif = await mockMotif();
+      return box ? { ...motif, source: "photo", box_2d: box } : motif;
     } catch (err) {
       return { error: "Failed to load mock motif", message: String(err) };
     }
@@ -214,6 +217,7 @@ export const uploadMotif = async (file: File): Promise<ApiResponse<MotifResponse
 
   const formData = new FormData();
   formData.append("image", file);
+  if (box) formData.append("box", box.join(","));
 
   try {
     return await fetchWithTimeout<MotifResponse>(`${getApiBase()}/api/motif`, {

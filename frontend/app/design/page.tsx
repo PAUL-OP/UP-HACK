@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Check, RefreshCw, Sparkles } from "lucide-react";
+import { Check, Crop, RefreshCw, Sparkles } from "lucide-react";
 import { useOrderState } from "@/lib/order-context";
-import { makeChart } from "@/lib/api";
+import { makeChart, uploadMotif } from "@/lib/api";
 import { showFor } from "@/lib/show-for";
 import { imageUrl } from "@/components/chart/ChartImage";
+import type { CropBox } from "@/components/design/crop-box";
+import { CropPhoto } from "@/components/design/CropPhoto";
 import {
   Button,
   Card,
@@ -30,6 +32,20 @@ export default function DesignPage() {
   const router = useRouter();
   const { state, dispatch } = useOrderState();
   const [imgFailed, setImgFailed] = useState(false);
+  const [cropOpen, setCropOpen] = useState(false);
+  const [cropping, setCropping] = useState(false);
+  const [cropFailed, setCropFailed] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  const cropButton = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  const here = useRef(true); // false after the customer has left this page
+
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
 
   useEffect(() => router.prefetch("/request"), [router]); // so that it opens at once
 
@@ -68,6 +84,35 @@ export default function DesignPage() {
     } finally {
       dispatch({ type: "setLoader", payload: false });
     }
+  };
+
+  useEffect(() => {
+    if (cropOpen || wasOpen.current) card.current?.scrollIntoView({ block: "start" });
+    if (wasOpen.current && !cropOpen) cropButton.current?.focus({ preventScroll: true });
+    wasOpen.current = cropOpen;
+  }, [cropOpen]);
+
+  const openCrop = () => {
+    dispatch({ type: "clearError" });
+    setCropFailed(false);
+    setCropOpen(true);
+  };
+
+  const handleCrop = async (box: CropBox) => {
+    const photo = state.uploadedFile;
+    if (!photo) return;
+    setCropFailed(false);
+    setCropping(true);
+    const result = await showFor("crop", () => uploadMotif(photo, box));
+    if (!here.current) return;
+    setCropping(false);
+    if ("error" in result) {
+      setCropFailed(true); // the old motif and the chosen frame stay
+      return;
+    }
+    dispatch({ type: "setMotif", payload: result }); // also removes the old chart
+    setImgFailed(false);
+    setCropOpen(false);
   };
 
   const handleBack = () => {
@@ -109,13 +154,14 @@ export default function DesignPage() {
   // Saved motifs were prepared before, so show no confidence for them. Only the
   // general fallback has nothing to do with the photo.
   const isSaved = motif.source === "saved";
+  const isPhoto = motif.source === "photo"; // cut out without AI, so there is nothing to be sure about
   const isFallback = isSaved && motif.motif_name === FALLBACK_NAME;
-  const name = isFallback ? t("savedName") : motif.motif_name.replace(/^Sample: /, "");
+  const name = isPhoto ? t("fromPhoto") : isFallback ? t("savedName") : motif.motif_name.replace(/^Sample: /, "");
   const confidencePct = Math.round(motif.confidence * 100);
 
   return (
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
-      {state.isLoading && <WeavingLoader kind="chart" />}
+      {(state.isLoading || cropping) && <WeavingLoader kind={cropping ? "crop" : "chart"} />}
       <HeritageHeader onBack={handleBack} />
       <JourneyStepper current="design" />
 
@@ -128,7 +174,7 @@ export default function DesignPage() {
               {t("titleStart")}{" "}
               <span className="italic text-rani font-semibold">{t("titleEnd")}</span>
             </h1>
-            {!isSaved && (
+            {!isSaved && !isPhoto && (
               <p className="text-sm text-indigo-muted">
                 {t("extracted")}
               </p>
@@ -138,12 +184,22 @@ export default function DesignPage() {
           <div className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
           {/* Woven carpet tapestry motif preview */}
           <div className="animate-stamp-in stagger-2 px-1">
-            <div className="relative rounded-2xl bg-ivory p-5 sm:p-6 heritage-double-frame">
+            <div ref={card} className="relative scroll-mt-24 rounded-2xl bg-ivory p-5 sm:p-6 heritage-double-frame">
               <RugCorner position="tl" />
               <RugCorner position="tr" />
               <RugCorner position="bl" />
               <RugCorner position="br" />
 
+              {cropOpen && state.uploadedFile ? (
+                <CropPhoto
+                  photo={state.uploadedFile}
+                  found={motif.box_2d}
+                  failed={cropFailed}
+                  busy={cropping}
+                  onUse={handleCrop}
+                  onCancel={() => setCropOpen(false)}
+                />
+              ) : (
               <div className="text-center space-y-4">
                 {imgFailed || !motif.motif_url ? (
                   <ErrorBox
@@ -160,7 +216,7 @@ export default function DesignPage() {
                       height={448}
                       unoptimized
                       onError={() => setImgFailed(true)}
-                      className="w-full h-full object-cover rounded-lg"
+                      className={`w-full h-full rounded-lg ${isPhoto ? "object-contain" : "object-cover"}`} // show all of a chosen crop
                     />
                   </div>
                 )}
@@ -176,7 +232,11 @@ export default function DesignPage() {
                     </p>
                   )}
 
-                  {!isSaved && (
+                  {isPhoto && state.uploadedFile && (
+                    <p className="text-sm text-indigo-muted">{t("fromPhotoHint")}</p>
+                  )}
+
+                  {!isSaved && !isPhoto && (
                     <>
                       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-peacock-soft border border-peacock/30 text-xs font-bold text-peacock-dark tabular-nums">
                         <Sparkles className="w-3.5 h-3.5" strokeWidth={2.2} />
@@ -193,7 +253,15 @@ export default function DesignPage() {
                     </>
                   )}
                 </div>
+
+                {state.uploadedFile && (
+                  <Button ref={cropButton} variant="secondary" size="sm" onClick={openCrop} disabled={state.isLoading} className="min-h-11">
+                    <Crop className="w-4 h-4" strokeWidth={2.2} />
+                    {t("adjustCrop")}
+                  </Button>
+                )}
               </div>
+              )}
             </div>
           </div>
 
@@ -206,8 +274,8 @@ export default function DesignPage() {
             />
           )}
 
-          {/* Decision CTAs */}
-          <div className="flex gap-3 animate-fade-up stagger-3">
+          {/* Decision CTAs. While cropping there is one question at a time. */}
+          <div hidden={cropOpen} className={cropOpen ? undefined : "flex gap-3 animate-fade-up stagger-3"}>
             <Button
               variant="secondary"
               onClick={handleTryAnother}

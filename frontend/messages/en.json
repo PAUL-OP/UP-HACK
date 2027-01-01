@@ -312,7 +312,22 @@
     "how1": "We map this motif into a weave-ready knot chart grid.",
     "how2": "Our code counts every knot per colour accurately.",
     "how3": "We estimate wool weight so artisans can quote fairly.",
-    "prepared": "Sample, prepared earlier"
+    "prepared": "Sample, prepared earlier",
+    "adjustCrop": "Adjust crop",
+    "cropHelp": "Drag the frame to move it. Drag a corner to change its size. Arrow keys work too.",
+    "yourPhoto": "Your photo",
+    "moveFrame": "Move the frame",
+    "cornerTopLeft": "Top left corner",
+    "cornerTopRight": "Top right corner",
+    "cornerBottomLeft": "Bottom left corner",
+    "cornerBottomRight": "Bottom right corner",
+    "useCrop": "Use this crop",
+    "cancelCrop": "Cancel",
+    "cropFailedTitle": "The crop did not work",
+    "cropFailed": "Your old design is still here. Check the internet and try again.",
+    "photoFailed": "Your photo could not be opened here.",
+    "fromPhoto": "Cut from your photo",
+    "fromPhotoHint": "Not the right part? Tap Adjust crop."
   },
   "request": {
     "noChart": "No chart available. Please go back and generate a chart first.",
@@ -587,6 +602,7 @@
     "chart2": "Our code counts every knot, colour by colour",
     "chart3": "Still working. Please keep this page open.",
     "sample": "Getting the sample ready",
+    "crop": "Cutting out the part you chose",
     "wait": "This can take up to a minute"
   },
   "market": {

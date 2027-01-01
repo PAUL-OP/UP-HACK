@@ -43,6 +43,7 @@ function orderStateReducer(state: OrderState, action: Action): OrderState {
         isLoading: false,
         error: undefined,
         selectedMotif: action.payload,
+        chart: undefined, // it was made from the motif before
       };
 
     case "setChart":

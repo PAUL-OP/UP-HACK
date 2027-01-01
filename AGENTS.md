@@ -128,8 +128,9 @@ Edit only your own folders. Shared files need a message to the team first.
 Do not rename or remove fields without telling everyone.
 
 ```text
-POST /api/motif   image file ->
-  {design_id, motif_name, motif_url, confidence, source: "live"|"saved"}
+POST /api/motif   image file, box?: "ymin,xmin,ymax,xmax" ->
+  {design_id, motif_name, motif_url, confidence, source: "live"|"saved"|"photo",
+   box_2d: [ymin, xmin, ymax, xmax] | null}
 
 POST /api/chart   {design_id, width_ft, length_ft, knots_per_inch, max_colours,
                    background_colour?: "#RRGGBB" | null, border?: true|false} ->
@@ -169,6 +170,10 @@ Order = {id, chart_id, chart, budget_inr, deadline_days, customer: Customer | nu
 **Two kinds of orders:** `/api/orders` is the open demo, without a login. Orders under
 `/api/market` belong to a customer and an artisan with accounts, have more fields and more
 values of `status`, and never appear in `/api/orders` or `/api/wool-pool`.
+
+**Crop box:** whole numbers from 0 to 1000, measured on the upright photo. With `box`, the
+backend skips AI and crops exactly there. `source: "photo"` means: cut from the customer's
+own photo, without AI. Never say that AI found it, and show no confidence.
 
 `background_colour` and `border` are optional. Without them the carpet keeps the
 motif's own background and has a border.
