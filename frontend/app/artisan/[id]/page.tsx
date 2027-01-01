@@ -20,7 +20,7 @@ function woolKg(chart: Chart): number {
 /** Artisan screen 2: one request, which can be read aloud. */
 export default function ArtisanOrderPage() {
   const { id } = useParams<{ id: string }>();
-  const { order, problem, retry, show } = useOrder(decodeURIComponent(id));
+  const { order, problem, retry, show } = useOrder(decodeURIComponent(id), true);
   return (
     <>
       <BackLink href="/artisan" />

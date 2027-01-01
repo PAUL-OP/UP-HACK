@@ -7,6 +7,7 @@ import { change as send, get, type Booking, type Craft, type Workshop, type Work
 import { Check, Form, Saved } from "../../../components/market/editing";
 import { CRAFT, Empty, Failed, money, useAction, useDate, useLoad, useMarket, Waiting, WORKSHOP, Wrong, type Key } from "../../../components/market/parts";
 import { Field, NeedAccount } from "../../../components/market/SignIn";
+import { useDraft } from "../../../components/voice/draft";
 import { useLanguage } from "../../../components/voice/language";
 import { readTypedNumber } from "../../../components/voice/quote";
 import { BackLink, CARD, MAIN_BUTTON, OTHER_BUTTON } from "../../../components/voice/ScreenParts";
@@ -60,7 +61,7 @@ function Workshops() {
   const { t } = useMarket();
   const date = useDate();
   const { data, code, again } = useLoad(() => get<Workshop[]>("/my/workshops"), "my workshops");
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useDraft<Draft | null>("workshop", null);
   const [checking, setChecking] = useState(false);
   const [micBusy, setMicBusy] = useState(false);
   const [bad, setBad] = useState<Key | null>(null);

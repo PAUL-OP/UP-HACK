@@ -10,6 +10,7 @@ import { change as send, saveShop, uploadPicture, type Craft, type Shop } from "
 import { Check, Form, MoveOffer, PicturesField, Saved, type Pictures } from "../../../components/market/editing";
 import { CRAFT, ServerPicture, useAction, useMarket, useYears, Wrong as Refused, type Key } from "../../../components/market/parts";
 import { NeedAccount } from "../../../components/market/SignIn";
+import { useDraft } from "../../../components/voice/draft";
 import { useLanguage } from "../../../components/voice/language";
 import { readText, readYears } from "../../../components/voice/quote";
 import { PhoneShopPage } from "../../../components/voice/PhoneShopPage";
@@ -57,7 +58,7 @@ function Editor({ shop }: { shop: Shop }) {
   const years = useYears();
   const phoneProfile = usePhoneProfile();
   const phoneShop = usePhoneShop();
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useDraft<Draft | null>(`shop:${shop.id}`, null);
   const [checking, setChecking] = useState(false);
   const [micBusy, setMicBusy] = useState(false);
   const [bad, setBad] = useState<Key | null>(null);
