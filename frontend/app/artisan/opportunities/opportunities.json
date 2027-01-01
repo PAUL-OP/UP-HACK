@@ -23,7 +23,38 @@
       "hi": "आधिकारिक वेबसाइट देखें"
     },
     "official_url": "https://www.pmvishwakarma.gov.in/",
-    "checked_date": "2026-12-31"
+    "checked_date": "2026-12-31",
+    "checklists": {
+      "eligibility": [
+        {
+          "id": "elig-trade",
+          "en": "Confirm your craft is in the 18 notified trades on the official portal",
+          "hi": "आधिकारिक पोर्टल पर जाँचें कि आपका शिल्प 18 सूचीबद्ध शिल्पों में है"
+        },
+        {
+          "id": "elig-family",
+          "en": "Only one member per family is applying (no government employee in family)",
+          "hi": "परिवार से केवल एक सदस्य आवेदन कर रहा है (परिवार में कोई सरकारी कर्मचारी नहीं)"
+        }
+      ],
+      "documents": [
+        {
+          "id": "doc-aadhaar",
+          "en": "Aadhaar card ready and linked to your active mobile number",
+          "hi": "आधार कार्ड तैयार है और चालू मोबाइल नंबर से जुड़ा है"
+        },
+        {
+          "id": "doc-bank",
+          "en": "Bank passbook or account number & IFSC details",
+          "hi": "बैंक पासबुक या खाता नंबर व IFSC विवरण"
+        },
+        {
+          "id": "doc-ration",
+          "en": "Ration card copy (if available)",
+          "hi": "राशन कार्ड की प्रति (यदि उपलब्ध हो)"
+        }
+      ]
+    }
   },
   {
     "id": "up-odop",
@@ -49,7 +80,43 @@
       "hi": "आधिकारिक वेबसाइट देखें"
     },
     "official_url": "https://odopup.in/",
-    "checked_date": "2026-12-31"
+    "checked_date": "2026-12-31",
+    "checklists": {
+      "eligibility": [
+        {
+          "id": "elig-district",
+          "en": "Verify your craft matches your UP district's ODOP product",
+          "hi": "जाँचें कि आपका शिल्प आपके यूपी जिले के ODOP उत्पाद से मेल खाता है"
+        },
+        {
+          "id": "elig-dic",
+          "en": "Confirm current intake dates with your District Industries Centre (DIC) or odopup.in",
+          "hi": "जिला उद्योग केंद्र (DIC) या odopup.in पर ताज़ा आवेदन स्थिति जाँचें"
+        }
+      ],
+      "documents": [
+        {
+          "id": "doc-aadhaar",
+          "en": "Aadhaar card and passport-size photo",
+          "hi": "आधार कार्ड और पासपोर्ट साइज फोटो"
+        },
+        {
+          "id": "doc-domicile",
+          "en": "Uttar Pradesh domicile or address proof",
+          "hi": "उत्तर प्रदेश निवासी या पता प्रमाण"
+        },
+        {
+          "id": "doc-bank",
+          "en": "Active bank account details",
+          "hi": "चालू बैंक खाता विवरण"
+        },
+        {
+          "id": "doc-project",
+          "en": "Project report (required only for margin money loan subsidy)",
+          "hi": "परियोजना रिपोर्ट (केवल ऋण सब्सिडी आवेदन के लिए)"
+        }
+      ]
+    }
   },
   {
     "id": "pehchan-card",
@@ -75,7 +142,33 @@
       "hi": "आधिकारिक वेबसाइट देखें"
     },
     "official_url": "https://indian.handicrafts.gov.in/",
-    "checked_date": "2026-12-31"
+    "checked_date": "2026-12-31",
+    "checklists": {
+      "eligibility": [
+        {
+          "id": "elig-artisan",
+          "en": "Actively practicing a traditional Indian handicraft trade",
+          "hi": "आप नियमित रूप से पारंपरिक भारतीय हस्तशिल्प का कार्य कर रहे हैं"
+        },
+        {
+          "id": "elig-hsc",
+          "en": "Locate your nearest Handicrafts Service Centre for physical verification if asked",
+          "hi": "आवश्यक होने पर सत्यापन हेतु नज़दीकी हस्तशिल्प सेवा केंद्र की जानकारी रखें"
+        }
+      ],
+      "documents": [
+        {
+          "id": "doc-aadhaar",
+          "en": "Aadhaar card and Aadhaar-linked mobile number",
+          "hi": "आधार कार्ड और आधार से जुड़ा मोबाइल नंबर"
+        },
+        {
+          "id": "doc-craft",
+          "en": "Craft category, workshop address, and sample work photo",
+          "hi": "शिल्प श्रेणी, कार्यशाला का पता और कार्य की फोटो"
+        }
+      ]
+    }
   },
   {
     "id": "surajkund-mela",
@@ -101,7 +194,86 @@
       "hi": "आधिकारिक वेबसाइट देखें"
     },
     "official_url": "https://haryanatourism.gov.in/",
-    "checked_date": "2026-12-31"
+    "checked_date": "2026-12-31",
+    "checklists": {
+      "eligibility": [
+        {
+          "id": "elig-official",
+          "en": "Check current year stall allotment notice on the official site",
+          "hi": "आधिकारिक वेबसाइट पर इस वर्ष के स्टॉल आवंटन की सूचना जाँचें"
+        },
+        {
+          "id": "elig-handmade",
+          "en": "Confirm all display pieces are genuinely handmade",
+          "hi": "पुष्टि करें कि सभी प्रदर्शित उत्पाद वास्तव में हाथ से बने हैं"
+        }
+      ],
+      "documents": [
+        {
+          "id": "doc-pehchan",
+          "en": "Pehchan Card / official artisan ID",
+          "hi": "पहचान कार्ड / आधिकारिक कारीगर आईडी"
+        },
+        {
+          "id": "doc-aadhaar",
+          "en": "Aadhaar card copies and allotment confirmation letter",
+          "hi": "आधार कार्ड की प्रति और स्टॉल आवंटन पत्र"
+        }
+      ],
+      "stall": [
+        {
+          "id": "stall-banner",
+          "en": "Name banner with village/district and craft details",
+          "hi": "गाँव/जिले और शिल्प विवरण वाला नाम बैनर"
+        },
+        {
+          "id": "stall-prices",
+          "en": "Clear price tags and digital payment / bill book ready",
+          "hi": "स्पष्ट मूल्य टैग और बिल बुक / डिजिटल भुगतान तैयार"
+        },
+        {
+          "id": "stall-display",
+          "en": "Hooks, cloth backdrop, and lighting check",
+          "hi": "हुक, कपड़ा बैकड्रॉप और लाइट व्यवस्था की जाँच"
+        }
+      ],
+      "travel": [
+        {
+          "id": "travel-transport",
+          "en": "Book travel tickets and cargo/parcel transport for stock",
+          "hi": "आने-जाने के टिकट और माल परिवहन की बुकिंग"
+        },
+        {
+          "id": "travel-stay",
+          "en": "Confirm stay near the fairground and local auto/cab options",
+          "hi": "मेले के पास ठहरने और स्थानीय आने-जाने की व्यवस्था"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-count",
+          "en": "Count and list every piece by size, colour, and price",
+          "hi": "हर उत्पाद का आकार, रंग और मूल्य लिखकर गिनती करें"
+        },
+        {
+          "id": "inv-qr",
+          "en": "Attach KALASetu QR passport or contact card to key pieces",
+          "hi": "मुख्य उत्पादों पर KALASetu QR पासपोर्ट या संपर्क कार्ड लगाएँ"
+        }
+      ],
+      "packing": [
+        {
+          "id": "pack-cover",
+          "en": "Waterproof plastic sheets, rope, tape, and scissors",
+          "hi": "वाटरप्रूफ प्लास्टिक शीट, रस्सी, टेप और कैंची"
+        },
+        {
+          "id": "pack-bags",
+          "en": "Carry bags and wrapping for sold items",
+          "hi": "बिके हुए सामान के लिए कैरी बैग और पैकिंग"
+        }
+      ]
+    }
   },
   {
     "id": "dilli-haat",
@@ -127,6 +299,80 @@
       "hi": "आधिकारिक वेबसाइट देखें"
     },
     "official_url": "https://delhitourism.gov.in/",
-    "checked_date": "2026-12-31"
+    "checked_date": "2026-12-31",
+    "checklists": {
+      "eligibility": [
+        {
+          "id": "elig-rotation",
+          "en": "Check current stall rotation schedule on the official portal",
+          "hi": "आधिकारिक पोर्टल पर वर्तमान स्टॉल रोटेशन समय जाँचें"
+        },
+        {
+          "id": "elig-artisan",
+          "en": "Valid registered handicraft artisan status",
+          "hi": "वैध पंजीकृत हस्तशिल्प कारीगर स्थिति"
+        }
+      ],
+      "documents": [
+        {
+          "id": "doc-pehchan",
+          "en": "Pehchan Card (DC Handicrafts)",
+          "hi": "पहचान कार्ड (विकास आयुक्त - हस्तशिल्प)"
+        },
+        {
+          "id": "doc-aadhaar",
+          "en": "Aadhaar card and stall booking receipt",
+          "hi": "आधार कार्ड और स्टॉल बुकिंग रसीद"
+        }
+      ],
+      "stall": [
+        {
+          "id": "stall-banner",
+          "en": "Shop board, price tags, and printed visiting cards",
+          "hi": "दुकान बोर्ड, मूल्य टैग और विज़िटिंग कार्ड"
+        },
+        {
+          "id": "stall-cover",
+          "en": "Dust/rain sheet for overnight open-air stall cover",
+          "hi": "रात में खुले स्टॉल को ढकने के लिए तिरपाल/कवर"
+        }
+      ],
+      "travel": [
+        {
+          "id": "travel-tickets",
+          "en": "Train/bus tickets and Delhi metro route to Dilli Haat",
+          "hi": "ट्रेन/बस टिकट और दिल्ली हाट के लिए मेट्रो मार्ग"
+        },
+        {
+          "id": "travel-stay",
+          "en": "Stay arrangement for the full rotation period",
+          "hi": "पूरे रोटेशन समय के लिए ठहरने की व्यवस्था"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-stock",
+          "en": "Mix of small gift items and full-size feature pieces",
+          "hi": "छोटे उपहार आइटम और बड़े मुख्य उत्पादों का संतुलित स्टॉक"
+        },
+        {
+          "id": "inv-ledger",
+          "en": "Simple stock & daily sales notebook",
+          "hi": "स्टॉक और दैनिक बिक्री लिखने की कॉपी"
+        }
+      ],
+      "packing": [
+        {
+          "id": "pack-basics",
+          "en": "Locks, cable ties, rope, tape, and measuring tape",
+          "hi": "ताला, केबल टाई, रस्सी, टेप और इंचीटेप"
+        },
+        {
+          "id": "pack-bags",
+          "en": "Cloth/paper carry bags and receipt book",
+          "hi": "कपड़े/कागज़ के बैग और रसीद बुक"
+        }
+      ]
+    }
   }
 ]
