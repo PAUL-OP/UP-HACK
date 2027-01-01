@@ -4,8 +4,10 @@ Real screens and the real backend, in Chrome at phone and desktop size.
 
 | Command | Speech | What it shows |
 |---|---|---|
-| `node run.mjs` | A stand-in for Sarvam that returns fixed text | The screens and the order flow work (37 tests) |
+| `node run.mjs` | A stand-in for Sarvam that returns fixed text | The screens and the order flow work (42 tests) |
 | `node run.mjs --market` | A real local Postgres with our tables and rules, stand-ins for Supabase login and for Sarvam | The whole marketplace with separate accounts (14 tests). Setup: `docs/shivam/marketplace-setup.md` |
+| `node run.mjs --pwa` | The same database with sample data | Installing, offline, updates, menus, all layouts from 320 to 1920 px, and nothing private kept on the phone (20 tests) |
+| `node run.mjs --demo` | No tests | The marketplace with sample people and orders, to try by hand: `docs/shivam/pwa.md` |
 | `node run.mjs --live` | Real Sarvam, synthetic speech | Recording, Sarvam, parser, confirm, orders and profile work together (3 tests). Sarvam can mishear, so read a failure before blaming the code |
 | `node team-flow.mjs photo.jpg` | Real Sarvam, synthetic speech | The whole flow on the **running** app: customer, artisan, customer |
 | `node run.mjs --live --serve` | Real Sarvam, your own voice | For trying it by hand. See `docs/shivam/testing.md` |
@@ -33,7 +35,8 @@ runs the tests with that text in their name.
 
 ## Good to know
 
-- Ports 3123, 3124, 8123 and 8124 must be free. `PORT_OFFSET=200` moves them all.
+- `shots.mjs` takes the pictures in `docs/shivam/screenshots/app`, from the running `--demo`.
+- Ports 3123, 3124, 3125, 8123 and 8124 must be free. `PORT_OFFSET=200` moves them all.
 - `team-flow.mjs` needs the backend and frontend running. Set `APP_URL` and
   `API_URL` (default `http://localhost:3000` and `http://localhost:8001`). It
   makes one real order there.

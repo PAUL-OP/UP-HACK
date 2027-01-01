@@ -135,3 +135,15 @@ def test_every_whole_number_of_days_and_thousands():
             continue
         for word in row.split("/"):
             assert parse_quote(f"{word} हज़ार रुपये {word} दिन") == (value * 1000, value)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("पंद्रह हज़ार रुपये, बीस दिन", (15000, 20)),
+    ("बीस हज़ार रुपये, पच्चीस दिन", (20000, 25)),
+    ("साढ़े बारह हज़ार रुपये, तीस दिन", (12500, 30)),
+    ("आधा लाख रुपये, चालीस दिन", (50000, 40)),
+    ("पच्चीस हज़ार रुपये", (25000, None)),  # the app asks for the days
+    ("बीस दिन", (None, 20)),  # the app asks for the price
+])
+def test_the_sentences_of_the_demo(text, expected):
+    assert parse_quote(text) == expected
