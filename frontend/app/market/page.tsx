@@ -1,11 +1,13 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 import { codeOf, get, queryText, type Page, type Product, type ShopCard, type Workshop } from "@/components/market/api";
-import { ArtisanCard, CRAFT, Empty, Failed, LIST, PageTitle, PAIRS, ProductCard, useMarket, Waiting, WORKSHOP, WorkshopCard } from "@/components/market/parts";
+import { ArtisanCard, BESIDE, CRAFT, Empty, Failed, LIST, PageTitle, ProductCard, useMarket, Waiting, WORKSHOP, WorkshopCard } from "@/components/market/parts";
 import { Field } from "@/components/market/SignIn";
+import { InstallCard } from "@/components/pwa/Install";
 import { readOptional } from "@/components/voice/shop";
 
 
@@ -16,12 +18,32 @@ type Show = (typeof TABS)[number]["show"];
 const NONE = { search: "", craft: "", district: "", min_price: "", max_price: "", kind: "", custom: false, workshops: false };
 type Filters = typeof NONE;
 
+/** What the address asks for, so that "back", a reload and a shared link show the same list. */
+function fromAddress(address: URLSearchParams): { show: Show; filters: Filters } {
+  const text = (name: string) => (address.get(name) ?? "").slice(0, 80);
+  return {
+    show: TABS.find((tab) => tab.show === address.get("show"))?.show ?? "products",
+    filters: {
+      search: text("search"), craft: text("craft") in CRAFT ? text("craft") : "", district: text("district"),
+      min_price: text("min_price"), max_price: text("max_price"), kind: text("kind"),
+      custom: address.get("custom") === "true", workshops: address.get("workshops") === "true",
+    },
+  };
+}
+
 /** Everything artisans have published. No login is needed to look. */
 export default function MarketPage() {
+  return <Suspense fallback={<Waiting />}><Market /></Suspense>; // the address is only known in the browser
+}
+
+function Market() {
   const { t, l } = useMarket();
-  const [show, setShow] = useState<Show>("products");
-  const [filters, setFilters] = useState<Filters>(NONE);
-  const [asked, setAsked] = useState<Filters>(NONE); // what the list shows, a moment after typing
+  const address = useSearchParams();
+  const [start] = useState(() => fromAddress(address));
+  const [show, setShow] = useState<Show>(start.show);
+  const [filters, setFilters] = useState<Filters>(start.filters);
+  const [asked, setAsked] = useState<Filters>(start.filters); // what the list shows, a moment after typing
+  const [open, setOpen] = useState(false); // the filters on a phone
   const set = (part: Partial<Filters>) => setFilters((now) => ({ ...now, ...part }));
 
   useEffect(() => {
@@ -29,7 +51,11 @@ export default function MarketPage() {
     return () => clearTimeout(timer);
   }, [filters]);
 
-  function open(next: Show) {
+  useEffect(() => {
+    window.history.replaceState(null, "", location.pathname + queryText({ ...asked, show: show === "products" ? "" : show }));
+  }, [asked, show]);
+
+  function choose(next: Show) {
     setShow(next);
     setFilters({ ...NONE, search: filters.search, craft: filters.craft, district: filters.district });
     setAsked({ ...NONE, search: filters.search, craft: filters.craft, district: filters.district });
@@ -44,25 +70,28 @@ export default function MarketPage() {
     ...(show === "workshops" && { kind: asked.kind }),
   });
 
+  const used = Object.entries(filters).filter(([name, value]) => name !== "search" && value).length;
   return (
     <div className="flex flex-col gap-5">
       <PageTitle note={t("marketNote")}>{t("marketTitle")}</PageTitle>
-      <div role="group" aria-label={t("showWhat")} className="mx-auto grid w-full max-w-2xl grid-cols-3 gap-2.5">
+      <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+      <div role="group" aria-label={t("showWhat")} className="grid w-full grid-cols-3 gap-2.5 lg:col-start-2 lg:max-w-xl">
         {TABS.map((tab) => (
-          <button key={tab.show} type="button" aria-pressed={show === tab.show} onClick={() => open(tab.show)}
+          <button key={tab.show} type="button" aria-pressed={show === tab.show} onClick={() => choose(tab.show)}
             className={`min-h-[46px] rounded-xl border-[1.5px] px-1 ${l.small} font-semibold ${show === tab.show ? "border-indigo bg-indigo text-white" : "border-sand-line bg-ivory"}`}>
             {t(tab.text)}
           </button>
         ))}
       </div>
+      <div className="flex flex-col gap-3 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-4 lg:rounded-2xl lg:border lg:border-sand-border lg:bg-ivory lg:p-4">
       <Field label={t("search")}>
         <input name="search" type="search" maxLength={80} value={filters.search} onChange={(e) => set({ search: e.target.value })} className={l.input} />
       </Field>
-      <details className="rounded-2xl border border-sand-border bg-ivory p-4">
-        <summary className={`flex min-h-10 cursor-pointer items-center gap-2 ${l.title}`}>
-          <SlidersHorizontal aria-hidden="true" className="size-4 text-peacock" />{t("filters")}
-        </summary>
-        <div className="mt-3 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 lg:items-end">
+        {/* Always open at the side of a laptop. On a phone they open with a tap. */}
+        <button type="button" aria-expanded={open} aria-controls="filters" onClick={() => setOpen(!open)} className={`lg:hidden ${l.other}`}>
+          <SlidersHorizontal aria-hidden="true" className="size-4 text-peacock" />{t("filters")}{used > 0 && ` (${used})`}
+        </button>
+        <div id="filters" className={`grid-cols-1 gap-3.5 rounded-2xl border border-sand-border bg-ivory p-4 sm:grid-cols-2 sm:items-end lg:grid lg:grid-cols-1 lg:border-0 lg:p-0 ${open ? "grid" : "hidden"}`}>
           <Field label={t("craft")}>
             <select name="craft" value={filters.craft} onChange={(e) => set({ craft: e.target.value })} className={`heritage-select ${l.input}`}>
               <option value="">{t("all")}</option>
@@ -97,8 +126,11 @@ export default function MarketPage() {
           {show === "artisans" && <Check name="workshops" label={t("onlyWorkshops")} on={filters.workshops} set={(workshops) => set({ workshops })} />}
           <button type="button" onClick={() => setFilters(NONE)} className={l.other}>{t("clearFilters")}</button>
         </div>
-      </details>
-      <Results key={show + query} show={show} query={query} />
+      </div>
+      <div className="flex min-w-0 flex-col gap-5 lg:col-start-2">
+        <Results key={show + query} show={show} query={query} />
+      </div>
+      </div>
     </div>
   );
 }
@@ -143,7 +175,7 @@ function Results({ show, query }: { show: Show; query: string }) {
   if (items.length === 0) return <Empty>{t(query ? "nothingFound" : "nothingYet")}</Empty>;
   return (
     <>
-      <ul className={show === "products" ? PAIRS : LIST}>
+      <ul className={show === "products" ? BESIDE : LIST}>
         {items.map((item) => (
           <li key={item.id}>
             {show === "products" ? <ProductCard product={item as Product} /> : show === "artisans" ? <ArtisanCard shop={item as ShopCard} /> : <WorkshopCard workshop={item as Workshop} />}
@@ -151,6 +183,7 @@ function Results({ show, query }: { show: Show; query: string }) {
         ))}
       </ul>
       {more && <button type="button" onClick={() => setOffset(offset + 24)} className={l.other}>{t("showMore")}</button>}
+      <InstallCard /> {/* only now, or the products would push it down */}
     </>
   );
 }

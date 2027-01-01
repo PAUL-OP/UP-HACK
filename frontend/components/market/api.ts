@@ -66,6 +66,7 @@ export class MarketError extends Error {
 export const codeOf = (error: unknown) => (error instanceof MarketError ? error.code : "unavailable");
 
 async function send(path: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  if (!navigator.onLine) throw new MarketError("offline"); // so we can say for sure that nothing was sent
   const access = await token();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

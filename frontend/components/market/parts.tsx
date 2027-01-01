@@ -24,7 +24,7 @@ export const STATUS: Record<Status, Key> = {
 };
 
 const ERRORS: Record<string, Key> = {
-  signed_out: "errSignedOut", not_set_up: "errNotSetUp", not_allowed: "errNotAllowed", customers_only: "errCustomersOnly",
+  offline: "errOffline", signed_out: "errSignedOut", not_set_up: "errNotSetUp", not_allowed: "errNotAllowed", customers_only: "errCustomersOnly",
   not_found: "errNotFound", order_not_found: "errNotFound", booking_not_found: "errNotFound", chart_not_found: "errChart",
   stale_quote: "errChanged", stale_status: "errChanged", changed_meanwhile: "errChanged", wrong_status: "errChanged",
   no_stock: "errNoStock", no_places: "errNoPlaces", already_booked: "errAlreadyBooked", product_unavailable: "errProductGone",
@@ -41,7 +41,11 @@ export function useLoad<T>(load: () => Promise<T>, key: string, every?: number) 
     let current = true;
     const ask = (quiet: boolean) => load().then(
       (data) => current && setState({ key, data }),
-      (error) => current && setState((old) => (quiet && old.key === key && old.data ? old : { key, code: codeOf(error) })),
+      (error) => current && setState((old) => {
+        // Without a connection, what is on the screen stays there, with everything typed into it.
+        const keep = quiet || ["offline", "unavailable"].includes(codeOf(error));
+        return keep && old.key === key && old.data ? old : { key, code: codeOf(error) };
+      }),
     );
     ask(false);
     const timer = every && setInterval(() => document.visibilityState === "visible" && ask(true), every);
@@ -199,10 +203,12 @@ export function useYears() {
 
 export const money = (price: number) => `₹${formatNumber(price)}`;
 export const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
-/** Products on the customer side: one in a row on a phone, three on a laptop. */
-export const PAIRS = "grid grid-cols-1 gap-4 lg:grid-cols-3";
+/** Products on the customer side: two in a row on a phone (one on a very small one), four on a laptop. */
+export const PAIRS = "grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4";
+/** The same with the filters beside them. */
+export const BESIDE = "grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3";
 /** Artisans, workshops, orders and reviews. */
-export const LIST = "grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4";
+export const LIST = "grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4";
 const LINK_CARD = [CARD, "flex h-full flex-col overflow-hidden hover:border-terracotta"].join(" ");
 
 export function ArtisanCard({ shop }: { shop: ShopCard }) {
@@ -236,7 +242,7 @@ export function ProductCard({ product, children }: { product: Product; children?
   const artisan = useIsArtisanSide();
   const body = (
     <>
-      <ServerPicture id={product.image_ids[0]} alt={product.name} className={`w-full ${artisan ? "h-48" : "h-56"}`} />
+      <ServerPicture id={product.image_ids[0]} alt={product.name} className={`w-full ${artisan ? "h-48" : "aspect-square"}`} />
       <span className={`flex flex-1 flex-col gap-1 ${artisan ? "p-4" : "p-3"}`}>
         <span className={`${l.large} leading-tight font-bold break-words`}>{product.name}</span>
         <span className={`${l.small} break-words text-[var(--color-indigo-muted)]`}>{product.artisan_name}</span>

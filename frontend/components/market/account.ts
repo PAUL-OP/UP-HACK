@@ -4,6 +4,7 @@ import { createClient, type Session, type SupabaseClient } from "@supabase/supab
 import { useSyncExternalStore } from "react";
 
 import { useProfile as usePhoneProfile } from "../voice/useProfile";
+import { forgetDrafts } from "../voice/draft";
 import type { Profile as QuoteProfile } from "../voice/quote";
 import { codeOf, get, type Profile, type Shop } from "./api";
 
@@ -39,7 +40,10 @@ async function load(session: Session | null) {
     const me = await get<{ profile: Profile | null; shop: Shop | null }>("/me");
     if (mine === run) set({ state: "in", id: session.user.id, email: session.user.email ?? "", ...me });
   } catch (error) {
-    if (mine === run) set(codeOf(error) === "signed_out" ? { state: "out" } : { state: "problem", code: codeOf(error) });
+    if (mine !== run) return;
+    if (codeOf(error) === "signed_out") return set({ state: "out" });
+    if (account.state === "in" && account.id === session.user.id) return; // the connection is gone, not the person
+    set({ state: "problem", code: codeOf(error) });
   }
 }
 
@@ -51,6 +55,7 @@ function start() {
   client.auth.onAuthStateChange((event, session) => {
     const same = account.state === "in" && account.id === session?.user.id;
     if (event === "TOKEN_REFRESHED" || (event === "SIGNED_IN" && same)) return; // the same person, nothing new
+    if (!session && account.state === "in") forgetDrafts(); // the next person on this phone must not see them
     setTimeout(() => load(session)); // Supabase must finish its own work first
   });
 }
