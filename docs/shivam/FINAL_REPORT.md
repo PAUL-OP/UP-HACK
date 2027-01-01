@@ -26,6 +26,7 @@ Firefox, a person speaking the shop text, the deployed site, many users at once.
 (Pranjal has to run the migration).
 
 Pictures: `screenshots/marketplace/`. All people, shops and orders in them are made up.
+Pictures that showed the four removed rug motifs are deleted.
 
 ---
 

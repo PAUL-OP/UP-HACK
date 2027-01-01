@@ -17,6 +17,15 @@
 
 <p>
 <picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/divider-phone.svg">
+  <img src="assets/readme/divider.svg" width="100%" alt="A string of mela lights">
+</picture>
+</p>
+
+<h3 align="center"><img src="assets/readme/head-photo.png" width="440" alt="From photo to carpet"></h3>
+
+<p>
+<picture>
   <source media="(max-width: 600px)" srcset="assets/readme/photo-to-carpet-phone.png">
   <img src="assets/readme/photo-to-carpet.png" width="100%" alt="From the app: a photo of Taj Mahal stone flowers, the prepared sample motif, a close-up of the knot chart (322,560 knots) and the 5 by 7 foot carpet design (13.0 kg of wool, an estimate).">
 </picture>
@@ -24,76 +33,84 @@
 
 <p>
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/readme/cards-phone.png">
-  <img src="assets/readme/cards.png" width="100%" alt="Three cards. AI finds the motif. Our own code counts every knot. The karigar speaks the price in Hindi.">
+  <source media="(max-width: 600px)" srcset="assets/readme/divider-phone.svg">
+  <img src="assets/readme/divider.svg" width="100%" alt="A string of mela lights">
+</picture>
+</p>
+
+<h3 align="center"><img src="assets/readme/head-order.png" width="440" alt="Follow one order"></h3>
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/order-phone.png">
+  <img src="assets/readme/order.png" width="100%" alt="Five phone screens from the app. 1, Upload: your photo or a sample. 2, Adjust crop: move the frame. 3, Customise: colour, border, size. 4, Hindi voice price: the karigar just speaks. 5, QR passport: scan to see the carpet.">
+</picture>
+</p>
+
+<p align="center">Real screens from a test order on our own computer, with sample names. This QR code opens only there.</p>
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/divider-phone.svg">
+  <img src="assets/readme/divider.svg" width="100%" alt="A string of mela lights">
+</picture>
+</p>
+
+<h3 align="center"><img src="assets/readme/head-does.png" width="440" alt="Everything it does today"></h3>
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/features-phone.png">
+  <img src="assets/readme/features.png" width="100%" alt="Customer: own photo or a sample; adjust the crop; colour, border, size, knots; full knot chart; budget and deadline; choose a karigar; save favourites; book a workshop. Karigar: hear orders in Hindi; speak the price and days; or type instead; own shop and products; teach workshops; progress photos; wool totals by colour; schemes and melas. Both sides: Hindi and English; phone and laptop; price talk and messages; order tracking; QR passport; reviews after completion; private orders by login; basic order without login.">
 </picture>
 </p>
 
 <p>
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/readme/architecture-phone.png">
-  <img src="assets/readme/architecture.png" width="100%" alt="Architecture. Next.js on Vercel talks to FastAPI on Render. Our own code there does the crop, carpet layout, knot chart, wool weight, price from speech and orders. Separate AI services: Gemini finds and cleans the motif, Sarvam does Hindi speech and text. Supabase holds the database, pictures and login.">
+  <source media="(max-width: 600px)" srcset="assets/readme/divider-phone.svg">
+  <img src="assets/readme/divider.svg" width="100%" alt="A string of mela lights">
 </picture>
 </p>
 
-<details>
-<summary><b>Follow one order</b></summary>
-<br>
-<p align="center">
-  <img src="assets/readme/step-1.png" width="250" alt="Step 1: the customer taps a sample photo.">
-  <img src="assets/readme/step-2.png" width="250" alt="Step 2: the customer says yes to the motif.">
-  <img src="assets/readme/step-3.png" width="250" alt="Step 3: the customer sees the knots and wool, and sends a request.">
-  <img src="assets/readme/step-4.png" width="250" alt="Step 4: the karigar speaks a price and a number of days in Hindi.">
-  <img src="assets/readme/step-5.png" width="250" alt="Step 5: the customer accepts, and the order gets a QR passport.">
+<h3 align="center"><img src="assets/readme/head-how.png" width="440" alt="How it works"></h3>
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/architecture-phone.png">
+  <img src="assets/readme/architecture.png" width="100%" alt="Next.js on Vercel talks to FastAPI on Render. Our own code there crops, cleans the colours, makes the carpet layout and knot chart, counts the knots, estimates the wool, reads the price from speech and keeps the orders. Separate AI services: Gemini finds the motif, Sarvam does Hindi voice and text. Supabase holds the database, pictures and login.">
+</picture>
 </p>
 
-1. **Photo.** Upload one, or tap a sample.
-2. **Motif.** The app finds and cleans it. The customer taps Yes or Try another.
-3. **Request.** They see the chart and wool, then send size, budget and deadline.
-4. **Quote.** The karigar listens in Hindi, speaks a price and days, checks them in large numbers and taps हाँ. Typing works too.
-5. **Passport.** The customer accepts, and the order gets a QR page.
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/divider-phone.svg">
+  <img src="assets/readme/divider.svg" width="100%" alt="A string of mela lights">
+</picture>
+</p>
 
-These screens are from a test order on our own computer, with sample names. The QR code in the picture opens only there.
+<h3 align="center"><img src="assets/readme/head-real.png" width="440" alt="What is real, what is an estimate"></h3>
 
-</details>
+| What | Real or not | Note |
+|---|---|---|
+| **Knot count** | Real | One cell is one knot. 480 × 672 = 322,560 |
+| **Your photo** | Real | If AI is slow or fails, we cut from your own photo |
+| **Wool weight** | Estimate | 4.0 kg per m², not yet confirmed by a karigar |
+| **Wool prices, "Demo" shops** | Samples | Made up by us |
+| **Sample photo motifs** | Samples | Prepared earlier, and labelled |
+| **Karigar details** | Not checked | Written by the karigar |
+| **Payments** | None | No money moves in the app |
 
-<details>
-<summary><b>Marketplace</b></summary>
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/divider-phone.svg">
+  <img src="assets/readme/divider.svg" width="100%" alt="A string of mela lights">
+</picture>
+</p>
 
-**Without an account**, anyone can browse and search products, karigars and workshops.
-
-**Customers with an account** can:
-- order a product, or ask a chosen karigar for a carpet from their own photo
-- negotiate the price, accept, and follow progress with photos
-- open the QR passport, leave a review and order again
-- save favourites and book workshops
-
-**Karigars with an account** can:
-- set up a shop by voice, and add products and workshops
-- hear requests in Hindi, and speak a quote
-- negotiate, post progress updates and manage bookings
-
-Products and karigars marked "Demo" are samples.
-
-</details>
+<h3 align="center"><img src="assets/readme/head-run.png" width="440" alt="Run it, test it, credits"></h3>
 
 <details>
-<summary><b>What is real and what is an estimate</b></summary>
-
-| | |
-|---|---|
-| **Knot count** | Real. One grid cell is one knot, and the colour counts add up to the total. 5 × 7 ft at 8 knots per inch is 480 × 672 = 322,560. |
-| **Wool weight** | Estimate. We assume 4.0 kg per m². No karigar has confirmed it yet. |
-| **Wool and demo prices** | Samples that we made up, not real supplier quotes. |
-| **Sample photos** | Their motifs were prepared earlier, and the app labels them. If live AI fails on your photo, the app may show a saved motif, also labelled. |
-| **Your own photo** | Gemini finds and cleans the motif live. Our code crops it. |
-| **Payments** | None. No money moves through the app. |
-| **Karigar details** | Written by the karigar. We do not verify them. |
-
-</details>
-
-<details>
-<summary><b>Run it locally</b></summary>
+<summary><b>▶︎ Click to open: Run it locally</b></summary>
 
 You need Python 3.11 and Node.js 20 or newer.
 
@@ -107,7 +124,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-On Mac or Linux, activate with `source .venv/bin/activate`. The backend runs at http://localhost:8000. The samples work without any keys. For live AI and a saved database, copy `backend/.env.example` to `backend/.env` and fill in:
+On Mac or Linux, activate with `source .venv/bin/activate`. The backend runs at http://localhost:8000. The samples and Adjust crop work without any keys. For live AI and a saved database, copy `backend/.env.example` to `backend/.env` and fill in:
 
 `GEMINI_API_KEY` `SARVAM_API_KEY` `SUPABASE_URL` `SUPABASE_KEY` `SUPABASE_ANON_KEY` `FRONTEND_URL`
 
@@ -134,12 +151,13 @@ Open http://localhost:3000.
 </details>
 
 <details>
-<summary><b>Tests</b></summary>
+<summary><b>▶︎ Click to open: Tests</b></summary>
 
 | What | Folder | Command | Tests |
 |---|---|---|---|
-| Backend | `backend/` | `python -m pytest` | 1,500 |
+| Backend | `backend/` | `python -m pytest` | 1,516 |
 | Reading spoken prices and days | `frontend/` | `node --test components/voice/quote.test.mjs` | 20 |
+| Crop frame | `frontend/` | `node --test components/design/crop-box.test.mjs` | 5 |
 | Karigar pages in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs` | 42 |
 | Marketplace in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs --market` | 14 |
 
@@ -150,7 +168,7 @@ The tests do not call live Gemini, Sarvam or Supabase.
 </details>
 
 <details>
-<summary><b>Credits</b></summary>
+<summary><b>▶︎ Click to open: Credits</b></summary>
 
 **Frontend:** Next.js, React, TypeScript, Tailwind CSS, Radix UI Slot, class-variance-authority, clsx, tailwind-merge, lucide-react, qrcode, supabase-js
 
@@ -168,9 +186,26 @@ The tests do not call live Gemini, Sarvam or Supabase.
 
 </details>
 
-**Coming next:** more UP crafts, Bhojpuri and Awadhi, payments.
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/divider-phone.svg">
+  <img src="assets/readme/divider.svg" width="100%" alt="A string of mela lights">
+</picture>
+</p>
 
-**Team**
+<h3 align="center"><img src="assets/readme/head-next.png" width="440" alt="Coming next"></h3>
+
+<p align="center">More UP crafts, Bhojpuri and Awadhi, payments.</p>
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/divider-phone.svg">
+  <img src="assets/readme/divider.svg" width="100%" alt="A string of mela lights">
+</picture>
+</p>
+
+<h3 align="center"><img src="assets/readme/head-team.png" width="440" alt="The team"></h3>
+
 - **Lakshya Vats:** carpet chart engine, wool estimate, home page and the design of the whole website
 - **Pranjal:** AI motif, orders, database and deployment
 - **Arihant:** first version of the frontend
