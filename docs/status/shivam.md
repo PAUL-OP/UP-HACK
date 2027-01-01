@@ -1,47 +1,37 @@
 # Status: Shivam
-Updated: 31 Dec 2026, 4:00 AM IST
+Updated: 2 Jan 2027, IST
 
-Report: `docs/shivam/FINAL_REPORT.md`. How to test: `docs/shivam/testing.md`. For the
-team: `docs/shivam/issues-for-team.md`, `language-guide.md`, `marketplace-plan.md`.
-
-## Marketplace, on its own branch `shivam/marketplace` (not in pull request 8)
-Accounts, shops, products, orders, negotiation, progress, favourites, workshops and reviews.
-Works on this laptop with a real Postgres. **Not tested on a real Supabase project.**
-State of every part: `docs/shivam/marketplace-plan.md`. Numbers: `FINAL_REPORT.md`.
+How things work: `docs/shivam/pwa.md` (app, layouts, demo), `marketplace-plan.md` (marketplace).
+Tests: `docs/shivam/testing.md`. For the team: `docs/shivam/issues-for-team.md`.
 
 ## Done and tested
-| Part | Where |
+| Part | State |
 |---|---|
-| EN / हिन्दी switch, one choice for the whole site, kept after a reload | `frontend/messages/`, `components/voice/language.tsx` |
-| New artisan home page: greeting, order counts that filter, order cards with the carpet, "My business" | `app/artisan/page.tsx` |
-| Same look on all my artisan screens, line icons, clear microphone states | `components/voice/` |
-| Artisan profile by voice or typing, sent with every quote | `app/artisan/profile/`, `backend/app/voice/answers.py` |
-| **Prototype:** storefront and product catalogue, only in this browser | `app/artisan/shop/`, `app/artisan/products/`, `components/voice/shop.ts` |
-| Links to group wool buying (Lakshya) and schemes and melas (Pranjal), both checked | `app/artisan/page.tsx` |
-| Request, listen, spoken quote, confirm (rules unchanged) | `components/voice/`, `backend/app/voice/` |
+| Marketplace: accounts, shops, products, orders, quotes, messages, progress, passport, reviews, favourites, workshops | Merged (pull request 9). Live since 31 Dec, put online and checked by Pranjal |
+| Hindi voice: listen, spoken quote, profile, descriptions, typed way for every step | Merged (pull request 8) |
+| **App:** installable, offline page, updates, nothing private kept on the phone | Branch `shivam/pwa` |
+| **Layouts:** 320 to 1920 px. Bar at the bottom on phones and tablets, header links and side menu on laptops | Branch `shivam/pwa` |
+| **Artisan side:** overview, a page with all orders, "More" | Branch `shivam/pwa` |
 
-- Backend: 1469 passed. Frontend unit tests: 20 passed. Browser: 41 passed, with
-  accessibility checks and 320, 360, 390, 768 and 1280 px in both languages.
-- Real Sarvam, synthetic speech: 3 of 3 browser tests.
-- Whole flow in a copy with my three patches on Arihant's pages, real Sarvam: 29 of 30
-  steps, both languages. The other one is the live motif: no Gemini key on this laptop.
-- **Not tested:** phones, speakers other than Shivam, profile and description spoken by
-  a person, Supabase, the deployed site.
+Fixed on `shivam/pwa`, each with a test:
+- The artisan's open order did not show new messages until a reload.
+- With more than 100 orders the counts were wrong.
+- Search and filters of the market were lost on "back" and reload.
+- When the connection dropped after a tap, the order page and the typed text disappeared.
+- A passport of an accepted carpet did not say that the carpet is not finished.
+- "My orders" did not show the orders of the account.
 
-## Known limits
-- Profile, storefront and products are in one browser. There is no login, nobody has
-  checked them, and customers cannot see the storefront.
-- The rules cannot know every sentence. The artisan always checks before sending.
+Tests on the merged code: backend 1,522, frontend 26, browser 42 + 14 + 20, all passed. Real Sarvam with
+computer-made speech: 6 of 6 demo sentences. **Not tested:** a real phone, Safari, Firefox, the deployed site.
 
 ## In progress
 Nothing half finished.
 
 ## Next step
-1. Arihant reviews pull request 8.
-2. Test on an Android phone and an iPhone, with several speakers.
+1. Arihant reviews the pull request of `shivam/pwa`.
+2. Try the app on a real Android phone and iPhone: list in `docs/shivam/testing.md`.
 
 ## Blocked or needed from others
-- Done: the three patches for the customer pages are in the app. The files are deleted.
-- Pranjal: one line for `POST /api/voice/answer` in AGENTS.md, and check that the
-  Supabase `orders` table has the `customer` column.
-- Team: a login, before anything of the marketplace can be public.
+- Real phones need an HTTPS address whose backend allows it (Arihant, Pranjal).
+- Marketplace orders in group wool buying: Lakshya's decision.
+- Speakers other than Shivam, and real artisans, have not tried the voice.

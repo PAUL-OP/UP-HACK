@@ -155,13 +155,14 @@ Open http://localhost:3000.
 
 | What | Folder | Command | Tests |
 |---|---|---|---|
-| Backend | `backend/` | `python -m pytest` | 1,516 |
-| Reading spoken prices and days | `frontend/` | `node --test components/voice/quote.test.mjs` | 20 |
+| Backend | `backend/` | `python -m pytest` | 1,522 |
+| Reading spoken prices and days | `frontend/` | `node --test components/voice/quote.test.mjs` | 21 |
 | Crop frame | `frontend/` | `node --test components/design/crop-box.test.mjs` | 5 |
 | Karigar pages in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs` | 42 |
 | Marketplace in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs --market` | 14 |
+| App, offline and layouts in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs --pwa` | 20 |
 
-23 of the backend tests need a local test database. Without it, they are skipped. See [the marketplace setup guide](docs/shivam/marketplace-setup.md).
+23 of the backend tests, the marketplace and the app tests need a local test database. Without it, those backend tests are skipped. See [the marketplace setup guide](docs/shivam/marketplace-setup.md).
 
 The tests do not call live Gemini, Sarvam or Supabase.
 

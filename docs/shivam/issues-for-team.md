@@ -1,5 +1,43 @@
 # Issues for the team, from Shivam
 
+## 2 January 2027: the app and all layouts, branch `shivam/pwa`
+
+How it works, and the demo: `pwa.md`. Nothing in the backend, the database or the API changed.
+
+**Files of others that I changed. Please look at them in the pull request:**
+
+| File | Owner | Change |
+|---|---|---|
+| `app/layout.tsx` | Arihant | The app frame, icon, theme colour, room for the line at the bottom of iPhones |
+| `app/globals.css` | Arihant | Room for the bar at the bottom, no footer in the installed app, very small labels are 13 px in Hindi |
+| `components/ui/HeritageChrome.tsx` | Arihant | Website links in the header on a laptop, install button in the footer. "My orders" and "Market" left the header: they are in these links and in the bar |
+| `app/orders/page.tsx` | Arihant | Orders of the account are shown above those of this browser |
+| `app/accept`, `create`, `design`, `passport`, `request`, `status` | Arihant | One class each: wider on tablets |
+| `README.md` | Lakshya | Only the table of tests |
+| `app/page.tsx` | Arihant, Lakshya | The header below the home scene, on a laptop only. The scene itself is unchanged |
+
+New files: `app/manifest.ts`, `app/sw.js/`, `app/offline/`, `app/not-found.tsx`, `app/error.tsx`, `components/pwa/`, `public/icons/`.
+
+**Arihant**
+1. `next.config.ts` allows pictures from every address (`hostname: "**"`). Then anybody can use our site to
+   load and resize any picture on the internet, at our cost. Please allow only the backend and Supabase.
+2. To try the preview of this pull request with the live backend, `FRONTEND_URL` on Render has to allow its address.
+3. `public/file.svg`, `globe.svg`, `next.svg`, `vercel.svg` and `window.svg` are left from the Next.js template.
+
+**Pranjal**
+1. **Private notes stay after signing out.** The new schemes page (`b9d0b07`) copies the notes and checklists of the
+   account into `localStorage`, and nothing deletes them. The next person on the same phone sees them (read in
+   the code, not tried). Keep the copy per account, and delete it on sign-out once it is saved in Supabase.
+   I did not delete it from my side: where `003_opportunities_prep.sql` has not run, it is the only copy.
+2. The two requests to Supabase on that page have no timeout (rule 6 in AGENTS.md).
+3. For my part there is nothing to run. Please only add the preview address to the redirect addresses in Supabase if
+somebody wants to test a new password there.
+
+**Lakshya:** the small labels of the stalls on the home page (भदोही, जल्द आएगा) are under 13 px in Hindi. I did not
+touch your page.
+
+**Everyone:** nobody has tried the app on a real phone yet. The list for it is in `testing.md`.
+
 ## 31 December 2026: the marketplace branch `shivam/marketplace`
 
 Built after Arihant and Pranjal agreed. It is separate from pull request 8 and changes nothing on

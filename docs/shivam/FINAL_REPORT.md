@@ -1,3 +1,5 @@
+> History, 31 December 2026. Since then the marketplace is online, and the app was added: see `pwa.md`, `testing.md` and `docs/status/shivam.md`.
+
 # Final report: Shivam's part, 31 Dec 2026
 
 ## The marketplace, branch `shivam/marketplace` (not in pull request 8)
