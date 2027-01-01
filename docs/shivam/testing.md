@@ -23,6 +23,9 @@ waits for the scripts. Smaller pictures for the lists would help. That needs a c
 **NOT TESTED:** a real Android phone or iPhone, Safari, Firefox, a real installation by a person, the deployed
 site, a real Supabase project (Pranjal tested the marketplace there on 31 December, before this change).
 
+**Found late, and fixed:** about 1 page load in 20 reported a React start error (418). React then draws the page again, so
+nobody sees it, but it costs time. Counted over many loads: 29 in 600 before the fix, 1 in 1,314 after it. `main` had 0 in 1,050.
+
 ### To do by hand, on a real phone (needs HTTPS, so the Vercel preview)
 1. Android, Chrome: open the site, tap "Install the app". Is the icon whole, and is there no address bar?
 2. iPhone, Safari: Share, "Add to Home Screen". Open it and sign in. Close it, open it again: still signed in?

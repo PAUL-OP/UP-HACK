@@ -2,7 +2,7 @@
 
 import { RefreshCw, WifiOff } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 
 import { useText } from "../voice/language";
 import { notePage, startApp, takeNewVersion, updateLater, useApp } from "./app";
@@ -15,7 +15,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
   useEffect(notePage, [path]);
   return (
     <div className="app-frame">
-      {children}
+      {/* Its own boundary: now and then React mixed up the page with the menu beside it while starting (error 418). */}
+      <Suspense>{children}</Suspense>
       <Notes />
       <BottomNav />
     </div>
