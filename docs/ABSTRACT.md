@@ -24,10 +24,13 @@ KALASetu is a website for phones and computers that connects both sides. It is
 for **customers** who want a carpet with a motif that means something to them,
 and for **carpet artisans** who would rather listen and speak than read and type.
 
-1. The customer uploads a photo. The app finds the main motif and cleans it.
-2. The customer checks the design, then taps Yes or Try another.
+1. The customer uploads a photo. AI finds the main motif, and our code cuts it out
+   and cleans its colours.
+2. The customer checks the design. If the wrong part was cut out, they tap **Adjust
+   crop** and move a frame on their own photo. Then they tap Yes, or try another photo.
 3. Our code makes the carpet layout, the knot chart and the wool weights.
-4. The customer sends a request with a size, a budget and a deadline.
+4. The customer can change the size, background and border, and sends a request with a
+   budget and a deadline.
 5. The artisan hears the request in Hindi and speaks a price and a number of
    days. They see both in large numbers and tap हाँ to send them.
 6. The customer accepts, and the order gets a page that opens from a QR code.
@@ -41,13 +44,14 @@ This version covers carpets only, in Hindi and English.
 
 ## 3. What is new
 
-**Cultural motif extraction.** The customer does not crop or draw anything. AI
-finds the main motif in the photo, our code cuts it out, and it is cleaned into a
-flat design.
+**Cultural motif extraction.** AI finds the main motif in the photo. Our code cuts it
+out and turns it into a flat design with few colours. The customer has the last word:
+with Adjust crop they choose the exact part, by touch, mouse or keyboard, and our
+code cuts there without AI.
 
 **A carpet that is constructed, not imagined.** An image model can draw something
 that looks like a carpet, but nobody can weave from it. We use AI only to find
-and clean the motif. Our own code repeats and mirrors it, adds a border and turns
+the motif. Our own code repeats and mirrors it, adds a border and turns
 it into a grid where one cell is one knot. The result can be checked: a 5 x 7 ft
 carpet at 8 knots per inch each way is 480 x 672, which is 322,560 knots, and the
 knots of all colours must add up to exactly that.
@@ -72,7 +76,7 @@ the AI services and keeps their keys. Our own code does all the calculations.
 
 | Part | What it does | Built with |
 |---|---|---|
-| Motif | Finds, crops and cleans the motif | Gemini, OpenCV, our code |
+| Motif | AI finds it; our code crops and cleans it | Gemini, OpenCV, our code |
 | Layout, knots, wool | Builds the carpet, counts knots, estimates wool | Python, NumPy, our code |
 | Orders | Stores requests, quotes and acceptances | FastAPI, Supabase |
 | Marketplace | Accounts, shops, products, orders, reviews | Supabase login and database, FastAPI |
@@ -90,8 +94,10 @@ So nothing is sent until the artisan has seen the numbers, can hear them, and
 taps हाँ. When our rules notice a range, an instalment or a cost on top, such as
 transport, the app asks for one full price. Every number can also be typed.
 
-**When something fails.** AI steps have a time limit and another way forward: a
-saved motif that is marked as saved, the phone's own voice, or typing.
+**When something fails.** AI steps have a time limit and another way forward. If
+AI is slow or cannot find a motif, the app cuts the middle of the customer's own photo,
+says "Cut from your photo" and suggests Adjust crop. It does not show a different motif
+instead. For voice, there is the phone's own voice, or typing.
 
 **Who may see what.** The database itself checks every marketplace request. Shops,
 products and reviews are public. An order, its messages and its prices are open
@@ -101,11 +107,12 @@ only to its customer and its artisan.
 recordings. A recording goes to Sarvam only to be turned into text. The login goes straight to Supabase, so our server never
 sees a password.
 
-## 5. Where we stand on 31 December 2026
+## 5. Where we stand on 1 January 2027
 
 | Part | State |
 |---|---|
 | Motif from a photo | Built. Tried on several photos with the real Gemini service. The sample photos use motifs prepared earlier, and the app says so |
+| Adjust crop | Built. Tested in a desktop browser with mouse, touch and arrow keys, and with tall, wide and rotated photos |
 | Carpet, knot chart, wool per colour | Built and tested. The wool weight is an estimate |
 | Customer screens, orders, QR page | Built. Whole orders were followed from photo to QR page |
 | Artisan screens and Hindi voice | Built. Tested in a desktop browser at phone size |
