@@ -81,13 +81,34 @@ export function useAction() {
   return { busy, code, run };
 }
 
-export function Waiting() {
+/** page: as high as the screen, so that the footer does not jump down when the page arrives. */
+export function Waiting({ page = false }: { page?: boolean }) {
   const { t, l } = useMarket();
   return (
-    <p role="status" className={`flex items-center justify-center gap-3 py-12 ${l.text}`}>
+    <p role="status" className={`flex justify-center gap-3 py-12 ${page ? "min-h-[100dvh] items-start" : "items-center"} ${l.text}`}>
       <LoaderCircle aria-hidden="true" className="size-6 animate-spin text-[var(--color-terracotta-dark)]" />
       {t("loading")}
     </p>
+  );
+}
+
+/** Empty cards in the place of the coming ones, so that the page does not jump when they arrive. */
+export function WaitingCards({ grid }: { grid: string }) {
+  const { t } = useMarket();
+  return (
+    <div role="status">
+      <span className="sr-only">{t("loading")}</span>
+      <div aria-hidden="true" className={grid}>
+        {Array.from({ length: 6 }, (_, number) => (
+          <span key={number} className={`flex flex-col overflow-hidden ${CARD}`}>
+            <span className="aspect-square w-full animate-pulse bg-sand-wash" />
+            <span className="flex flex-col gap-2.5 p-4">
+              <span className="h-4 w-4/5 rounded bg-sand-wash" /><span className="h-3 w-3/5 rounded bg-sand-wash" /><span className="h-5 w-2/5 rounded bg-sand-wash" />
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -132,30 +153,40 @@ export function Notice({ children }: { children: ReactNode }) {
   return <p className={`rounded-2xl border border-marigold-dark bg-marigold-soft p-4 ${l.small}`}>{children}</p>;
 }
 
-/** A picture from the server. Signed in, it is asked for with the login, because it may be private. */
-export function ServerPicture({ id, alt, className = "" }: { id: string | null | undefined; alt: string; className?: string }) {
+type PictureProps = {
+  id: string | null | undefined; alt: string; className?: string;
+  small?: boolean; // for lists
+  open?: boolean; // part of a public shop, so it needs no login and can come straight from the address
+  whole?: boolean; // never cut: for a carpet, whose border belongs to the design
+};
+
+/** A picture from the server. The place it takes is the same before, with and without it. */
+export function ServerPicture(props: PictureProps) {
+  return <OnePicture key={props.id ?? ""} {...props} />;
+}
+
+function OnePicture({ id, alt, className = "", small = false, open = false, whole = false }: PictureProps) {
   const { t } = useMarket();
   const who = useAccount();
-  const [src, setSrc] = useState<string | null>(null);
+  const [blob, setBlob] = useState<string | null>(null);
+  const [refused, setRefused] = useState(false); // not public after all, for example the owner's own hidden shop
   const [failed, setFailed] = useState(false);
   const signedIn = who.state === "in";
   const waiting = who.state === "loading";
+  const direct = (open && !refused) || (!waiting && !signedIn);
   useEffect(() => {
-    setFailed(false);
-    setSrc(null);
-    if (!id || waiting) return;
-    if (!signedIn) return setSrc(pictureUrl(id));
+    if (!id || waiting || direct) return;
     let address: string | null = null;
     let current = true;
-    loadPicture(id).then(
-      (blob) => current && setSrc((address = URL.createObjectURL(blob))),
+    loadPicture(id, small).then(
+      (data) => current && setBlob((address = URL.createObjectURL(data))),
       () => current && setFailed(true),
     );
     return () => {
       current = false;
       if (address) URL.revokeObjectURL(address);
     };
-  }, [id, signedIn, waiting]);
+  }, [id, small, waiting, direct]);
   if (!id || failed) {
     return (
       <span role="img" aria-label={t("noPhoto")} className={`flex items-center justify-center bg-sand-wash text-[var(--color-indigo-muted)] ${className}`}>
@@ -163,9 +194,13 @@ export function ServerPicture({ id, alt, className = "" }: { id: string | null |
       </span>
     );
   }
+  const src = direct ? pictureUrl(id, small) : blob;
   if (!src) return <span className={`block animate-pulse bg-sand-wash ${className}`} />;
-  // eslint-disable-next-line @next/next/no-img-element -- served by our backend
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- served by our backend
+    <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => (direct && signedIn ? setRefused(true) : setFailed(true))}
+      className={`bg-sand-wash ${whole ? "object-contain" : "object-cover"} ${className}`} />
+  );
 }
 
 export function Rating({ rating, count }: { rating: number | null; count: number }) {
@@ -207,25 +242,44 @@ export const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
 export const PAIRS = "grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4";
 /** The same with the filters beside them. */
 export const BESIDE = "grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3";
-/** Artisans, workshops, orders and reviews. */
+/** Artisans: a picture of the person and of the work, side by side. */
+export const SHOPS = "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3";
+/** Workshops, orders and reviews. */
 export const LIST = "grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4";
 const LINK_CARD = [CARD, "flex h-full flex-col overflow-hidden hover:border-terracotta"].join(" ");
+
+/** What kind of work this artisan takes, in a few words. */
+export function Offers({ shop }: { shop: ShopCard }) {
+  const { t, l } = useMarket();
+  const offers: [boolean, Key][] = [[shop.custom, "takesCustom"], [!shop.custom, "onlyReady"], [shop.has_workshops, "onlyWorkshops"], [shop.apprentice, "takesApprentices"]];
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {offers.filter(([on]) => on).map(([, text]) => (
+        <span key={text} className={`rounded-full border border-sand-line bg-parchment px-2.5 py-0.5 ${l.tiny} font-semibold text-peacock-dark`}>{t(text)}</span>
+      ))}
+    </span>
+  );
+}
 
 export function ArtisanCard({ shop }: { shop: ShopCard }) {
   const { t, l } = useMarket();
   const years = useYears();
   return (
-    <Link href={`/market/artisans/${shop.id}`} className={`flex items-start gap-3.5 p-4 hover:border-terracotta ${CARD}`}>
-      <span className="flex shrink-0 flex-col gap-2">
-        <ServerPicture id={shop.photo_id} alt={shop.name} className="size-16 rounded-xl" />
-        <ServerPicture id={shop.preview_id} alt={t("productPreview")} className="size-16 rounded-xl" />
+    <Link href={`/market/artisans/${shop.id}`} className={LINK_CARD}>
+      <span className="grid grid-cols-2 gap-0.5">
+        <ServerPicture open small id={shop.photo_id} alt={shop.name} className="aspect-square w-full" />
+        <ServerPicture open small whole id={shop.preview_id} alt={t("productPreview")} className="aspect-square w-full" />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
         <span className={`${l.title} leading-tight break-words`}>{shop.name}</span>
         <Place place={shop.place} district={shop.district} />
         <span className={l.small}>{t(CRAFT[shop.craft])} · {years(shop.experience_years)}</span>
-        <Rating rating={shop.rating} count={shop.reviews} />
-        <span className={`${l.small} font-semibold text-[var(--color-terracotta-dark)]`}>{t("viewShop")}</span>
+        {shop.skills && <span className={`line-clamp-2 ${l.small} break-words text-[var(--color-indigo-muted)]`}>{shop.skills}</span>}
+        <Offers shop={shop} />
+        <span className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-1">
+          <Rating rating={shop.rating} count={shop.reviews} />
+          <span className={`${l.small} font-semibold text-[var(--color-terracotta-dark)]`}>{t("viewShop")}</span>
+        </span>
       </span>
     </Link>
   );
@@ -240,15 +294,21 @@ export function Availability({ product }: { product: Pick<Product, "kind" | "sto
 export function ProductCard({ product, children }: { product: Product; children?: ReactNode }) {
   const { t, l } = useMarket();
   const artisan = useIsArtisanSide();
+  const sale = product.kind !== "past_work";
+  const facts = [t(MATERIAL[product.material]), ...(product.width_ft && product.length_ft ? [t("sizeValue", { width: product.width_ft, length: product.length_ft })] : [])];
   const body = (
     <>
-      <ServerPicture id={product.image_ids[0]} alt={product.name} className={`w-full ${artisan ? "h-48" : "aspect-square"}`} />
-      <span className={`flex flex-1 flex-col gap-1 ${artisan ? "p-4" : "p-3"}`}>
+      <ServerPicture open={!children} small whole id={product.image_ids[0]} alt={product.name} className={`w-full ${artisan ? "h-48" : "aspect-square"}`} />
+      <span className={`flex flex-1 flex-col gap-1 ${artisan ? "p-4" : "p-3 sm:p-4"}`}>
         <span className={`${l.large} leading-tight font-bold break-words`}>{product.name}</span>
         <span className={`${l.small} break-words text-[var(--color-indigo-muted)]`}>{product.artisan_name}</span>
-        {product.price_inr !== null && product.kind !== "past_work" && <span className={`${l.big} font-bold`}>{money(product.price_inr)}</span>}
-        <Availability product={product} />
-        {product.custom && product.kind !== "past_work" && <span className={l.tiny}>{t("canCustomise")}</span>}
+        <span className={`${l.tiny} text-[var(--color-indigo-muted)]`}>{facts.join(" · ")}</span>
+        {/* At the bottom, so that the prices of one row stand on one line. */}
+        <span className="mt-auto flex flex-col gap-0.5 pt-1.5">
+          {product.price_inr !== null && sale && <span className={`${l.big} font-bold`}>{money(product.price_inr)}</span>}
+          <Availability product={product} />
+          {product.custom && sale && <span className={l.tiny}>{t("canCustomise")}</span>}
+        </span>
       </span>
     </>
   );

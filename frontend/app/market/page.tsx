@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 import { codeOf, get, queryText, type Page, type Product, type ShopCard, type Workshop } from "@/components/market/api";
-import { ArtisanCard, BESIDE, CRAFT, Empty, Failed, LIST, PageTitle, ProductCard, useMarket, Waiting, WORKSHOP, WorkshopCard } from "@/components/market/parts";
+import { ArtisanCard, BESIDE, CRAFT, Empty, Failed, LIST, PageTitle, ProductCard, SHOPS, useMarket, Waiting, WaitingCards, WORKSHOP, WorkshopCard } from "@/components/market/parts";
 import { Field } from "@/components/market/SignIn";
 import { InstallCard } from "@/components/pwa/Install";
 import { readOptional } from "@/components/voice/shop";
@@ -33,7 +33,7 @@ function fromAddress(address: URLSearchParams): { show: Show; filters: Filters }
 
 /** Everything artisans have published. No login is needed to look. */
 export default function MarketPage() {
-  return <Suspense fallback={<Waiting />}><Market /></Suspense>; // the address is only known in the browser
+  return <Suspense fallback={<Waiting page />}><Market /></Suspense>; // the address is only known in the browser
 }
 
 function Market() {
@@ -171,11 +171,12 @@ function Results({ show, query }: { show: Show; query: string }) {
   }, [show, query, offset, attempt]);
 
   if (code) return <Failed code={code} again={() => setAttempt((n) => n + 1)} />;
-  if (!items) return <Waiting />;
+  const grid = show === "products" ? BESIDE : show === "artisans" ? SHOPS : LIST;
+  if (!items) return <WaitingCards grid={grid} />;
   if (items.length === 0) return <Empty>{t(query ? "nothingFound" : "nothingYet")}</Empty>;
   return (
     <>
-      <ul className={show === "products" ? BESIDE : LIST}>
+      <ul className={grid}>
         {items.map((item) => (
           <li key={item.id}>
             {show === "products" ? <ProductCard product={item as Product} /> : show === "artisans" ? <ArtisanCard shop={item as ShopCard} /> : <WorkshopCard workshop={item as Workshop} />}

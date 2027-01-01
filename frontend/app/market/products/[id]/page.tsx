@@ -22,7 +22,7 @@ export default function ProductPage() {
   const [ordering, setOrdering] = useDraft(`order-open:${id}`, false); // a reload must not close a half-filled form
   const { data: product, code, again } = useLoad(() => get<Product>(`/products/${encodeURIComponent(id)}`), `${id} ${who.state}`);
   if (code) return <Failed code={code} again={again} />;
-  if (!product) return <Waiting />;
+  if (!product) return <Waiting page />;
   const facts = [
     [t("craft"), t(CRAFT[product.craft])],
     [t("material"), t(MATERIAL[product.material])],
@@ -35,13 +35,13 @@ export default function ProductPage() {
   return (
     <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
       <div>
-        <ServerPicture id={product.image_ids[picture]} alt={product.name} className="aspect-square w-full rounded-2xl" />
+        <ServerPicture open whole id={product.image_ids[picture]} alt={product.name} className="aspect-square w-full rounded-2xl" />
         {product.image_ids.length > 1 && (
           <div className="mt-2 grid grid-cols-4 gap-2">
             {product.image_ids.map((image, index) => (
               <button key={image} type="button" aria-label={t("photoNumber", { number: index + 1 })} aria-pressed={index === picture} onClick={() => setPicture(index)}
                 className={`overflow-hidden rounded-xl border-2 ${index === picture ? "border-[var(--color-terracotta-dark)]" : "border-transparent"}`}>
-                <ServerPicture id={image} alt="" className="aspect-square w-full" />
+                <ServerPicture open small id={image} alt="" className="aspect-square w-full" />
               </button>
             ))}
           </div>
