@@ -1,54 +1,56 @@
 # Status: Pranjal
-Updated: 31 Dec 2026, 4:00 pm IST
+Updated: 2 Jan 2027, 12:50 am IST
 
 ## Done and tested
-- Shared backend setup merged to `main` (PR #1): requirements, `.env.example`,
-  `config.py`, `schemas.py` (API contract), empty routers, `main.py` with CORS
-  and `GET /health`, health test.
-- Motif AI + Orders API + optional `customer`/`artisan` fields merged to `main`
-  (PR #4):
-  - `POST /api/motif`: accepts only real JPG/PNG (max 8 MB, 64 px min, 40 MP max).
-  - Live `gemini-helium` motif detection (`50s` timeout, fixed client lifecycle,
-    fast-fail on `429`), OpenCV crop, flat-colour cleanup (`flatten_motif`) and
-    single-colour plain background (`unify_background`).
-  - Saved fallback (`source: "saved"`) returned cleanly on errors/timeouts.
-  - `POST /api/orders`, `GET /api/orders`, `GET /api/orders/{id}`,
-    `POST /api/orders/{id}/quote`, `POST /api/orders/{id}/accept`.
-  - Attaches full `ChartResponse` via `load_chart(chart_id)` (404 if missing) and
-    preserves `chart`, `customer`, and `quote.artisan`.
-  - Thread-safe atomic local JSON fallback (`threading.Lock` + temp file +
-    `os.replace`) when Supabase is empty; HTTP `503` when Supabase fails.
-- 3 Public Domain Taj Mahal sample photos + saved clean motifs merged to `main`
-  (PR #5) with credits in `backend/app/motif/saved/samples/CREDITS.md`.
-- Hindi/English Schemes & Melas page (`/artisan/opportunities`) with 5
-  live-verified official government URLs merged to `main` (PR #6).
-- Live deployment and marketplace cutover verified:
-  - Backend live on Render (`https://up-hack.onrender.com`), frontend live on
-    Vercel (`https://kalasetu-odop.vercel.app`), CORS verified (`200 OK`).
-  - New `kalasetu-marketplace` Supabase project configured with
-    `database/schema.sql`, `database/002_marketplace.sql`, `service_role` grants,
-    public Storage bucket `kalasetu-images`, and Email Auth (`Confirm email` off).
-  - Render updated with `SUPABASE_URL`, `SUPABASE_KEY` (secret), and
-    `SUPABASE_ANON_KEY` (publishable); Vercel updated with
-    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable only).
-  - Live end-to-end demo verified:
-    - Artisan `Demo Karigar, Bhadohi` published shop + `Demo Floral Medallion Carpet`
-      with uploaded public-domain motif photo (`sample_taj_geometry.png`).
-    - Customer `Demo Customer` placed order `ABCB87`; walked through full lifecycle
-      (`Quote sent` -> `Agreed` -> `Getting the materials` -> `Weaving` ->
-      `Finishing` -> `Ready` -> `Completed`), saved `5/5` demo review, and verified
-      QR Carpet Passport.
-    - Guest order `#CD5FCA07` created without login and confirmed on
-      `GET /api/orders` with its preview image visible on `/orders`.
+- Shared backend setup merged to `main` (PR #1) and Motif AI + Orders API merged
+  to `main` (PR #4, PR #5, PR #11 `better-motif`).
+- **Phase 1 — Mela Planner & Government Schemes preparation workflow:**
+  - Added additive Supabase migration `database/003_opportunities_prep.sql`
+    (`public.artisan_opportunity_prep` table, `updated_at` trigger, strict
+    per-user RLS policies `auth.uid() = user_id`, grants for `authenticated`
+    and `service_role`).
+  - Enriched `frontend/app/artisan/opportunities/opportunities.json` with
+    bilingual (`en`/`hi`) checklists for all 5 verified entries:
+    - Schemes (`pm-vishwakarma`, `up-odop`, `pehchan-card`): `eligibility` and
+      `documents`.
+    - Melas (`surajkund-mela`, `dilli-haat`): `eligibility`, `documents`,
+      `stall`, `travel`, `inventory`, and `packing`.
+  - Upgraded `frontend/app/artisan/opportunities/page.tsx` with:
+    - Filter tabs (`All`, `Schemes`, `Melas`, `Saved`) with live counts.
+    - Save/bookmark toggle on every card.
+    - Live checklist progress bar (`X / Y ready`).
+    - Expandable grouped preparation checklists + notes field (max 1,000 chars).
+    - Preparation status selector (`Not started` / `Preparing` / `Applied on
+      official site`) — all registrations remain strictly on official `.gov.in`
+      / `.in` sites.
+    - Real Supabase REST persistence via existing `useAccount()` / `token()`
+      when signed in, with graceful `localStorage` fallback when signed out or
+      before the SQL migration is applied (clearly labelled on screen).
+  - Re-verified all 5 official URLs live (`HTTP 200` on 2 Jan 2027).
+  - Verified full Next.js production build (`npm --prefix frontend run build`
+    passed, `/artisan/opportunities` `12.7 kB`, zero errors/warnings in our
+    files).
+- Live deployment and marketplace cutover verified earlier:
+  - Backend on Render (`https://up-hack.onrender.com`), frontend on Vercel
+    (`https://kalasetu-odop.vercel.app`), Supabase `kalasetu-marketplace` with
+    `schema.sql`, `002_marketplace.sql`, `kalasetu-images` bucket, and Email
+    Auth.
+  - End-to-end demo order `ABCB87` and guest order `#CD5FCA07` verified.
 
 ## In progress
-- Submission slides.
+- Phase 1 verification: Supabase storage PR (`pranjal/supabase-storage`) and
+  transient Gemini retry PR (`pranjal/motif-retry`) awaiting merge to `main`.
 
 ## Next step
-1. Final check before submission freeze.
-2. Remove the 4 older unattributed fallback motifs if desired so only the 3
-   public-domain Taj Mahal samples remain in `backend/app/motif/saved/`.
+1. Run `database/003_opportunities_prep.sql` in the `kalasetu-marketplace`
+   Supabase SQL Editor to enable cross-device account sync for `/artisan/opportunities`.
+2. Verify saved schemes/checklists persist across reload when signed in as the
+   demo artisan account, and verify RLS isolates another user's rows.
+3. Run a live Gemini motif smoke test against 3–5 real photos after merging
+   `pranjal/motif-retry`.
+4. Commit and open a PR for Phase 1 Opportunities Planner when ready.
 
 ## Blocked or needed from others
-- Voice mic quoting in the browser demo was tested via typed fallback (headless
-  browser had no microphone); test one live Hindi voice quote from a phone.
+- Coordinate merge order into `main` for `pranjal/supabase-storage`,
+  `pranjal/motif-retry`, and this opportunities planner work.
+- Test one live Hindi voice quote from a phone with a microphone.
