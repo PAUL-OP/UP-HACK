@@ -132,6 +132,10 @@ function QuoteSteps({ order, profile }: { order: Order; profile: Profile }) {
 
   async function onYes() {
     if (alreadySending.current || draft.price === null || draft.days === null) return;
+    if (!navigator.onLine) {
+      setProblem("errorOffline"); // nothing left this phone, so we can say so
+      return;
+    }
     const thisVisit = visit.current;
     alreadySending.current = true;
     setSending(true);

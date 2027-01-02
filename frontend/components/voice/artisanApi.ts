@@ -9,6 +9,7 @@ import { change, codeOf, get, type MarketOrder, type Page } from "../market/api"
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 
+const MAX_ORDERS = 2000;
 const ORDER_TIMEOUT_MS = 15_000;
 const SPEAK_TIMEOUT_MS = 16_000; // backend gives up at 15 s
 const LISTEN_TIMEOUT_MS = 30_000; // backend gives up at 25 s
@@ -108,8 +109,16 @@ export const isMarketOrder = (order: Order): order is MarketOrder => "events" in
 
 export async function listOrders(): Promise<Order[]> {
   if (USE_MOCKS) return sampleOrders.map((order) => ({ ...order }));
-  const mine = await own(() => get<Page<MarketOrder>>("/orders"));
-  if (mine) return mine.items;
+  const mine = await own(async () => {
+    const all: MarketOrder[] = [];
+    for (let offset = 0; offset < MAX_ORDERS; offset += 100) { // the server gives 100 at a time, and the counts need them all
+      const page = await get<Page<MarketOrder>>(`/orders?offset=${offset}`);
+      all.push(...page.items.filter((order) => !all.some((known) => known.id === order.id))); // a new order moves the others
+      if (!page.more) break;
+    }
+    return all;
+  });
+  if (mine) return mine;
   return call<Order[]>("/api/orders", {}, ORDER_TIMEOUT_MS, asJson);
 }
 

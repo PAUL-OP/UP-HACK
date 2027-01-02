@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { imageUrl } from "../voice/artisanApi";
+import { useDraft } from "../voice/draft";
 import { readTypedNumber } from "../voice/quote";
 import { CARD, Picture } from "../voice/ScreenParts";
 import { PhotoField, SpokenField } from "../voice/ShopParts";
@@ -103,7 +104,7 @@ export function Messages(props: Props & { side: "customer" | "artisan" }) {
   const { order, side } = props;
   const { t, l } = useMarket();
   const date = useDate();
-  const [body, setBody] = useState("");
+  const [body, setBody] = useDraft(`message:${order.id}`, "");
   const [asking, setAsking] = useState(false); // for another price or date
   const [price, setPrice] = useState("");
   const [days, setDays] = useState("");

@@ -8,6 +8,7 @@ import { getOrder, isNotFound, type Order } from "@/lib/api";
 import { useMyOrders } from "@/lib/my-orders";
 import { useOrderState } from "@/lib/order-context";
 import { imageUrl } from "@/components/chart/ChartImage";
+import { AccountOrders } from "@/components/market/AccountOrders";
 import {
   Button,
   Card,
@@ -55,13 +56,15 @@ export default function MyOrdersPage() {
     <div className="min-h-[100dvh] bg-parchment text-indigo-ink flex flex-col overflow-x-clip">
       <HeritageHeader onBack={() => router.push("/")} />
       <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-6 pb-12">
-        <div className="w-full max-w-md lg:max-w-6xl space-y-5">
+        <div className="w-full max-w-md md:max-w-3xl lg:max-w-6xl space-y-5">
           <div className="text-center space-y-1.5">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.2] text-indigo">
               {t("title")}
             </h1>
             <p className="text-sm text-indigo-muted">{t("intro")}</p>
           </div>
+
+          <AccountOrders />
 
           {rows === null ? (
             <div role="status" className="space-y-3">

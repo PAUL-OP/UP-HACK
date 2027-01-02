@@ -1,5 +1,44 @@
 # What was tested, and how to test it yourself
 
+## The app, 2 January 2027
+
+| What | Real | Stand-in | Result |
+|---|---|---|---|
+| App and layouts in Chrome (`run.mjs --pwa`) | Screens, backend, Postgres, access rules, service worker | Supabase login and file server | 20 of 20 |
+| Marketplace in Chrome (`--market`) | The same | The same, and Sarvam | 14 of 14 |
+| The four sample shops in Chrome (`--shops`): pictures, search, filters, order, dashboard | The same | The same, and Sarvam | 10 of 10 |
+| Artisan screens in Chrome | Screens, backend | Sarvam | 42 of 42 |
+| Backend | Postgres, access rules | Supabase login, Sarvam, Gemini | 1,555 of 1,555 |
+| Frontend unit tests | - | - | 34 of 34 |
+| The six demo sentences, real Sarvam, **speech made by a computer** | Sarvam speaks and listens | No person spoke | 6 of 6 |
+| Lighthouse, `/market`, as a phone, on this laptop | - | - | Speed 73, accessibility 100, best practices 100, search 100 |
+
+The layout test opens every page in both languages at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px. It looks for
+sideways scrolling, cut text, two menus, a bar that covers the end of the page and Hindi under 13 px. The
+phone sizes are Chrome on a laptop, **not a phone**. "Installed" is imitated too: Chrome was asked whether it would allow
+installing (yes), but nobody installed it.
+
+The biggest picture in the market appears after 5.4 s on Lighthouse's slow phone: it waits for the product list, and that
+waits for the scripts. Since then the lists use small WebP pictures. Lighthouse was not run again after that.
+
+**Seen once:** in one of four marketplace runs the click on the stars of a review did nothing, and that test failed. The
+other three runs passed without a change. The cause is not known.
+
+**NOT TESTED:** a real Android phone or iPhone, Safari, Firefox, a real installation by a person, the deployed
+site, a real Supabase project (Pranjal tested the marketplace there on 31 December, before this change).
+
+**Found late, and fixed:** about 1 page load in 20 reported a React start error (418). React then draws the page again, so
+nobody sees it, but it costs time. Counted over many loads: 29 in 600 before the fix, 1 in 1,314 after it. `main` had 0 in 1,050.
+
+### To do by hand, on a real phone (needs HTTPS, so the Vercel preview)
+1. Android, Chrome: open the site, tap "Install the app". Is the icon whole, and is there no address bar?
+2. iPhone, Safari: Share, "Add to Home Screen". Open it and sign in. Close it, open it again: still signed in?
+3. Is anything hidden by the line at the bottom or by the camera at the top?
+4. Speak a price in the installed app. On an iPhone the microphone asks again in the app.
+5. Take a photo for a product with the camera.
+6. Aeroplane mode: open the app, try to send a message. It must say that nothing was sent.
+7. Scan the QR code of a passport.
+
 **Marketplace:** results in `FINAL_REPORT.md`, how to run it in `marketplace-setup.md`. The rest of this
 page is about the voice and the artisan screens.
 

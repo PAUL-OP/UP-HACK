@@ -228,7 +228,7 @@ export default function RequestPage() {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center px-4 sm:px-6 pt-4 pb-12">
-        <div className="w-full max-w-md lg:max-w-6xl space-y-5">
+        <div className="w-full max-w-md md:max-w-3xl lg:max-w-6xl space-y-5">
           {/* Heading */}
           <div className="text-center space-y-1.5 animate-fade-up">
             <h1 className="font-display font-bold text-[30px] sm:text-[34px] leading-[1.12] text-indigo">

@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 from app.chart.storage import load_chart
 from app.market import db
 from app.market.db import fail
-from app.market.images import clean_picture
+from app.market.images import card_picture, clean_picture
 from app.market.models import (Accept, Account, Booking, Craft, End, Message, NewAccount, NewOrder,
                                NewQuote, Product, Progress, Review, Shop, Workshop)
 from app.motif.validate import MAX_BYTES
@@ -182,10 +182,12 @@ def add_image(user: User, image: UploadFile = File(...), product_id: Optional[UU
 
 
 @router.get("/images/{image_id}")
-def get_image(image_id: UUID, reader: Reader) -> Response:
+def get_image(image_id: UUID, reader: Reader, size: Literal["full", "card"] = "full") -> Response:
     row = db.one(reader, "images", str(image_id))
+    picture = db.get_file(reader, f"{row['owner_id']}/{image_id}.jpg")
+    small = card_picture(picture) if size == "card" else None
     # Not kept by shared caches: a shop can be closed at any time.
-    return Response(db.get_file(reader, f"{row['owner_id']}/{image_id}.jpg"), media_type="image/jpeg", headers={
+    return Response(small or picture, media_type="image/webp" if small else "image/jpeg", headers={
         "Cache-Control": "private, max-age=300", "Vary": "Authorization", "X-Content-Type-Options": "nosniff"})
 
 

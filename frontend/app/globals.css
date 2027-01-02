@@ -362,6 +362,47 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* The bar at the bottom of phones and tablets (components/pwa/BottomNav.tsx) */
+:root {
+  --app-nav: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  :root {
+    --app-nav: 0px;
+  }
+}
+@media print {
+  :root {
+    --app-nav: 0px;
+  }
+}
+.app-frame {
+  padding: 0 env(safe-area-inset-right, 0px) var(--app-nav) env(safe-area-inset-left, 0px);
+}
+/* A page fills the screen together with the bar, not more. */
+.app-frame > .min-h-dvh,
+.app-frame > .min-h-\[100dvh\] {
+  min-height: calc(100dvh - var(--app-nav));
+}
+
+/* Only in the installed app on a phone or tablet: no website footer, no long-press menu on buttons. */
+@media (display-mode: standalone) and (max-width: 1023px) {
+  .site-footer {
+    display: none;
+  }
+  button,
+  nav a {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+}
+
+/* Hindi letters have more detail than English ones, so very small labels are larger in Hindi. */
+:lang(hi):is(.text-\[10px\], .text-\[11px\], .text-xs) {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
 /* Nice warm selection highlight */
 ::selection {
   background: rgba(246, 195, 61, 0.55);

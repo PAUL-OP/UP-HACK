@@ -4,6 +4,9 @@
 // --serve     no tests: keep the app running, to try it by hand or on a phone
 // --no-build  reuse the last build
 // --market    the marketplace, with a real local database (needs KALASETU_LOCAL_DB)
+// --pwa       the installable app and all layouts, with the same database and sample data
+// --shops     the sample shops: pictures, search, orders, and that seeding twice adds nothing
+// --demo      no tests: the marketplace with sample people and orders, to try it by hand
 //
 // It starts a small stand-in for Sarvam, the real backend, and a copy of
 // the team's real Next.js app outside the repo. Nothing is written into the repo.
@@ -16,6 +19,8 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { addShops, DEMO, seed } from "./demo.mjs";
+
 const here = fileURLToPath(new URL(".", import.meta.url));
 const frontend = join(here, "../../..");
 const backend = process.env.BACKEND_DIR || join(frontend, "../backend");
@@ -23,7 +28,10 @@ const app = process.env.TEST_APP_DIR || join(tmpdir(), "kalasetu-browser-tests")
 const windows = process.platform === "win32";
 const python = process.env.PYTHON || join(backend, windows ? ".venv/Scripts/python.exe" : ".venv/bin/python");
 const live = process.argv.includes("--live");
-const market = process.argv.includes("--market");
+const demo = process.argv.includes("--demo");
+const pwa = process.argv.includes("--pwa");
+const shops = process.argv.includes("--shops");
+const market = demo || pwa || shops || process.argv.includes("--market");
 const offset = Number(process.env.PORT_OFFSET || 0); // for a second run next to a first one
 const PORT = { sarvam: 8124 + offset, backend: 8123 + offset, real: 3123 + offset, sample: 3124 + offset, ...(market && { stack: 8500 + offset, database: 8501 + offset, tables: 8502 + offset }) };
 
@@ -237,6 +245,38 @@ if (!chart_id) {
   process.exit(1);
 }
 
+// The backend takes JPG and PNG only, as from a phone. In the repo the pictures are WebP, which is half the size.
+const toJpeg = `
+import sys, pathlib, cv2
+for file in pathlib.Path(sys.argv[1]).glob("*.webp"):
+    cv2.imwrite(str(pathlib.Path(sys.argv[2]) / (file.stem + ".jpg")), cv2.imread(str(file)), [cv2.IMWRITE_JPEG_QUALITY, 92])
+`;
+const place = { api: `http://localhost:${PORT.backend}`, stack: supabase.url, anon: supabase.anon, photos: data };
+const sample = demo || pwa || shops
+  ? await Promise.resolve(must(python, ["-c", toJpeg, join(here, "demo-photos"), data]))
+      .then(() => seed({ ...place, chartId: chart_id }))
+      .then(async (made) => (shops ? { ...made, again: await addShops(place) } : made))
+      .catch(async (error) => {
+        console.error(`Stopped: ${error.message}`);
+        await stop(); // or the database would go on running
+        process.exit(1);
+      })
+  : null;
+
+if (demo) {
+  const at = `http://localhost:${PORT.real}`;
+  console.log(`\nReady. Everything here is sample data on this computer, and it is deleted when you stop.
+  Customer side  ${at}/           ${DEMO.customer}   password: ${DEMO.password}
+  Artisan side   ${at}/artisan    ${DEMO.artisan}    password: ${DEMO.password}
+  Sign in at     ${at}/account    Use two browsers, or one normal and one private window.
+  Shops (same password)
+${[{ id: sample.artisanId, email: DEMO.artisan }, ...Object.values(sample.shops)].map((shop) => `    ${shop.email.padEnd(24)} ${at}/market/artisans/${shop.id}`).join("\n")}
+  Voice: ${live ? "real Sarvam" : "a stand-in that understands no speech (add --live for real Sarvam)"}
+Press Ctrl+C to stop.`);
+  if (process.env.SEED_FILE) writeFileSync(process.env.SEED_FILE, JSON.stringify({ ...DEMO, ...sample }));
+  await new Promise(() => {});
+}
+
 if (process.argv.includes("--serve")) {
   await api("orders", asJson({ chart_id, budget_inr: 18000, deadline_days: 30 }));
   console.log(`\nOpen http://localhost:${PORT.real}/artisan (one test order, ${live ? "real Sarvam" : "no real speech"}).`);
@@ -244,9 +284,9 @@ if (process.argv.includes("--serve")) {
   await new Promise(() => {});
 }
 
-const file = live ? "live.browser.mjs" : market ? "market.browser.mjs" : "artisan.browser.mjs";
+const file = pwa ? "pwa.browser.mjs" : shops ? "shops.browser.mjs" : live ? "live.browser.mjs" : market ? "market.browser.mjs" : "artisan.browser.mjs";
 cpSync(join(here, file), join(app, file)); // next to its packages
-const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit", env: { ...process.env, CHART_ID: chart_id, PHOTO: join(backend, "app/motif/saved/sample_taj_pietra_dura.png") } });
+const tests = spawn(process.execPath, [file], { cwd: app, stdio: "inherit", env: { ...process.env, CHART_ID: chart_id, SEED: JSON.stringify({ ...DEMO, ...sample }), PHOTO: join(backend, "app/motif/saved/sample_taj_pietra_dura.png") } });
 tests.on("exit", async (code) => {
   await stop();
   process.exit(code ?? 1);

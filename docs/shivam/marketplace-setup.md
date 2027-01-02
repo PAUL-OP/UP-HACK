@@ -1,5 +1,8 @@
 # Marketplace: setup, demo, going live
 
+> Online since 31 December 2026 (see `docs/status/pranjal.md`). "Going live" below is kept for a new project.
+> A demo with ready sample people and orders: `run.mjs --demo`, see `pwa.md`.
+
 ## Try it on your computer (Windows)
 
 It needs a folder with three free tools. Nothing is installed into Windows. On Shivam's laptop
@@ -41,7 +44,7 @@ Say it clearly: accepted does not mean paid, and artisans' details are not check
 
 ## Going live: only with Pranjal's yes
 
-Nothing here was run on a real Supabase project. **Try it on a new, empty project first.**
+**For another project, try it on a new, empty one first.**
 
 1. Make a backup of the live `orders` table.
 2. **Check `SUPABASE_KEY` on Render first.** The migration switches on row level security for

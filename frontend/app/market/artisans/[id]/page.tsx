@@ -7,7 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useAccount } from "@/components/market/account";
 import { change, get, type Product, type Review, type ShopCard, type Workshop } from "@/components/market/api";
 import { chooseArtisan } from "@/components/market/chosen";
-import { CRAFT, Empty, Failed, LIST, Notice, PAIRS, Place, ProductCard, Rating, ServerPicture, useAction, useDate, useLoad, useMarket, useYears, Waiting, WorkshopCard, Wrong } from "@/components/market/parts";
+import { CRAFT, Empty, Failed, LIST, Notice, Offers, PAIRS, Place, ProductCard, Rating, ServerPicture, useAction, useDate, useLoad, useMarket, useYears, Waiting, WorkshopCard, Wrong } from "@/components/market/parts";
 import { CARD } from "@/components/voice/ScreenParts";
 
 type Whole = { shop: ShopCard; products: Product[]; workshops: Workshop[]; reviews: Review[] };
@@ -21,11 +21,13 @@ export default function StorefrontPage() {
   const router = useRouter();
   const { data, code, again } = useLoad(() => get<Whole>(`/artisans/${encodeURIComponent(id)}`), `${id} ${who.state}`);
   if (code) return <Failed code={code} again={again} />;
-  if (!data) return <Waiting />;
+  if (!data) return <Waiting page />;
   const { shop, products, workshops, reviews } = data;
   const mine = who.state === "in" && who.id === shop.id;
   const forSale = products.filter((product) => product.kind !== "past_work");
   const past = products.filter((product) => product.kind === "past_work");
+  // Past work first: what is for sale is in the list below anyway.
+  const banner = past.find((product) => product.image_ids.length > 0)?.image_ids[0] ?? shop.preview_id;
 
   function commission() {
     chooseArtisan({ id: shop.id, name: shop.name });
@@ -39,29 +41,30 @@ export default function StorefrontPage() {
           <Link href="/artisan/shop" className="font-semibold underline underline-offset-4">{t("editShop")}</Link>
         </Notice>
       )}
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
-      <section className={`flex items-start gap-3.5 p-5 ${CARD}`}>
-        <ServerPicture id={shop.photo_id} alt={shop.name} className="size-16 shrink-0 rounded-xl lg:size-32" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className={`${l.title} leading-tight break-words`}>{shop.name}</h1>
-          <Place place={shop.place} district={shop.district} />
-          <p className={l.text}>{t(CRAFT[shop.craft])} · {years(shop.experience_years)}</p>
-          <Rating rating={shop.rating} count={shop.reviews} />
-          {shop.skills && <p className={`${l.small} break-words`}><strong>{t("skills")}:</strong> {shop.skills}</p>}
-          {shop.apprentice && <p className={`${l.small} font-semibold text-peacock-dark`}>{t("takesApprentices")}</p>}
-          <p className={`${l.tiny} text-[var(--color-indigo-muted)]`}>{t("selfDeclared")}</p>
+      <section className={`overflow-hidden ${CARD}`}>
+        {/* One of the shop's own pictures as a banner. The whole picture is in a list below. */}
+        {banner && <ServerPicture open id={banner} alt="" className="h-40 w-full object-[center_35%] sm:h-60 lg:h-80" />}
+        <div className="flex flex-col gap-5 p-5 md:flex-row md:items-start lg:gap-8 lg:p-7">
+          <ServerPicture open small id={shop.photo_id} alt={shop.name} className={`relative size-32 shrink-0 rounded-2xl border-4 border-ivory lg:size-44 ${banner ? "-mt-16 lg:-mt-24" : ""}`} />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <h1 className="font-display text-2xl leading-tight font-bold break-words lg:text-3xl">{shop.name}</h1>
+            <Place place={shop.place} district={shop.district} />
+            <p className={l.text}>{t(CRAFT[shop.craft])} · {years(shop.experience_years)}</p>
+            <Rating rating={shop.rating} count={shop.reviews} />
+            {shop.skills && <p className={`${l.small} break-words`}><strong>{t("skills")}:</strong> {shop.skills}</p>}
+            <Offers shop={shop} />
+            <p className={`${l.tiny} text-[var(--color-indigo-muted)]`}>{t("selfDeclared")}</p>
+          </div>
+          {!mine && (
+            <div className="flex flex-col gap-3 md:w-60 md:shrink-0">
+              {shop.custom && <button type="button" onClick={commission} className={l.main}><Palette aria-hidden="true" className="size-4 shrink-0" />{t("commission")}</button>}
+              {!shop.custom && <p className={l.small}>{t("errNoCustom")}</p>}
+              <FavouriteButton id={shop.id} />
+            </div>
+          )}
         </div>
       </section>
-      {!mine && (
-        <div className="flex flex-col gap-3">
-          {shop.custom
-            ? <button type="button" onClick={commission} className={l.main}><Palette aria-hidden="true" className="size-4 shrink-0" />{t("commission")}</button>
-            : <p className={`self-center ${l.small}`}>{t("errNoCustom")}</p>}
-          <FavouriteButton id={shop.id} />
-        </div>
-      )}
-      </div>
-      {shop.story && <Part title={t("story")}><p className={`${l.text} leading-relaxed break-words whitespace-pre-line`}>{shop.story}</p></Part>}
+      {shop.story && <Part title={t("story")}><p className={`max-w-3xl ${l.text} leading-relaxed break-words whitespace-pre-line`}>{shop.story}</p></Part>}
       <Part title={t("tabProducts")}>
         {forSale.length ? <ul className={PAIRS}>{forSale.map((product) => <li key={product.id}><ProductCard product={product} /></li>)}</ul> : <Empty>{t("noProducts")}</Empty>}
       </Part>

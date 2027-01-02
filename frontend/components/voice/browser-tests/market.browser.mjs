@@ -170,7 +170,7 @@ await test("start: a customer on another device finds the shop and product witho
   await p.page.fill("[name=search]", "nothing has this name");
   await p.see(p.m("nothingFound"));
   await p.page.fill("[name=search]", PRODUCT);
-  await p.page.locator("summary").filter({ hasText: p.m("filters") }).click();
+  await p.page.getByRole("button", { name: p.m("filters") }).click();
   await p.page.fill("[name=max_price]", "14999");
   await p.see(p.m("nothingFound"));
   await p.page.fill("[name=max_price]", "15000");

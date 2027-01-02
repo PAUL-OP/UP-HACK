@@ -59,6 +59,11 @@ export function RecordButton({ onAudio, onBusy, small }: Props) {
       return;
     }
 
+    if (!navigator.onLine) {
+      fail("micOffline"); // before speaking, not after
+      return;
+    }
+
     const thisVisit = visit.current;
     const left = () => visit.current !== thisVisit;
     setState("starting");

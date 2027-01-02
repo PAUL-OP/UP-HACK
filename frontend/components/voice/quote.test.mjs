@@ -145,7 +145,7 @@ test("Hindi and English have the same messages with the same values", () => {
 
 // ---------- all visible text lives in messages/ (AGENTS.md rule 7) ----------
 
-const sourceFiles = ["../../app/artisan/", "../../app/market/", "../../app/account/", "./", "../market/"].flatMap((folder) => {
+const sourceFiles = ["../../app/artisan/", "../../app/market/", "../../app/account/", "./", "../market/", "../pwa/", "../../app/offline/"].flatMap((folder) => {
   const base = new URL(folder, import.meta.url);
   return readdirSync(base, { recursive: true })
     .filter((name) => /\.tsx?$/.test(name) && !/browser-tests|^(wool|opportunities)/.test(name)) // teammates' pages
@@ -214,4 +214,11 @@ test("each language uses its own script", () => {
       assert.doesNotMatch(text, /[A-Za-z]/, `${section}.${key}`);
     }
   }
+});
+
+test("every text of the menus and the app is used", () => {
+  const code = [...sourceFiles.map((file) => file.text), ...["../ui/HeritageChrome.tsx", "../../app/manifest.ts", "../../app/error.tsx", "../../app/not-found.tsx"]
+    .map((name) => readFileSync(new URL(name, import.meta.url), "utf8"))].join("\n");
+  const unused = ["nav", "pwa"].flatMap((section) => Object.keys(load("en")[section]).filter((key) => !code.includes(`"${key}"`) && !code.includes(`${section}.${key}`)));
+  assert.deepEqual(unused, []);
 });

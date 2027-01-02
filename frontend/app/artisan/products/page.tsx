@@ -8,6 +8,7 @@ import { change as send, get, uploadPicture, type Craft, type Material, type Pro
 import { Check, Form, MoveOffer, PicturesField, Saved, type Pictures } from "../../../components/market/editing";
 import { CRAFT, Empty, Failed, GRID, KIND, MATERIAL, money, ProductCard, useAction, useLoad, useMarket, Waiting, Wrong, type Key } from "../../../components/market/parts";
 import { NeedAccount } from "../../../components/market/SignIn";
+import { useDraft } from "../../../components/voice/draft";
 import { useLanguage } from "../../../components/voice/language";
 import { PhoneProductsPage } from "../../../components/voice/PhoneProductsPage";
 import { BackLink, MAIN_BUTTON, OTHER_BUTTON, Picture } from "../../../components/voice/ScreenParts";
@@ -78,7 +79,7 @@ function toValues(draft: Draft): ProductValues | Key {
 function Catalogue() {
   const { t } = useMarket();
   const { data, code, again } = useLoad(() => get<Product[]>("/my/products"), "my products");
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useDraft<Draft | null>("product", null);
   const [checking, setChecking] = useState(false);
   const [bad, setBad] = useState<Key | null>(null);
   const [micBusy, setMicBusy] = useState(false);
