@@ -18,11 +18,9 @@ export function Offers({ group, busy, send }: PartProps) {
   const { t } = useWool();
   const [adding, setAdding] = useState(false);
   const comparing = group.status === "comparing";
-  const picked = group.offers.find((offer) => offer.id === group.offer_id);
   const mayAct = comparing && group.confirmed;
   return (
     <section className="flex flex-col gap-4">
-      {picked && <Shares group={group} offer={picked} />}
       <h2 className="text-2xl font-bold">{t("offers")}</h2>
       {group.offers.length === 0 && <p className={`p-5 text-center text-lg ${CARD}`}>{t("noOffers")}</p>}
       {group.offers.length > 1 && <Compare group={group} />}
@@ -110,7 +108,7 @@ function OfferCard({ group, offer, busy, send, mayAct }: PartProps & { offer: Of
   );
 }
 
-function Shares({ group, offer }: { group: Group; offer: Offer }) {
+export function Shares({ group, offer }: { group: Group; offer: Offer }) {
   const { t } = useWool();
   return (
     <Box title={`${t("shares")}: ${offer.supplier}`}>

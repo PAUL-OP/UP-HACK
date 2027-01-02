@@ -9,7 +9,7 @@ import { get } from "../market/api";
 import { useDate, useLoad } from "../market/parts";
 import { useColourName } from "../voice/language";
 import { Loading, MAIN_BUTTON, OTHER_BUTTON, Problem } from "../voice/ScreenParts";
-import { Offers } from "./Offers";
+import { Offers, Shares } from "./Offers";
 import { Box, hasPhone, isNotReady, PrintButton, StepBar, Sure, Swatch, TextInput, today, useChange, useItemName, useWool, WhatsApp, Wrong,
   type Group, type MyWool, type Send } from "./kit";
 import { keyOf, PARTS, showKg } from "./numbers";
@@ -35,6 +35,7 @@ export function GroupPage({ id }: { id: string }) {
   if (!group) return <Loading />;
   const props = { group, busy, send };
   const open = ["collecting", "confirmed", "comparing"].includes(group.status);
+  const picked = group.offers.find((offer) => offer.id === group.offer_id);
   const buying = ["comparing", "picked"].includes(group.status) || group.offer_id !== null;
   return (
     <div className="flex flex-col gap-5">
@@ -48,6 +49,7 @@ export function GroupPage({ id }: { id: string }) {
       {group.status === "closed" && <p className="rounded-xl bg-sand-wash p-3 text-lg font-semibold">{t("closedText")}</p>}
       {group.status !== "collecting" && group.status !== "closed" && !group.confirmed && <p className="rounded-xl bg-sand-wash p-3 text-lg">{t("leftOut")}</p>}
 
+      {picked && <Shares group={group} offer={picked} />}
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
         <div className="flex min-w-0 flex-col gap-5">
           {group.status === "collecting" && <MyPart {...props} />}

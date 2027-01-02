@@ -159,6 +159,16 @@ POST /api/voice/answer  audio file, asked_for: "name"|"place"|"years"|"story", l
 
 /api/market/...         orders with accounts: docs/shivam/marketplace-api.md
 
+My wool and group buying, for a signed-in karigar (backend/app/chart/my_wool.py):
+GET    /api/market/my/wool            -> MyWool, with the karigar's groups
+POST   /api/market/my/wool            {client_key, material: "wool"|"cotton", colour, shade?, grams, note?} -> MyWool
+PUT    /api/market/my/wool/{id}       the same without client_key -> MyWool;   DELETE -> MyWool
+PUT    /api/market/my/wool/bought     {ref, bought} -> MyWool
+POST   /api/market/wool-groups        {client_key, name, place, last_date} -> Group
+POST   /api/market/wool-groups/join   {code} -> Group
+GET    /api/market/wool-groups/{id}   -> Group;   PUT .../wool {refs};   PUT .../own-prices {prices}
+POST   /api/market/wool-groups/{id}/confirm|code|date|end|move|shades|offers|vote|pick|close|leave
+
 Customer = {name, city}                              # optional, max 80 chars each
 Artisan  = {name, place, experience_years}           # optional, max 80 chars, 0-80 yrs
 Order = {id, chart_id, chart, budget_inr, deadline_days, customer: Customer | null,
@@ -181,6 +191,12 @@ motif's own background and has a border.
 **Wool pool:** only accepted orders with a chart count. `separate_cost_inr` is
 buying alone, `cost_inr` is buying together. The prices are samples we made up.
 Always show "Sample prices, not a real supplier quote".
+
+**My wool and groups:** amounts are whole grams, money is whole paise, and shares add up
+exactly (`group_sums.py`). The rules are in `database/004_group_buying.sql`. Without these
+tables the answer is 503 `wool_not_ready`, and `/artisan/wool` shows the sample page. A
+supplier's offer is always "Supplier quote, entered by <name>", never "verified". A saving is
+only shown against a price that the member typed in. No payments.
 
 **Check for the chart:** a 5 x 7 ft carpet at 8 knots per inch each way is a
 480 x 672 grid, which is 322,560 knots.

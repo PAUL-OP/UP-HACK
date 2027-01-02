@@ -113,6 +113,9 @@ try {
   };
   await order({ chart_id: chart.chart_id, quantity: 2 });
   await order({ note: "A plain blue rug" });
+  const demo = await call("", "POST", "/orders", { chart_id: chart.chart_id, budget_inr: 9000, deadline_days: 30 }); // for the sample page
+  await call("", "POST", `/orders/${demo.id}/quote`, { price_inr: 9000, days: 30 });
+  await call("", "POST", `/orders/${demo.id}/accept`);
 
   // ---------- The sample page for everybody else ----------
   step = "sample page";
