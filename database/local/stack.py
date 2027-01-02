@@ -37,7 +37,8 @@ from fastapi.responses import JSONResponse, RedirectResponse  # noqa: E402
 DATABASE = Path(__file__).resolve().parents[1]
 PG = TOOLS / "node_modules/@embedded-postgres/windows-x64/native"
 SECRET = "local-tests-only-not-a-real-secret-0123456789"
-FILES = [DATABASE / "local/supabase_parts.sql", DATABASE / "schema.sql", DATABASE / "002_marketplace.sql"]
+FILES = [DATABASE / "local/supabase_parts.sql", DATABASE / "schema.sql", DATABASE / "002_marketplace.sql",
+         DATABASE / "003_opportunities_prep.sql", DATABASE / "004_group_buying.sql"]
 
 
 def token(role: str, user: str | None = None, version: int = 0, seconds: int = 3600) -> str:
