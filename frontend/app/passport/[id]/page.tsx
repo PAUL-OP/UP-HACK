@@ -64,6 +64,11 @@ export default function PassportPage() {
   // Local state for order data (needed for direct URL navigation)
   const [localOrder, setLocalOrder] = useState<Order | null>(null);
   const [isLoadingOrder, setIsLoadingOrder] = useState(true);
+  const stateOrderRef = useRef(state.order);
+
+  useEffect(() => {
+    stateOrderRef.current = state.order;
+  }, [state.order]);
 
   useEffect(() => {
     if (!params.id) return;
@@ -80,10 +85,11 @@ export default function PassportPage() {
         setIsLoadingOrder(false);
       } else {
         // Don't overwrite an accepted order with a lower status (mock mode fix)
-        if (state.order?.status === "accepted" && result.status !== "accepted") {
-          setLocalOrder(state.order);
+        const currentOrder = stateOrderRef.current;
+        if (currentOrder?.status === "accepted" && result.status !== "accepted") {
+          setLocalOrder(currentOrder);
           setIsLoadingOrder(false);
-          generateQrCode(state.order.id);
+          generateQrCode(currentOrder.id);
         } else {
           // Store both in state (for flow) and local (for direct navigation)
           dispatch({ type: "setOrder", payload: result });
