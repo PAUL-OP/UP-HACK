@@ -67,7 +67,19 @@ deletes the data. Everything in it is marked as a sample.
 | Artisan | http://localhost:3123/artisan | `artisan@demo.example` | `demo-only-local` |
 | Backend | http://localhost:8123/docs | | |
 
-These accounts exist only in that local database. Never make them on the live site.
+| Other shops | `/market/artisans/...`, printed at the start | `sunita@demo.example`, `imran@demo.example`, `kavita@demo.example` | `demo-only-local` |
+
+These accounts exist only in that local database. Never make them on the live site. The seeder refuses any
+address that is not this computer.
+
+**The four sample shops:** Ramlal (knotted, in Hindi), Sunita (durries), Imran (ready-made only) and Kavita (made to
+order), with six carpets for sale. People and carpets are invented, and the pages say so. The pictures were made
+with AI: `frontend/components/voice/browser-tests/demo-photos/CREDITS.md`. Texts and prices: `demo-catalogue.mjs` beside it.
+The big picture of a shop is its first "earlier work" with a photo, or else its featured carpet. The database has no field
+of its own for it, nor for a shop name or languages: these are written in the name and the story.
+Screens: `screenshots/shops/`.
+
+**Ports in use?** `$env:PORT_OFFSET = "200"` moves everything: the site is then at http://localhost:3323.
 
 **As a phone:** Chrome, F12, then Ctrl+Shift+M, and choose a width of 390. **Install:** the icon at the right of the
 address bar. `localhost` is allowed without HTTPS. **Offline:** F12, Network, "Offline", then reload.

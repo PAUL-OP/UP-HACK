@@ -155,12 +155,13 @@ Open http://localhost:3000.
 
 | What | Folder | Command | Tests |
 |---|---|---|---|
-| Backend | `backend/` | `python -m pytest` | 1,522 |
+| Backend | `backend/` | `python -m pytest` | 1,555 |
 | Reading spoken prices and days | `frontend/` | `node --test components/voice/quote.test.mjs` | 21 |
 | Crop frame | `frontend/` | `node --test components/design/crop-box.test.mjs` | 5 |
 | Karigar pages in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs` | 42 |
 | Marketplace in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs --market` | 14 |
 | App, offline and layouts in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs --pwa` | 20 |
+| Sample shops in a browser | `frontend/` | `node components/voice/browser-tests/run.mjs --shops` | 10 |
 
 23 of the backend tests, the marketplace and the app tests need a local test database. Without it, those backend tests are skipped. See [the marketplace setup guide](docs/shivam/marketplace-setup.md).
 

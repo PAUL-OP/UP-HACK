@@ -2,7 +2,8 @@
 
 ## 2 January 2027: the app and all layouts, branch `shivam/pwa`
 
-How it works, and the demo: `pwa.md`. Nothing in the backend, the database or the API changed.
+How it works, and the demo: `pwa.md`. The database did not change. New in the API: `GET /api/market/images/{id}?size=card`
+gives a small WebP picture for lists, with the same access check.
 
 **Files of others that I changed. Please look at them in the pull request:**
 

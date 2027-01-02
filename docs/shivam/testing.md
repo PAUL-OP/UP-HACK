@@ -6,9 +6,10 @@
 |---|---|---|---|
 | App and layouts in Chrome (`run.mjs --pwa`) | Screens, backend, Postgres, access rules, service worker | Supabase login and file server | 20 of 20 |
 | Marketplace in Chrome (`--market`) | The same | The same, and Sarvam | 14 of 14 |
+| The four sample shops in Chrome (`--shops`): pictures, search, filters, order, dashboard | The same | The same, and Sarvam | 10 of 10 |
 | Artisan screens in Chrome | Screens, backend | Sarvam | 42 of 42 |
-| Backend | Postgres, access rules | Supabase login, Sarvam, Gemini | 1,522 of 1,522 |
-| Frontend unit tests | - | - | 26 of 26 |
+| Backend | Postgres, access rules | Supabase login, Sarvam, Gemini | 1,555 of 1,555 |
+| Frontend unit tests | - | - | 34 of 34 |
 | The six demo sentences, real Sarvam, **speech made by a computer** | Sarvam speaks and listens | No person spoke | 6 of 6 |
 | Lighthouse, `/market`, as a phone, on this laptop | - | - | Speed 73, accessibility 100, best practices 100, search 100 |
 
@@ -18,7 +19,10 @@ phone sizes are Chrome on a laptop, **not a phone**. "Installed" is imitated too
 installing (yes), but nobody installed it.
 
 The biggest picture in the market appears after 5.4 s on Lighthouse's slow phone: it waits for the product list, and that
-waits for the scripts. Smaller pictures for the lists would help. That needs a change in the backend.
+waits for the scripts. Since then the lists use small WebP pictures. Lighthouse was not run again after that.
+
+**Seen once:** in one of four marketplace runs the click on the stars of a review did nothing, and that test failed. The
+other three runs passed without a change. The cause is not known.
 
 **NOT TESTED:** a real Android phone or iPhone, Safari, Firefox, a real installation by a person, the deployed
 site, a real Supabase project (Pranjal tested the marketplace there on 31 December, before this change).

@@ -12,6 +12,7 @@ Tests: `docs/shivam/testing.md`. For the team: `docs/shivam/issues-for-team.md`.
 | **App:** installable, offline page, updates, nothing private kept on the phone | Branch `shivam/pwa` |
 | **Layouts:** 320 to 1920 px. Bar at the bottom on phones and tablets, header links and side menu on laptops | Branch `shivam/pwa` |
 | **Artisan side:** overview, a page with all orders, "More" | Branch `shivam/pwa` |
+| **Market look:** wide pictures, shop header, small WebP pictures in lists. Four sample shops for the local demo | Branch `shivam/pwa` |
 
 Fixed on `shivam/pwa`, each with a test:
 - The artisan's open order did not show new messages until a reload.
@@ -21,7 +22,7 @@ Fixed on `shivam/pwa`, each with a test:
 - A passport of an accepted carpet did not say that the carpet is not finished.
 - "My orders" did not show the orders of the account.
 
-Tests on the merged code: backend 1,522, frontend 26, browser 42 + 14 + 20, all passed. Real Sarvam with
+Tests on the merged code: backend 1,555, frontend 34, browser 42 + 14 + 20 + 10, all passed. Real Sarvam with
 computer-made speech: 6 of 6 demo sentences. **Not tested:** a real phone, Safari, Firefox, the deployed site.
 
 ## In progress
