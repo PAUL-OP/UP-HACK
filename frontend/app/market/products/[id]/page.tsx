@@ -35,7 +35,7 @@ export default function ProductPage() {
   return (
     <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
       <div>
-        <ServerPicture open whole id={product.image_ids[picture]} alt={product.name} className="aspect-square w-full rounded-2xl" />
+        <ServerPicture open whole id={product.image_ids[picture]} alt={product.name} className="aspect-[4/3] w-full rounded-2xl" />
         {product.image_ids.length > 1 && (
           <div className="mt-2 grid grid-cols-4 gap-2">
             {product.image_ids.map((image, index) => (

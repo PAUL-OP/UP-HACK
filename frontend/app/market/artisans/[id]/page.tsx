@@ -26,6 +26,8 @@ export default function StorefrontPage() {
   const mine = who.state === "in" && who.id === shop.id;
   const forSale = products.filter((product) => product.kind !== "past_work");
   const past = products.filter((product) => product.kind === "past_work");
+  // Past work first: what is for sale is in the list below anyway.
+  const banner = past.find((product) => product.image_ids.length > 0)?.image_ids[0] ?? shop.preview_id;
 
   function commission() {
     chooseArtisan({ id: shop.id, name: shop.name });
@@ -40,10 +42,10 @@ export default function StorefrontPage() {
         </Notice>
       )}
       <section className={`overflow-hidden ${CARD}`}>
-        {/* One of the shop's own carpets as a banner. The whole carpet is in the list below. */}
-        {shop.preview_id && <ServerPicture open id={shop.preview_id} alt="" className="h-36 w-full object-[center_70%] sm:h-52 lg:h-64" />}
+        {/* One of the shop's own pictures as a banner. The whole picture is in a list below. */}
+        {banner && <ServerPicture open id={banner} alt="" className="h-40 w-full object-[center_35%] sm:h-60 lg:h-80" />}
         <div className="flex flex-col gap-5 p-5 md:flex-row md:items-start lg:gap-8 lg:p-7">
-          <ServerPicture open small id={shop.photo_id} alt={shop.name} className={`relative size-32 shrink-0 rounded-2xl border-4 border-ivory lg:size-44 ${shop.preview_id ? "-mt-16 lg:-mt-24" : ""}`} />
+          <ServerPicture open small id={shop.photo_id} alt={shop.name} className={`relative size-32 shrink-0 rounded-2xl border-4 border-ivory lg:size-44 ${banner ? "-mt-16 lg:-mt-24" : ""}`} />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <h1 className="font-display text-2xl leading-tight font-bold break-words lg:text-3xl">{shop.name}</h1>
             <Place place={shop.place} district={shop.district} />

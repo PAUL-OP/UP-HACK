@@ -101,7 +101,7 @@ export function WaitingCards({ grid }: { grid: string }) {
       <div aria-hidden="true" className={grid}>
         {Array.from({ length: 6 }, (_, number) => (
           <span key={number} className={`flex flex-col overflow-hidden ${CARD}`}>
-            <span className="aspect-square w-full animate-pulse bg-sand-wash" />
+            <span className="aspect-[4/3] w-full animate-pulse bg-sand-wash" />
             <span className="flex flex-col gap-2.5 p-4">
               <span className="h-4 w-4/5 rounded bg-sand-wash" /><span className="h-3 w-3/5 rounded bg-sand-wash" /><span className="h-5 w-2/5 rounded bg-sand-wash" />
             </span>
@@ -298,7 +298,7 @@ export function ProductCard({ product, children }: { product: Product; children?
   const facts = [t(MATERIAL[product.material]), ...(product.width_ft && product.length_ft ? [t("sizeValue", { width: product.width_ft, length: product.length_ft })] : [])];
   const body = (
     <>
-      <ServerPicture open={!children} small whole id={product.image_ids[0]} alt={product.name} className={`w-full ${artisan ? "h-48" : "aspect-square"}`} />
+      <ServerPicture open={!children} small whole id={product.image_ids[0]} alt={product.name} className={`w-full ${artisan ? "h-48" : "aspect-[4/3]"}`} />
       <span className={`flex flex-1 flex-col gap-1 ${artisan ? "p-4" : "p-3 sm:p-4"}`}>
         <span className={`${l.large} leading-tight font-bold break-words`}>{product.name}</span>
         <span className={`${l.small} break-words text-[var(--color-indigo-muted)]`}>{product.artisan_name}</span>
