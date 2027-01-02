@@ -14,6 +14,7 @@ from app.chart import storage
 from app.chart.draw import draw_chart, draw_preview
 from app.chart.knots import make_knots
 from app.chart.layout import carpet_size, make_layout
+from app.chart.my_wool import router as my_wool_router
 from app.chart.pool import WoolPool, make_pool
 from app.chart.wool import WOOL_KG_PER_SQM, add_wool
 from app.motif.storage import is_valid_design_id, load_motif
@@ -23,6 +24,7 @@ from app.schemas import ChartRequest, ChartResponse
 logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["chart"])
+router.include_router(my_wool_router)  # /api/market/my/wool and /api/market/wool-groups
 
 # One very large carpet could use up all the memory of a small server.
 MAX_KNOTS = 1_500_000
