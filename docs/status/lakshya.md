@@ -1,5 +1,5 @@
 # Status: Lakshya
-Updated: 31 Dec 2026, 01:58 PM IST
+Updated: 2 Jan 2027
 
 ## Done and tested
 - `POST /api/chart` in `backend/app/chart/router.py`. It takes a `design_id`
@@ -72,14 +72,25 @@ Updated: 31 Dec 2026, 01:58 PM IST
   `box`. Tested in Edge with a fake API reply: mouse, touch at 390 px, arrow keys, tall,
   wide and turned (EXIF) photos. Frame maths: `components/design/crop-box.test.mjs`.
 
+- **My wool and group buying** for a signed-in karigar at `/artisan/wool`.
+  Database: `database/004_group_buying.sql` (and `_down`). Backend: `chart/my_wool.py` and
+  `chart/group_sums.py`. Pages: `frontend/components/wool/`.
+  - Everybody else, and a server without the new tables, still gets the sample wool page.
+  - The group tables are closed. Only database functions open them, and each one checks who asks.
+  - Tested on the local test database: sums, rounding, locks, two people at once, wrong codes,
+    a full group, outsiders, and one full buy with three karigars in Edge
+    (`components/wool/group.browser.mjs`), Hindi and English, 320 to 1366 px.
+  - Not tested: the real Supabase, a real phone, WhatsApp itself, paper printing.
+  - `wool_marks` must never get a foreign key to `orders`: the API then refuses the
+    marketplace's order pages. A test guards this.
+
 ## In progress
-- "Adjust crop" needs Pranjal's change to `POST /api/motif`. An older backend ignores
-  `box`. Not tested with the real one, or on a real phone.
 - Not tested by me: live Gemini and Sarvam (no keys on this computer, so
   `team-flow.mjs` and `run.mjs --live` were not run) and a real phone. Pranjal
   tested the live site with the real Supabase: see `pranjal.md`.
 
 ## Next step
+- Run `database/004_group_buying.sql` in the Supabase SQL Editor, then try My wool with two accounts.
 - Step 5: a printable chart. Then the video.
 
 ## Blocked or needed from others
