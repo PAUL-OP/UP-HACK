@@ -310,18 +310,18 @@ const menus = [
   () => test("market: search, filters and tab survive back, reload and sharing", async () => {
     const p = await person();
     await p.go("/market");
-    await p.page.fill("[name=search]", "नमूना");
+    await p.page.fill("[name=search]", "रामलाल");
     await p.button(p.t("market", "filters")).click();
-    await p.page.fill("[name=max_price]", "7000");
-    await p.page.waitForURL("**max_price=7000**");
+    await p.page.fill("[name=max_price]", "20000");
+    await p.page.waitForURL("**max_price=20000**");
     const card = p.page.locator('a[href^="/market/products/"]');
     await p.page.waitForFunction(() => document.querySelectorAll('a[href^="/market/products/"]').length === 1);
     await card.click();
     await p.page.waitForURL("**/market/products/*");
     await p.button(p.t("common", "back")).click();
-    await p.page.waitForURL("**max_price=7000**");
+    await p.page.waitForURL("**max_price=20000**");
     await p.page.waitForFunction(() => document.querySelectorAll('a[href^="/market/products/"]').length === 1);
-    assert.equal(await p.page.inputValue("[name=search]"), "नमूना");
+    assert.equal(await p.page.inputValue("[name=search]"), "रामलाल");
     await p.page.reload();
     await p.page.waitForFunction(() => document.querySelectorAll('a[href^="/market/products/"]').length === 1);
     await p.go("/market?show=workshops");

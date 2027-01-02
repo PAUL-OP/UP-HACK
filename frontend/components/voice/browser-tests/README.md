@@ -7,6 +7,7 @@ Real screens and the real backend, in Chrome at phone and desktop size.
 | `node run.mjs` | A stand-in for Sarvam that returns fixed text | The screens and the order flow work (42 tests) |
 | `node run.mjs --market` | A real local Postgres with our tables and rules, stand-ins for Supabase login and for Sarvam | The whole marketplace with separate accounts (14 tests). Setup: `docs/shivam/marketplace-setup.md` |
 | `node run.mjs --pwa` | The same database with sample data | Installing, offline, updates, menus, all layouts from 320 to 1920 px, and nothing private kept on the phone (20 tests) |
+| `node run.mjs --shops` | The same database with sample data | The four sample shops: every picture, page, search, filter, order and dashboard (10 tests) |
 | `node run.mjs --demo` | No tests | The marketplace with sample people and orders, to try by hand: `docs/shivam/pwa.md` |
 | `node run.mjs --live` | Real Sarvam, synthetic speech | Recording, Sarvam, parser, confirm, orders and profile work together (3 tests). Sarvam can mishear, so read a failure before blaming the code |
 | `node team-flow.mjs photo.jpg` | Real Sarvam, synthetic speech | The whole flow on the **running** app: customer, artisan, customer |
